@@ -10,6 +10,7 @@ FIXED: Only applies PS3 in Step 10 (PP2 remains in Step 7)
 - Better error handling for missing dbNSFP data
 - Clear logging for PS3 application
 """
+
 import sys
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
@@ -251,7 +252,7 @@ def print_summary(df: pd.DataFrame) -> None:
 
     print(
         f"\n📊 Evidence Coverage: {with_evidence:,}/{len(df):,} "
-        f"({with_evidence/len(df)*100:.1f}%)"
+        f"({with_evidence / len(df) * 100:.1f}%)"
     )
 
     # Priority codes breakdown
@@ -285,7 +286,7 @@ def print_summary(df: pd.DataFrame) -> None:
         if high_risk > 0:
             print(
                 f"\n⚠️  High-Risk Variants (PVS1/PS3 or PM2+PP3): {high_risk:,} "
-                f"({high_risk/len(df)*100:.1f}%)"
+                f"({high_risk / len(df) * 100:.1f}%)"
             )
 
 

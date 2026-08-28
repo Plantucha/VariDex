@@ -29,7 +29,7 @@ chr1\t100000\trs123\tA\tG\t100\tPASS\t.
         vcf_file.write_text(vcf_content)
 
         # Read and validate
-        from varidex.io.loaders.vcf_loader import load_vcf
+        from varidex.io.loaders.vcfloader import load_vcf
         from varidex.pipeline.validators import validate_vcf_file
 
         assert validate_vcf_file(vcf_file)
@@ -81,7 +81,7 @@ chr7\t140753336\trs113488022\tA\tT\t100\tPASS\tGENE=BRAF
         vcf_file.write_text(vcf_content)
 
         # Load variants
-        from varidex.io.loaders.vcf_loader import load_vcf
+        from varidex.io.loaders.vcfloader import load_vcf
 
         variants_df = load_vcf(vcf_file)
 
@@ -189,7 +189,7 @@ class TestPerformanceIntegration:
                 f.write(f"{chrom}\t{pos}\t.\tA\tG\t100\tPASS\t.\n")
 
         # Load and process
-        from varidex.io.loaders.vcf_loader import load_vcf
+        from varidex.io.loaders.vcfloader import load_vcf
 
         variants_df = load_vcf(vcf_file)
         assert len(variants_df) == n_variants
@@ -239,7 +239,7 @@ class TestPerformanceIntegration:
                 f.write(f"{chrom}\t{pos}\t.\tA\tG\t100\tPASS\t.\n")
 
         # Process in chunks (memory-efficient)
-        from varidex.io.loaders.vcf_loader import load_vcf_chunked
+        from varidex.io.loaders.vcfloader import load_vcf_chunked
 
         total_variants = 0
         for chunk in load_vcf_chunked(vcf_gz, chunk_size=10000):
@@ -264,7 +264,7 @@ chr2\t200000\trs456\tC\tT\t200\tPASS\tGENE=TP53
         original_vcf.write_text(vcf_content)
 
         # Load
-        from varidex.io.loaders.vcf_loader import load_vcf
+        from varidex.io.loaders.vcfloader import load_vcf
         from varidex.io.writers.vcf_writer import write_vcf
 
         variants_df = load_vcf(original_vcf)
@@ -336,14 +336,14 @@ class TestErrorRecovery:
         malformed_vcf = tmp_path / "malformed.vcf"
         malformed_vcf.write_text("This is not a valid VCF file")
 
-        from varidex.io.loaders.vcf_loader import load_vcf
+        from varidex.io.loaders.vcfloader import load_vcf
 
         with pytest.raises((ValidationError, ValueError)):
             load_vcf(malformed_vcf)
 
     def test_pipeline_handles_missing_files(self) -> None:
         """Test pipeline error handling with missing files."""
-        from varidex.io.loaders.vcf_loader import load_vcf
+        from varidex.io.loaders.vcfloader import load_vcf
 
         with pytest.raises(FileNotFoundError):
             load_vcf(Path("/nonexistent/file.vcf"))

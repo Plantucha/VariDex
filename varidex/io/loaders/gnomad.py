@@ -572,7 +572,7 @@ class GnomADLoader:
         found = sum(1 for f in frequencies if f is not None)
         print(
             f"  ✓ Found gnomAD data for {found:,}/{len(df):,} variants "
-            f"({100*found/len(df):.1f}%)\n"
+            f"({100 * found / len(df):.1f}%)\n"
         )
 
         return result

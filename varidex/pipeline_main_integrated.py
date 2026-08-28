@@ -204,7 +204,7 @@ def run_pipeline_integrated(
     print("📊 Results:")
     print(f"  Total variants: {len(final_df):,}")
     print(
-        f"  With evidence: {with_evidence:,} ({with_evidence/len(final_df)*100:.1f}%)"
+        f"  With evidence: {with_evidence:,} ({with_evidence / len(final_df) * 100:.1f}%)"
     )
     print(f"  Pathogenic: {pathogenic_count:,}")
     print()

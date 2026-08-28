@@ -211,7 +211,7 @@ def annotate_with_dbnsfp(
     )
 
     print(
-        f"\n✓ Total annotated: {annotated_count}/{len(df)} ({annotated_count/len(df)*100:.1f}%)\n"
+        f"\n✓ Total annotated: {annotated_count}/{len(df)} ({annotated_count / len(df) * 100:.1f}%)\n"
     )
 
     return df

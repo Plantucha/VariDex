@@ -394,9 +394,9 @@ def load_clinvar_vcf(
     checkpoint_dir: Optional[Path] = None,
 ) -> pd.DataFrame:
     """Load full ClinVar VCF with gene and molecular_consequence extraction."""
-    print(f"\n{'='*70}")
+    print(f"\n{'=' * 70}")
     print(f"📁 LOADING VCF: {filepath.name}")
-    print(f"{'='*70}")
+    print(f"{'=' * 70}")
 
     try:
         # Count lines for progress bar
@@ -472,7 +472,7 @@ def load_clinvar_vcf(
             rsid_count: int = df["rsid"].notna().sum()
             print(
                 f"  ✓ Extracted {rsid_count:,} rsIDs "
-                f"({100*rsid_count/len(df):.1f}%)\n"
+                f"({100 * rsid_count / len(df):.1f}%)\n"
             )
 
         # ✨ NEW: Extract GENE from INFO field (vectorized)
@@ -482,7 +482,7 @@ def load_clinvar_vcf(
             gene_count: int = df["gene"].notna().sum()
             print(
                 f"  ✓ Extracted {gene_count:,} gene names "
-                f"({100*gene_count/len(df):.1f}%)\n"
+                f"({100 * gene_count / len(df):.1f}%)\n"
             )
 
         # ✨ NEW: Extract MOLECULAR_CONSEQUENCE from INFO field (vectorized)
@@ -492,7 +492,7 @@ def load_clinvar_vcf(
             cons_count: int = df["molecular_consequence"].notna().sum()
             print(
                 f"  ✓ Extracted {cons_count:,} consequences "
-                f"({100*cons_count/len(df):.1f}%)\n"
+                f"({100 * cons_count / len(df):.1f}%)\n"
             )
 
             # Show top consequences
@@ -527,9 +527,9 @@ def load_clinvar_vcf(
         # Just normalize chromosome names (lightweight)
         df = validate_chromosome_consistency(df)
 
-        print(f"{'='*70}")
+        print(f"{'=' * 70}")
         print(f"✅ COMPLETE: {len(df):,} variants loaded")
-        print(f"{'='*70}\n")
+        print(f"{'=' * 70}\n")
 
         return df
     except Exception as e:
@@ -544,9 +544,9 @@ def load_clinvar_vcf_tsv(
     checkpoint_dir: Optional[Path] = None,
 ) -> pd.DataFrame:
     """Load VCF-style TSV with progress."""
-    print(f"\n{'='*70}")
+    print(f"\n{'=' * 70}")
     print(f"📁 LOADING VCF-TSV: {filepath.name}")
-    print(f"{'='*70}\n")
+    print(f"{'=' * 70}\n")
 
     try:
         print("📖 Reading TSV data...")
@@ -596,9 +596,9 @@ def load_clinvar_vcf_tsv(
             print(f"  Deduped: {orig_len:,} → {len(df):,}")
         print(f"  ✓ {len(df):,} variants\n")
 
-        print(f"{'='*70}")
+        print(f"{'=' * 70}")
         print(f"✅ COMPLETE: {len(df):,} variants loaded")
-        print(f"{'='*70}\n")
+        print(f"{'=' * 70}\n")
 
         return df
     except Exception as e:
@@ -614,9 +614,9 @@ def load_variant_summary(
     checkpoint_dir: Optional[Path] = None,
 ) -> pd.DataFrame:
     """Load variant_summary.txt with progress."""
-    print(f"\n{'='*70}")
+    print(f"\n{'=' * 70}")
     print(f"📁 LOADING VARIANT_SUMMARY: {filepath.name}")
-    print(f"{'='*70}\n")
+    print(f"{'=' * 70}\n")
 
     try:
         print("🔍 Detecting separator...")
@@ -695,9 +695,9 @@ def load_variant_summary(
             df = validate_position_ranges_parallel(df)
             print("  ✓ Validated\n")
 
-        print(f"{'='*70}")
+        print(f"{'=' * 70}")
         print(f"✅ COMPLETE: {len(df):,} variants loaded")
-        print(f"{'='*70}\n")
+        print(f"{'=' * 70}\n")
 
         return df
     except Exception as e:

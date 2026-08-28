@@ -61,8 +61,7 @@ def get_user_chromosomes(user_df: pd.DataFrame) -> Set[str]:
         return set([str(i) for i in range(1, 23)] + ["X", "Y", "MT"])
 
     logger.info(
-        f"User genome contains {len(standardized)} chromosomes: "
-        f"{sorted(standardized)}"
+        f"User genome contains {len(standardized)} chromosomes: {sorted(standardized)}"
     )
 
     return standardized
@@ -322,9 +321,9 @@ def match_variants_hybrid(
     if clinvar_df is None or len(clinvar_df) == 0:
         raise ValueError("ClinVar DataFrame is empty")
 
-    logger.info(f"{'='*60}")
+    logger.info(f"{'=' * 60}")
     logger.info(f"MATCHING: {clinvar_type} × {user_type}")
-    logger.info(f"{'='*60}")
+    logger.info(f"{'=' * 60}")
 
     matches: List[pd.DataFrame] = []
     rsid_count: int = 0
@@ -369,7 +368,7 @@ def match_variants_hybrid(
     combined = deduplicate_matches(combined, strategy="best")
 
     coverage = len(combined) / len(user_df) * 100
-    logger.info(f"{'='*60}")
+    logger.info(f"{'=' * 60}")
     logger.info(f"TOTAL: {len(combined):,} matches ({coverage:.1f}% coverage)")
 
     # Show confidence distribution
@@ -405,7 +404,7 @@ def match_variants_hybrid(
     logger.info(
         f"Consolidated chromosome: {combined['chromosome'].notna().sum()}/{len(combined)} values"
     )
-    logger.info(f"{'='*60}")
+    logger.info(f"{'=' * 60}")
 
     return combined, rsid_count, coord_count
 

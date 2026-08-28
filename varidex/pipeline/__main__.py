@@ -80,22 +80,49 @@ def write_output_files(df: pd.DataFrame, output_dir: Path) -> None:
 
     # All 21 implemented ACMG codes
     acmg_codes = [
-        "BA1", "BS1", "PM2",
-        "PVS1", "PM4", "PP2", "BP1", "BP3",
-        "PP5", "BP6", "BP7", "BS2", "BS3",
-        "PM1", "PM5", "PM3", "PS1",
-        "PS3", "PP3", "BA4", "BP2", "BP4",
+        "BA1",
+        "BS1",
+        "PM2",
+        "PVS1",
+        "PM4",
+        "PP2",
+        "BP1",
+        "BP3",
+        "PP5",
+        "BP6",
+        "BP7",
+        "BS2",
+        "BS3",
+        "PM1",
+        "PM5",
+        "PM3",
+        "PS1",
+        "PS3",
+        "PP3",
+        "BA4",
+        "BP2",
+        "BP4",
     ]
 
     essentials = [
-        "rsid", "chromosome", "position", "genotype", "gene",
-        "clinical_sig", "review_status", "molecular_consequence",
-        "gnomad_af", "acmg_classification",
+        "rsid",
+        "chromosome",
+        "position",
+        "genotype",
+        "gene",
+        "clinical_sig",
+        "review_status",
+        "molecular_consequence",
+        "gnomad_af",
+        "acmg_classification",
     ]
 
     pred_scores = [
-        "SIFT_score", "PolyPhen_score", "CADD_phred",
-        "REVEL_score", "AlphaMissense_score",
+        "SIFT_score",
+        "PolyPhen_score",
+        "CADD_phred",
+        "REVEL_score",
+        "AlphaMissense_score",
     ]
 
     export_base = essentials + acmg_codes + pred_scores
@@ -216,7 +243,9 @@ def print_acmg_summary(df: pd.DataFrame) -> tuple:
             count = pathogenic_counts[code]
             pct = (count / total_variants * 100) if total_variants > 0 else 0.0
             if count > 0:
-                print(f"   ✅ {code:6s}: {count:5,d} variants ({pct:5.2f}%) - {description}")
+                print(
+                    f"   ✅ {code:6s}: {count:5,d} variants ({pct:5.2f}%) - {description}"
+                )
             else:
                 print(f"   ⚪ {code:6s}:     0 variants ( 0.00%) - {description}")
         else:
@@ -230,7 +259,9 @@ def print_acmg_summary(df: pd.DataFrame) -> tuple:
             count = benign_counts[code]
             pct = (count / total_variants * 100) if total_variants > 0 else 0.0
             if count > 0:
-                print(f"   ✅ {code:6s}: {count:5,d} variants ({pct:5.2f}%) - {description}")
+                print(
+                    f"   ✅ {code:6s}: {count:5,d} variants ({pct:5.2f}%) - {description}"
+                )
             else:
                 print(f"   ⚪ {code:6s}:     0 variants ( 0.00%) - {description}")
         else:
@@ -248,7 +279,9 @@ def print_acmg_summary(df: pd.DataFrame) -> tuple:
     print()
     print("=" * 80)
     print(f"📊 Total Evidence Applied: {total_with_evidence:,} criterion applications")
-    print(f"   Active criteria: {active_criteria}/{implemented_criteria} ({active_criteria/implemented_criteria*100:.1f}%)")
+    print(
+        f"   Active criteria: {active_criteria}/{implemented_criteria} ({active_criteria / implemented_criteria * 100:.1f}%)"
+    )
 
     return active_criteria, implemented_criteria
 
@@ -258,15 +291,37 @@ def print_summary(df: pd.DataFrame) -> None:
 
     # Count criteria
     all_criteria = [
-        "PVS1", "PS1", "PS3", "PM1", "PM2", "PM3", "PM4", "PM5", "PP2", "PP3", "PP5",
-        "BA1", "BA4", "BS1", "BS2", "BS3", "BP1", "BP2", "BP3", "BP4", "BP6", "BP7",
+        "PVS1",
+        "PS1",
+        "PS3",
+        "PM1",
+        "PM2",
+        "PM3",
+        "PM4",
+        "PM5",
+        "PP2",
+        "PP3",
+        "PP5",
+        "BA1",
+        "BA4",
+        "BS1",
+        "BS2",
+        "BS3",
+        "BP1",
+        "BP2",
+        "BP3",
+        "BP4",
+        "BP6",
+        "BP7",
     ]
 
     active_count = sum(1 for c in all_criteria if c in df.columns and df[c].sum() > 0)
     implemented_count = sum(1 for c in all_criteria if c in df.columns)
 
     print("\n" + "=" * 80)
-    print(f"PIPELINE COMPLETE - {active_count} Active / {implemented_count} Implemented (of 28 ACMG)")
+    print(
+        f"PIPELINE COMPLETE - {active_count} Active / {implemented_count} Implemented (of 28 ACMG)"
+    )
     print("=" * 80)
     print(f"Total variants: {len(df):,}")
 
@@ -302,8 +357,21 @@ def print_summary(df: pd.DataFrame) -> None:
 
     # Evidence coverage
     evidence_cols = [
-        "BA1", "BS1", "PM2", "PVS1", "BP7", "PP5", "BP6", "BS2",
-        "PM1", "PM5", "PS1", "PS3", "PP3", "BP4", "BA4",
+        "BA1",
+        "BS1",
+        "PM2",
+        "PVS1",
+        "BP7",
+        "PP5",
+        "BP6",
+        "BS2",
+        "PM1",
+        "PM5",
+        "PS1",
+        "PS3",
+        "PP3",
+        "BP4",
+        "BA4",
     ]
     existing_cols = [c for c in evidence_cols if c in df.columns]
 
@@ -315,7 +383,7 @@ def print_summary(df: pd.DataFrame) -> None:
 
     print(
         f"\n📊 Evidence Coverage: {with_evidence:,}/{len(df):,} "
-        f"({with_evidence/len(df)*100:.1f}%)"
+        f"({with_evidence / len(df) * 100:.1f}%)"
     )
 
     # Print detailed criteria summary
@@ -332,7 +400,7 @@ def print_summary(df: pd.DataFrame) -> None:
         if high_risk > 0:
             print(
                 f"\n⚠️  High-Risk Variants (PVS1/PS3 or PM2+PP3): {high_risk:,} "
-                f"({high_risk/len(df)*100:.1f}%)"
+                f"({high_risk / len(df) * 100:.1f}%)"
             )
 
 

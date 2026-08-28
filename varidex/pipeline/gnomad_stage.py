@@ -4,6 +4,7 @@
 Copy-paste this entire file to replace varidex/pipeline/gnomad_stage.py
 Black-formatted, production-ready, no raw data changes.
 """
+
 from __future__ import annotations
 from pathlib import Path
 from typing import Optional

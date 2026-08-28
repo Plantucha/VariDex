@@ -122,7 +122,7 @@ class PS3_PP2_Classifier:
                 ps3_count += 1
 
         logger.info(
-            f"  ✅ PS3 applied to {ps3_count} variants ({ps3_count/len(df)*100:.1f}%)"
+            f"  ✅ PS3 applied to {ps3_count} variants ({ps3_count / len(df) * 100:.1f}%)"
         )
 
         return df
@@ -161,7 +161,7 @@ class PS3_PP2_Classifier:
                     pp2_count += 1
 
         logger.info(
-            f"  ✅ PP2 applied to {pp2_count} variants ({pp2_count/len(df)*100:.1f}%)"
+            f"  ✅ PP2 applied to {pp2_count} variants ({pp2_count / len(df) * 100:.1f}%)"
         )
 
         return df

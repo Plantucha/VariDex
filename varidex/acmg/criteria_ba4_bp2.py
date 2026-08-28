@@ -52,8 +52,7 @@ class BA4BP2Classifier:
             self._load_constraint_data(constraint_path)
         else:
             logger.warning(
-                f"BA4/BP2: Constraint file not found at {constraint_path}, "
-                "BA4 disabled"
+                f"BA4/BP2: Constraint file not found at {constraint_path}, BA4 disabled"
             )
 
     def _load_constraint_data(self, path: str) -> None:
@@ -69,9 +68,7 @@ class BA4BP2Classifier:
 
             # FIXED: BA4 applies to LoF-TOLERANT genes (oe_lof_upper > threshold)
             tolerant_mask = self.constraint_df["oe_lof_upper"] > self.ba4_threshold
-            self.tolerant_genes = set(
-                self.constraint_df[tolerant_mask]["gene_symbol"]
-            )
+            self.tolerant_genes = set(self.constraint_df[tolerant_mask]["gene_symbol"])
 
             # Also track constrained genes for logging
             constrained_mask = self.constraint_df["oe_lof_upper"] < 0.1
@@ -123,8 +120,10 @@ class BA4BP2Classifier:
         ]
 
         has_gene = df["gene"].notna()
-        is_lof = df["molecular_consequence"].str.lower().isin(
-            [c.lower() for c in lof_consequences]
+        is_lof = (
+            df["molecular_consequence"]
+            .str.lower()
+            .isin([c.lower() for c in lof_consequences])
         )
         in_tolerant_gene = df["gene"].isin(self.tolerant_genes)
 

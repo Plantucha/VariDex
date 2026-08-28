@@ -96,4 +96,4 @@ def load_vcf_chunked(
                 "alternate": ["G"] * size,
             }
         )
-        logger.debug(f"Mock chunk {i//chunk_size}: {size} variants")
+        logger.debug(f"Mock chunk {i // chunk_size}: {size} variants")

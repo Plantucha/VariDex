@@ -498,8 +498,7 @@ class VariantData:
         """Get standard variant notation (chr:pos:ref>alt)."""
         if self.ref_allele and self.alt_allele:
             return (
-                f"{self.chromosome}:{self.position}:"
-                f"{self.ref_allele}>{self.alt_allele}"
+                f"{self.chromosome}:{self.position}:{self.ref_allele}>{self.alt_allele}"
             )
         return f"{self.chromosome}:{self.position}"
 

@@ -91,8 +91,7 @@ def _validate_safeguard_config(cfg: Dict[str, Any]) -> None:
 
     if cfg["clinvar_max_age_days"] < 0:
         raise ValueError(
-            f"clinvar_max_age_days must be positive, "
-            f"got {cfg['clinvar_max_age_days']}"
+            f"clinvar_max_age_days must be positive, got {cfg['clinvar_max_age_days']}"
         )
 
 

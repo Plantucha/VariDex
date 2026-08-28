@@ -402,8 +402,7 @@ class VariDexConfig:
         valid_log_levels = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
         if log_level.upper() not in valid_log_levels:
             raise ValueError(
-                f"Invalid log level '{log_level}'. "
-                f"Must be one of {valid_log_levels}"
+                f"Invalid log level '{log_level}'. Must be one of {valid_log_levels}"
             )
         self.log_level = log_level.upper()
         self.debug_mode = bool(debug_mode)

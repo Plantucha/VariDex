@@ -19,7 +19,8 @@ class GPUdbNSFPAnnotator:
     def __init__(self, dbnsfp_dir: str):
         self.dbnsfp_dir = dbnsfp_dir
         rmm.reinitialize(
-            allocated_gpu_bytes=8_000_000_000, managed_memory=True  # 8GB GPU memory
+            allocated_gpu_bytes=8_000_000_000,
+            managed_memory=True,  # 8GB GPU memory
         )
 
     def annotate(self, variants_df: pd.DataFrame) -> cudf.DataFrame:

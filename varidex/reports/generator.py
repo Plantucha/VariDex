@@ -494,7 +494,7 @@ def generate_all_reports(
         >>> print(reports['csv'])
         out/classified_variants_20260119_205600.csv
     """
-    logger.info(f"\n{'='*70}\nGENERATING REPORTS\n{'='*70}")
+    logger.info(f"\n{'=' * 70}\nGENERATING REPORTS\n{'=' * 70}")
     start_time = time.time()
 
     if not FORMATTERS_AVAILABLE:
@@ -581,7 +581,7 @@ def generate_all_reports(
     logger.info(
         f"\n✅ Generated {len(generated)}/{requested} report(s) in {elapsed:.2f}s"
     )
-    logger.info(f"{'='*70}\n")
+    logger.info(f"{'=' * 70}\n")
 
     return generated
 

@@ -280,9 +280,9 @@ class ACMGClassifierV8(ACMGClassifierV7):
 
         if self.prediction_service:
             try:
-                health["predictions"][
-                    "statistics"
-                ] = self.prediction_service.get_statistics()
+                health["predictions"]["statistics"] = (
+                    self.prediction_service.get_statistics()
+                )
             except Exception as e:
                 health["predictions"]["error"] = str(e)
 

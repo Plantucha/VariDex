@@ -218,6 +218,6 @@ if __name__ == "__main__":
         print("✓ Test 10: ConfigurationError alias works")
         passed += 1
 
-    print(f"\n{'='*70}")
+    print(f"\n{'=' * 70}")
     print(f"PASSED: {passed}/{total} tests")
     print("=" * 70)

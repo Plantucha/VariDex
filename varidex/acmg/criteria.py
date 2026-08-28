@@ -126,7 +126,9 @@ class ACMGEvidenceSet:
 
     def count_bp(self) -> int:
         """Count supporting benign evidence."""
-        return sum([self.bp1, self.bp2, self.bp3, self.bp4, self.bp5, self.bp6, self.bp7])
+        return sum(
+            [self.bp1, self.bp2, self.bp3, self.bp4, self.bp5, self.bp6, self.bp7]
+        )
 
     def has_conflicting_evidence(self) -> bool:
         """
@@ -143,9 +145,7 @@ class ACMGEvidenceSet:
             or self.count_pp() > 0
         )
 
-        has_benign = (
-            self.count_ba() > 0 or self.count_bs() > 0 or self.count_bp() > 0
-        )
+        has_benign = self.count_ba() > 0 or self.count_bs() > 0 or self.count_bp() > 0
 
         return has_pathogenic and has_benign
 
@@ -275,21 +275,15 @@ class ACMGEvidenceSet:
 
         # PS4 (prevalence increased) conflicts with BS4 (lack of segregation)
         if self.ps4 and self.bs4:
-            warnings.append(
-                "PS4 conflicts with BS4: case-control data contradiction"
-            )
+            warnings.append("PS4 conflicts with BS4: case-control data contradiction")
 
         # PP2 (missense in gene with low missense) conflicts with BP1
         if self.pp2 and self.bp1:
-            warnings.append(
-                "PP2 conflicts with BP1: missense mechanism contradiction"
-            )
+            warnings.append("PP2 conflicts with BP1: missense mechanism contradiction")
 
         # PS3 (functional studies supportive) conflicts with BS3
         if self.ps3 and self.bs3:
-            warnings.append(
-                "PS3 conflicts with BS3: functional studies contradiction"
-            )
+            warnings.append("PS3 conflicts with BS3: functional studies contradiction")
 
         # PM3 (in trans with pathogenic) conflicts with BP2 (in trans with benign)
         if self.pm3 and self.bp2:

@@ -211,7 +211,7 @@ class GnomADAnnotator:
         if filtered_count > 0:
             logger.info(
                 f"   Filtered {filtered_count:,} variants "
-                f"({100*filtered_count/original_count:.1f}%)"
+                f"({100 * filtered_count / original_count:.1f}%)"
             )
 
         return df
@@ -236,7 +236,7 @@ class GnomADAnnotator:
 
         logger.info(
             f"Found {len(rare):,} rare variants "
-            f"(AF < {af_threshold*100:.2f}%) out of {len(df):,}"
+            f"(AF < {af_threshold * 100:.2f}%) out of {len(df):,}"
         )
 
         return rare
@@ -257,8 +257,7 @@ class GnomADAnnotator:
         novel = df[df["gnomad_af"].isna()]
 
         logger.info(
-            f"Found {len(novel):,} novel variants "
-            f"(not in gnomAD) out of {len(df):,}"
+            f"Found {len(novel):,} novel variants (not in gnomAD) out of {len(df):,}"
         )
 
         return novel

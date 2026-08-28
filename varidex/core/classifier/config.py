@@ -333,18 +333,18 @@ class ACMGMetrics:
 
         report: str = f"""
 ACMG Classifier Performance Report
-{'='*70}
-Total Classifications: {summary['total']:,}
-Success Rate: {summary['success_rate']*100:.1f}%
-Average Time: {summary['avg_time_ms']:.1f}ms
-Min/Max Time: {summary['min_time_ms']:.1f}ms / {summary['max_time_ms']:.1f}ms
+{"=" * 70}
+Total Classifications: {summary["total"]:,}
+Success Rate: {summary["success_rate"] * 100:.1f}%
+Average Time: {summary["avg_time_ms"]:.1f}ms
+Min/Max Time: {summary["min_time_ms"]:.1f}ms / {summary["max_time_ms"]:.1f}ms
 
 Classification Distribution:
-  • Pathogenic: {summary['classification_distribution'].get('Pathogenic', 0):,}
-  • Likely Pathogenic: {summary['classification_distribution'].get('Likely Pathogenic', 0):,}
-  • VUS: {summary['classification_distribution'].get('Uncertain Significance', 0):,}
-  • Likely Benign: {summary['classification_distribution'].get('Likely Benign', 0):,}
-  • Benign: {summary['classification_distribution'].get('Benign', 0):,}
+  • Pathogenic: {summary["classification_distribution"].get("Pathogenic", 0):,}
+  • Likely Pathogenic: {summary["classification_distribution"].get("Likely Pathogenic", 0):,}
+  • VUS: {summary["classification_distribution"].get("Uncertain Significance", 0):,}
+  • Likely Benign: {summary["classification_distribution"].get("Likely Benign", 0):,}
+  • Benign: {summary["classification_distribution"].get("Benign", 0):,}
 
 Top Evidence Codes:
 """

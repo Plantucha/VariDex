@@ -102,7 +102,7 @@ def annotate_with_gnomad_parallel(
 
     found_count = result["gnomad_af"].notna().sum()
     logger.info(
-        f"✓ gnomAD annotation complete: {found_count:,}/{len(df):,} ({100*found_count/len(df):.1f}%) variants found"
+        f"✓ gnomAD annotation complete: {found_count:,}/{len(df):,} ({100 * found_count / len(df):.1f}%) variants found"
     )
 
     return result

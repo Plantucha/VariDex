@@ -98,7 +98,7 @@ def simple_hybrid_matching(
 def main(clinvar_path: str, user_data_path: str, **kwargs) -> bool:
     """🚀 COMPLETE 7-STAGE PRODUCTION PIPELINE."""
     print("\n🚀 VariDex v8.2.5 - PRODUCTION PIPELINE")
-    print(f"{'='*65}")
+    print(f"{'=' * 65}")
 
     # Paths
     clinvar_file = Path(clinvar_path)
@@ -175,7 +175,7 @@ def main(clinvar_path: str, user_data_path: str, **kwargs) -> bool:
     print(f"  ✓ 03_top_pathogenic.csv ({pathogenic:,} total)")
 
     print(f"\n🎉 PIPELINE 100% COMPLETE!")
-    print(f"{'='*65}")
+    print(f"{'=' * 65}")
     print(f"📈 SUMMARY:")
     print(f"   User variants:     {len(user_df):,}")
     print(f"   Matches:           {len(matches):,} ({match_rate:.1f}%)")

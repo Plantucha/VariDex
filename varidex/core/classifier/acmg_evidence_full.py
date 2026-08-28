@@ -667,7 +667,7 @@ class ACMGEvidenceEngine:
 
         if is_benign:
             return EvidenceResult(
-                "BP6", True, f'ClinVar reports: {clinvar_sig or "benign"}', 0.75, True
+                "BP6", True, f"ClinVar reports: {clinvar_sig or 'benign'}", 0.75, True
             )
 
         return EvidenceResult("BP6", False, "No benign reports", 0.0, True)

@@ -16,6 +16,7 @@ LIMITATION:
 
 Development version - not for production use.
 """
+
 import logging
 import pandas as pd
 from typing import Optional
@@ -92,10 +93,14 @@ class PM3Classifier:
             logger.warning("⚠️  PM3: Disabled - phasing data required but not available")
             return df
 
-        pathogenic_genes = df[
-            df.clinical_sig.str.contains("Pathogenic", na=False)
-            & ~df.clinical_sig.str.contains("Benign", na=False)
-        ].gene.dropna().unique()
+        pathogenic_genes = (
+            df[
+                df.clinical_sig.str.contains("Pathogenic", na=False)
+                & ~df.clinical_sig.str.contains("Benign", na=False)
+            ]
+            .gene.dropna()
+            .unique()
+        )
 
         count = 0
         low_confidence_count = 0
@@ -164,7 +169,7 @@ class PM3Classifier:
         if self.enable_distance_heuristic:
             logger.info(
                 f"⭐ PM3: {count} potential compound heterozygotes "
-                f"({pm3_pct:.1f}%) [distance heuristic: >{self.distance_threshold/1e6:.1f}Mb]"
+                f"({pm3_pct:.1f}%) [distance heuristic: >{self.distance_threshold / 1e6:.1f}Mb]"
             )
             if low_confidence_count > 0:
                 logger.warning(

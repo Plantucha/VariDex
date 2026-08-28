@@ -16,6 +16,7 @@ Example:
 
 Development version - not for production use.
 """
+
 import logging
 import re
 import pandas as pd
@@ -80,9 +81,7 @@ class PM5Classifier:
 
         return None
 
-    def _build_pathogenic_index(
-        self, clinvar_df: pd.DataFrame
-    ) -> Set[Tuple[str, int]]:
+    def _build_pathogenic_index(self, clinvar_df: pd.DataFrame) -> Set[Tuple[str, int]]:
         """
         Extract pathogenic protein positions as hash set.
 

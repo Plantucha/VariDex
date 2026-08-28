@@ -120,8 +120,12 @@ def liftover_23andme(
     print(f"\n📊 Liftover Summary:")
     print(f"   Total variants:     {total:,}")
     print(f"   Valid for liftover: {len(df_clean):,}")
-    print(f"   Successful lifts:   {success_count:,} ({success_count/total*100:.1f}%)")
-    print(f"   Failed lifts:       {failed_count:,} ({failed_count/total*100:.1f}%)")
+    print(
+        f"   Successful lifts:   {success_count:,} ({success_count / total * 100:.1f}%)"
+    )
+    print(
+        f"   Failed lifts:       {failed_count:,} ({failed_count / total * 100:.1f}%)"
+    )
     print(f"\n💾 Output saved: {output_file}")
 
     return total, success_count, failed_count

@@ -134,9 +134,7 @@ result = classifier.classify_variant(variant)
 from varidex.core.classifier import ACMGClassifierV8
 
 classifier = ACMGClassifierV8(
-    gnomad_api_key="your_key",
-    dbnsfp_path="/path/to/dbNSFP",
-    spliceai_enabled=True
+    gnomad_api_key="your_key", dbnsfp_path="/path/to/dbNSFP", spliceai_enabled=True
 )
 result = classifier.classify_variant(variant)
 ```
@@ -179,10 +177,12 @@ result = classifier.classify_variant(variant)
 ```python
 # Before (V7)
 from varidex.core.classifier import ACMGClassifierV7
+
 classifier = ACMGClassifierV7(gnomad_api_key=key)
 
 # After (Base)
 from varidex.core.classifier import ACMGClassifier
+
 classifier = ACMGClassifier()  # No API key needed
 
 # Note: PM2 and BS2 will not be assigned
@@ -193,14 +193,14 @@ classifier = ACMGClassifier()  # No API key needed
 ```python
 # Before (V8)
 from varidex.core.classifier import ACMGClassifierV8
+
 classifier = ACMGClassifierV8(
-    gnomad_api_key=key,
-    dbnsfp_path=path,
-    spliceai_enabled=True
+    gnomad_api_key=key, dbnsfp_path=path, spliceai_enabled=True
 )
 
 # After (Base)
 from varidex.core.classifier import ACMGClassifier
+
 classifier = ACMGClassifier()  # Simplified
 
 # Note: PM2, PP3, BP4, BP7 will not be assigned
@@ -225,7 +225,7 @@ classifier = ACMGClassifier(
     integrations={
         "gnomad": {"api_key": key, "enabled": True},
         "spliceai": {"enabled": True},
-        "dbnsfp": {"path": path, "enabled": True}
+        "dbnsfp": {"path": path, "enabled": True},
     }
 )
 ```
@@ -310,7 +310,9 @@ from varidex.core.classifier import ACMGClassifier
 
 # Available if dependencies installed
 from varidex.core.classifier import ACMGClassifierV7  # Needs gnomad-api
-from varidex.core.classifier import ACMGClassifierV8  # Needs gnomad-api, spliceai, dbnsfp
+from varidex.core.classifier import (
+    ACMGClassifierV8,
+)  # Needs gnomad-api, spliceai, dbnsfp
 ```
 
 ### Testing Status
