@@ -1,0 +1,16 @@
+# Files that are not valid Python. Recorded 2026-08-28.
+#
+# ONE entry. An earlier scan of mine reported two, because the filename
+# "varidex/pipeline/__main__ (Copy).py" contains a SPACE and word-split into two arguments; that
+# file parses fine. Recorded here because the same word-splitting will bite the next person who
+# scans this tree without quoting.
+#
+# varidex/pipeline/phase1_enhancement.py — the body of add_phase1_codes_to_pipeline was commented
+#   out, leaving a def with no block (IndentationError at line 85). It is ORPHANED: orchestrator_v2
+#   defines its own apply_phase1_enhancements and does NOT import this module. Left unfixed
+#   deliberately — the original implementation is gone, and inventing one would be fabrication
+#   rather than repair. It is listed so the syntax gate can BLOCK ANY NEW unparseable file while
+#   this one stands, instead of every tool skipping it silently.
+#
+# To clear the entry: fix or delete the file, then delete this line.
+varidex/pipeline/phase1_enhancement.py

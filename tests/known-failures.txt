@@ -1,0 +1,93 @@
+# VariDex known test failures — the RATCHET BASELINE.
+#
+# Recorded 2026-08-28 against tree 88d2394.
+# 68 failures, 789 passing, 10 skipped, out of 867 collected.
+#
+# WHY THIS FILE EXISTS. Before it, `test.yml` referenced a `requirements-test.txt` that was never
+# committed and ran `pip install -e .` against a pyproject.toml with no [project] table. Both lines
+# failed, the install step had no continue-on-error, and so every pytest step after it was
+# UNREACHABLE. The `continue-on-error: true` on those steps was irrelevant — they never executed.
+# Every test.yml run in the history is a failure; the most recent was 2026-02-09.
+#
+# So the suite could not be gated on green: it is not green. This file makes it gateable ANYWAY, by
+# recording exactly what fails today and refusing to let that set grow.
+#
+# THE RATCHET RUNS IN TWO DIRECTIONS, and the second one is the point:
+#   * a failure NOT listed here          -> RED. New breakage cannot enter.
+#   * a listed test that starts PASSING  -> RED, until it is deleted from this file.
+# The second direction is what stops the baseline rotting into a permanent excuse list. Without it a
+# file like this only ever grows stale, and a fixed test silently keeps its licence to fail.
+#
+# TO FIX A TEST: fix it, delete its line here, commit both together. That is the only way the
+# number goes down, and it is the only direction it can move.
+#
+# DO NOT regenerate this file wholesale to make CI green. Regenerating is how a real regression gets
+# absorbed into the baseline and disappears. If the checker reds, read what it names.
+tests/test_cli_interface.py::TestCLIArguments::test_cli_help_flag
+tests/test_cli_interface.py::TestCLIArguments::test_cli_required_args
+tests/test_cli_interface.py::TestCLIArguments::test_cli_version_flag
+tests/test_cli_interface.py::TestCLIConfigurationOptions::test_cli_invalid_config_file
+tests/test_cli_interface.py::TestCLIErrorHandling::test_cli_interrupt_handling
+tests/test_cli_interface.py::TestCLIErrorHandling::test_cli_invalid_format_error
+tests/test_cli_interface.py::TestCLIErrorHandling::test_cli_missing_input_error
+tests/test_cli_interface.py::TestCLIErrorHandling::test_cli_permission_error
+tests/test_cli_interface.py::TestCLIExecution::test_cli_verbose_mode
+tests/test_cli_interface.py::TestCLIFileValidation::test_cli_input_file_permissions
+tests/test_cli_interface.py::TestCLIOutputFormats::test_cli_auto_format_detection
+tests/test_cli_interface.py::TestCLIOutputFormats::test_cli_csv_output
+tests/test_cli_interface.py::TestCLIOutputFormats::test_cli_json_output
+tests/test_cli_interface.py::TestCLIOutputFormats::test_cli_vcf_output
+tests/test_cli_interface.py::TestCLIProgressReporting::test_cli_log_file_creation
+tests/test_cli_interface.py::TestCLIProgressReporting::test_cli_log_level
+tests/test_cli_interface.py::TestCLIProgressReporting::test_cli_progress_bar
+tests/test_core_models.py::TestAnnotatedVariant::test_annotated_variant_creation
+tests/test_core_models.py::TestAnnotatedVariant::test_cadd_score_range
+tests/test_core_models.py::TestAnnotatedVariant::test_gnomad_af_range
+tests/test_core_models.py::TestVariantClassification::test_confidence_range
+tests/test_core_models.py::TestVariantCreation::test_full_variant_creation
+tests/test_core_models.py::TestVariantCreation::test_variant_with_optional_fields
+tests/test_core_models.py::TestVariantIdentifier::test_variant_id_generation
+tests/test_core_models.py::TestVariantSerialization::test_round_trip_serialization
+tests/test_core_models.py::TestVariantValidation::test_invalid_chromosome
+tests/test_coverage_boost_integration_paths.py::TestFileReadingEdgeCases::test_very_large_file_size
+tests/test_coverage_boost_validation.py::TestChromosomeValidation::test_chromosome_with_special_characters
+tests/test_coverage_boost_validation.py::TestChromosomeValidation::test_invalid_chromosome_names
+tests/test_coverage_boost_validation.py::TestPositionValidation::test_position_string_rejected
+tests/test_coverage_gaps.py::TestDownloaderCoverage::test_download_with_invalid_url
+tests/test_coverage_gaps.py::TestDownloaderCoverage::test_download_with_timeout
+tests/test_data_validation.py::TestBoundaryConditions::test_extreme_float_values
+tests/test_data_validation.py::TestBoundaryConditions::test_max_chromosome_length
+tests/test_data_validation.py::TestDataFrameValidation::test_duplicate_variants
+tests/test_data_validation.py::TestFrequencyValidation::test_valid_frequencies
+tests/test_data_validation.py::TestVariantDataValidation::test_invalid_positions
+tests/test_downloader.py::TestDownloadFile::test_download_file_http_error
+tests/test_downloader.py::TestDownloadFile::test_download_file_network_error
+tests/test_downloader.py::TestDownloadFile::test_download_file_success
+tests/test_downloader.py::TestDownloadFile::test_download_file_with_progress
+tests/test_downloader.py::TestDownloadRetry::test_download_retry_exhausted
+tests/test_downloader.py::TestDownloadRetry::test_download_retry_success_on_second_attempt
+tests/test_downloader.py::TestResourceDownloader::test_clear_cache
+tests/test_downloader.py::TestResourceDownloader::test_download_resource_already_cached
+tests/test_downloader.py::TestResourceDownloader::test_download_resource_checksum_mismatch
+tests/test_downloader.py::TestResourceDownloader::test_download_resource_force_redownload
+tests/test_downloader.py::TestResourceDownloader::test_download_resource_not_cached
+tests/test_downloader.py::TestResourceDownloader::test_download_resource_with_checksum
+tests/test_downloader.py::TestResourceDownloader::test_get_cache_size
+tests/test_downloader.py::TestResourceDownloader::test_init_custom_cache_dir
+tests/test_downloader.py::TestResourceDownloader::test_init_default_cache_dir
+tests/test_downloader.py::TestResourceDownloader::test_list_cached_files
+tests/test_edge_cases.py::TestDataTypeConversions::test_numeric_to_string_conversion
+tests/test_edge_cases.py::TestDataTypeConversions::test_string_to_numeric_conversion
+tests/test_edge_cases.py::TestMalformedData::test_mixed_type_chromosome
+tests/test_error_recovery.py::TestDataValidationErrors::test_invalid_position_format
+tests/test_error_recovery.py::TestExceptionHierarchy::test_base_exception_inheritance
+tests/test_integration_e2e.py::TestDataIntegrity::test_allele_normalization_integrity
+tests/test_integration_e2e.py::TestDataIntegrity::test_roundtrip_vcf_to_dataframe
+tests/test_integration_e2e.py::TestEndToEndPipeline::test_e2e_multi_source_integration
+tests/test_integration_e2e.py::TestEndToEndPipeline::test_e2e_single_variant_annotation
+tests/test_integration_e2e.py::TestPerformanceIntegration::test_large_vcf_processing
+tests/test_integration_e2e.py::TestPerformanceIntegration::test_memory_efficient_processing
+tests/test_pipeline_validators.py::TestValidateVariant::test_validate_variant_invalid_position
+tests/test_pipeline_validators.py::TestValidateVariant::test_validate_variant_invalid_reference
+tests/test_pipeline_validators.py::TestValidationEdgeCases::test_validate_variant_missing_fields
+tests/test_pipeline_validators.py::TestValidationPerformance::test_validate_mixed_validity

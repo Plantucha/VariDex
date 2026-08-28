@@ -1,0 +1,29 @@
+# VariDex test dependencies.
+#
+# DERIVED, NOT GUESSED (2026-08-28). Each entry below is here because pytest collection or a test
+# actually failed without it — the set was established by running the suite in a clean virtualenv
+# and adding only what the failures named. `tqdm`, `psutil` and `click` were discovered exactly this
+# way: five test files failed to import until they were present, and nothing in the repo declared
+# them. `pysam` and `pyyaml` each accounted for further failures that were dependency-driven rather
+# than logic-driven.
+#
+# The file this replaces did not exist. CI referenced `requirements-test.txt` for months while no
+# such file was ever committed, so the install step failed and every test step after it was
+# unreachable. If you add a test that needs a new package, add it here in the same commit.
+
+# runtime deps the package itself needs (mirrors [project].dependencies)
+numpy
+pandas
+requests
+tqdm
+psutil
+
+# reachable only via submodules, but exercised by the suite
+pysam
+pyyaml
+
+# test framework and helpers
+pytest>=7.0
+pytest-cov
+hypothesis
+click

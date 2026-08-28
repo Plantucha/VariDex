@@ -55,3 +55,10 @@ temp_phase1.py
 cleanup_*.py
 downloader.py
 test_*.py
+.venv/
+
+# test run artifacts
+/output
+/report.html
+.coverage
+coverage.xml

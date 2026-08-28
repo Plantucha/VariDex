@@ -1,0 +1,8 @@
+# VariDex ruff lint baseline — RATCHET. Recorded 2026-08-28 against tree 88d2394.
+#
+# 1316 findings across varidex/ src/ tests/ (874 auto-fixable).
+#
+# They are NOT auto-fixed in the commit that introduces this gate: a whole-repo reformat would bury
+# the CI change and make the diff unreviewable. Fix them in later, focused commits and lower this
+# number each time. It can only go down.
+1316

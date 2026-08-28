@@ -1,0 +1,15 @@
+# VariDex mypy error baseline — ADVISORY RATCHET.
+#
+# Recorded 2026-08-28 against tree 88d2394: 41 errors in 16 files, 110 source files checked.
+#
+# The count may FALL, never RISE. When you fix type errors, lower this number in the same commit
+# so the gain is locked in and cannot be given back silently.
+#
+# This is advisory in the sense that the 41 existing errors do not block; it is NOT advisory about
+# regressions — a 42nd error reds the build.
+#
+# Two files are excluded (see scripts/check_mypy_ratchet.py EXCLUDES): an orphaned module whose
+# body was commented out, leaving genuinely invalid Python, and a stray "(Copy)" backup. They are
+# excluded so the other 110 files can be checked AT ALL — not to hide them. check.sh gates them
+# separately and blocks any NEW unparseable file.
+41

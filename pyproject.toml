@@ -1,3 +1,53 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "varidex"
+version = "6.0.0"
+description = "VariDex — genomic variant annotation and classification pipeline"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-or-later" }
+
+# DERIVED, NOT GUESSED. This is the set under which `import varidex` succeeds in a clean
+# virtualenv — established empirically (2026-08-28), not read off the import list. Modules
+# importing pysam/pyyaml/lxml/pyliftover are reachable only through submodules and are declared
+# as extras below; the GPU stack (cudf, cuml, rmm, torch) is optional by construction and is not
+# declared at all, because nothing here can verify it.
+dependencies = [
+    "numpy",
+    "pandas",
+    "requests",
+    "tqdm",
+    "psutil",
+]
+
+[project.optional-dependencies]
+vcf = ["pysam"]
+config = ["pyyaml"]
+
+[tool.ruff]
+# Ruff replaces black + isort + flake8 here.
+#
+# Markdown is excluded deliberately: `ruff format` rewrites Python snippets inside prose, and a
+# formatter reflowing a documentation example is not a code-quality signal. Scoping to real source
+# keeps the gate about code.
+extend-exclude = [
+    "*.md",
+    # Not valid Python — its function body was commented out, leaving a def with no block. Nothing
+    # imports it. Excluded so ruff can check the other 124 files AT ALL; check.sh's syntax gate
+    # reports it separately and blocks any NEW unparseable file, so this does not hide it.
+    "varidex/pipeline/phase1_enhancement.py",
+]
+
+[tool.setuptools.packages.find]
+# Both trees are importable today and the test suite imports from each. Declaring them here is
+# what makes `pip install -e .` reproduce what `PYTHONPATH=.` provided, so CI stops depending on
+# an environment variable nobody set.
+where = ["."]
+include = ["varidex*", "src*"]
+
 [tool.mypy]
 ignore_missing_imports = true
 disallow_untyped_defs = false

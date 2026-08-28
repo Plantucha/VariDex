@@ -1,0 +1,9 @@
+# VariDex coverage floor — RATCHET UP ONLY.
+#
+# 26 recorded 2026-08-28 from the first run that could execute at all (10092 statements, 7423
+# missed). It rose to 27% once the import-rot fixes let more tests run; the floor is held at 26 so
+# the gate has one point of headroom against measurement noise across Python versions.
+#
+# This is the MEASURED number, deliberately not an aspirational one. Raise it whenever a run comes
+# in higher — never lower it.
+26

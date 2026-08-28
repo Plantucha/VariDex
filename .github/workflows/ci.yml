@@ -1,0 +1,59 @@
+# VariDex CI — the gate. This workflow is `./check.sh`, and nothing else.
+#
+# WHAT THIS REPLACES. Nine workflows that enforced nothing: `ci.yml` was 0 bytes, every pytest and
+# coverage step carried `continue-on-error: true` ("non-blocking during development"), and Codecov
+# ran with `fail_ci_if_error: false`. Worse, none of it ever ran: the install step did
+# `pip install -e .` against a pyproject.toml with NO [project] table, then
+# `pip install -r requirements-test.txt` against a file that was never committed. Both fail, the
+# install step had no continue-on-error, and so every test step after it was UNREACHABLE. Every
+# `test.yml` run in the repository's history is a failure; the most recent was 2026-02-09.
+#
+# THE RULE THIS ENCODES: a check must distinguish EXAMINED-AND-CLEAN from NEVER-EXAMINED. Each gate
+# in check.sh returns 2 when it could not examine anything, and check.sh reports that as REFUSED —
+# never as a pass. An install failure now reads INSTALL FAILED, not as a test result.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check.sh (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # NO continue-on-error anywhere in this file, deliberately. If install fails the job fails
+      # here, loudly, and the log says INSTALL FAILED — it does not silently skip the gates and
+      # report a green tick, which is precisely how this repo went six months without a test run.
+      - name: Install
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip setuptools wheel
+          pip install -e . || { echo "::error::INSTALL FAILED — package metadata is broken. No tests were run."; exit 1; }
+          pip install -r requirements-test.txt || { echo "::error::INSTALL FAILED — test requirements unresolvable. No tests were run."; exit 1; }
+          pip install ruff mypy
+
+      # check.sh IS the CI. Run it locally and you have run this job.
+      - name: check.sh
+        env:
+          PY: python
+        run: ./check.sh
