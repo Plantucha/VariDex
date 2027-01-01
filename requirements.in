@@ -1,5 +1,5 @@
 # Python packages of the checks. The file requirements.lock pins each one with its hash.
-black==26.5.1
+black==26.10.1
 coverage==7.18.1
 duckdb==2.0.1
 mypy==2.5.0

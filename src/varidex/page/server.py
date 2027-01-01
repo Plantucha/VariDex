@@ -19,7 +19,11 @@ from varidex.page.texts import Texts
 
 HOME = "127.0.0.1"
 STATIC = Path(__file__).parent / "static"
-KINDS = {"/style.css": "text/css", "/page.js": "text/javascript"}
+# The address only selects an entry. Each path here is a fixed one.
+FILES = {
+    "/style.css": (STATIC / "style.css", "text/css"),
+    "/page.js": (STATIC / "page.js", "text/javascript"),
+}
 LARGEST_QUESTION = 1 << 16
 POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self';"
@@ -116,9 +120,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(HTTPStatus.FORBIDDEN)
         elif self.path == "/":
             self._send(HTTPStatus.OK, self.page.shell, "text/html")
-        elif self.path in KINDS:
-            body = (STATIC / self.path[1:]).read_bytes()
-            self._send(HTTPStatus.OK, body, KINDS[self.path])
+        elif found := FILES.get(self.path):
+            path, kind = found
+            self._send(HTTPStatus.OK, path.read_bytes(), kind)
         else:
             self._send(HTTPStatus.NOT_FOUND)
 
