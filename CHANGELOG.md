@@ -6,12 +6,14 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 
 ### Added
 - This changelog.
+- The tests reach each line and each branch of the program and its tools. Before, the limit was 90 %.
 - The About page tells which record gives the class and the stars of the Evidence badge.
 
 ### Fixed
 - A memory limit of a million gigabytes or more gives a clear message. A number of 400 digits stopped the program before.
 - The server takes the path of a page file from a fixed table, and not from the address.
 - Black has version 26.10.1. Version 26.5.1 has a known fault in its GitHub Action, which VariDex does not use.
+- The gnomAD tool closes its pipe when bcftools stops early.
 
 ### Removed
 - Nothing.

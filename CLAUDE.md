@@ -30,7 +30,8 @@ If two texts disagree, this file is correct. If a brief is wrong, say so and wai
 - Always write "development" in full in names and text.
 - Never change an input file or a database file. Write a new file, and then rename it.
 - Remove no feature in silence. The changelog names each removal and its reason.
-- Branch coverage is at least 90 %, and CI measures it.
+- The tests reach each line and each branch, and CI measures it. A line that no test can reach needs a
+  mark with its reason, and the check holds the number of such lines.
 - Every test of a rule or a gate has a planted fault that turns it red.
 
 ## Work rules

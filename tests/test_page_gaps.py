@@ -12,7 +12,7 @@ from page_reader import Shown, only
 
 from varidex import config
 from varidex.page import book as page_book
-from varidex.page import doctor, gaps, risks, start, texts, unread, views
+from varidex.page import doctor, gaps, html, risks, start, texts, unread, views
 from varidex.page.book import Book
 from varidex.page.server import UnknownViewError
 from varidex.page.unread import Count, Gap, Part, Unread
@@ -479,3 +479,17 @@ def test_run_with_another_database(whole_rig: config.Config, done: RunFolder) ->
             page_book.load(whole_rig, done.folder.name, TEXTS)
     finally:
         step.write_text(before, encoding="utf-8")
+
+
+def test_chromosomes_without_one_to_count() -> None:
+    """With chrY alone no share of the whole genome stands there."""
+    only_y = Count(True, (Part("chrY", 100, 100),))
+    both = Count(True, (Part("chr1", 100, 25), Part("chrY", 100, 100)))
+    sentence = TEXTS(
+        "unread.chromosomes.whole", share=gaps.share(both.chromosomes[0], TEXTS)
+    )
+    assert only_y.whole is None
+    for count, there in ((only_y, False), (both, True)):
+        parts = Shown(html.join(gaps._chromosomes(count, TEXTS))).parts
+        assert any(sentence in part for part in parts) is there
+        assert any(TEXTS("unread.chromosomes.about") in part for part in parts)

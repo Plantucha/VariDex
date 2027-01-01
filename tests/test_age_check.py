@@ -74,6 +74,8 @@ def public(tmp_path: Path) -> Path:
         one, two = "Autosomal dominant", "Orphanet"
         table.writerow(["HGNC:1", "EARLY", "MONDO:1", "a", "Strong", one, two, "O:11"])
         table.writerow(["HGNC:2", "LATE", "MONDO:2", "b", "Strong", one, two, "O:12"])
+        # Only the row of Orphanet tells the number of a disease at Orphanet.
+        table.writerow(["HGNC:2", "LATE", "MONDO:2", "b", "Strong", one, "X", "O:11"])
     _write(
         tmp_path / "o/en_product9_ages.xml", _ages(11, "Infancy"), _ages(12, "Adult")
     )
@@ -164,3 +166,9 @@ def test_lists() -> None:
     every = [*adult, *look, *can_open]
     assert len(adult) == 99
     assert len(every) == len(set(every)) == 119
+
+
+def test_numbers_of_orphanet(public: Path) -> None:
+    """Only a row that Orphanet sent tells the number of a disease at Orphanet."""
+    found = age_check.read(public, public / "o").same
+    assert found == {"MONDO:1": frozenset({"11"}), "MONDO:2": frozenset({"12"})}

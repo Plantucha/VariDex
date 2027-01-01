@@ -12,7 +12,7 @@ import duckdb
 import pytest
 
 import gnomad_db
-from database_folder import VCF_COLUMNS, VCF_START
+from database_folder import VCF_COLUMNS, VCF_START, BuildError
 from person import bgzf
 
 INTEGERS = (*gnomad_db.COUNTS, *gnomad_db.LARGEST)
@@ -253,3 +253,13 @@ def test_finish(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert facts["rows"] == 300
     assert facts["checksum"]["chrX"] == "sum chrX"
     assert gnomad_db.main(words) == 1
+
+
+def test_bcftools_stops_early(tmp_path: Path) -> None:
+    """A tool that reads only the start gives its own reason."""
+    source, tool = tmp_path / "sites", tmp_path / "tool"
+    source.write_bytes(bytes(1 << 20))
+    tool.write_text("#!/bin/sh\necho made-up fault >&2\nexit 3\n", encoding="utf-8")
+    tool.chmod(0o700)
+    with pytest.raises(BuildError, match="bcftools: made-up fault"):
+        gnomad_db.read_sites(source, tool, tmp_path / "table")

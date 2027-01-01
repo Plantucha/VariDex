@@ -281,3 +281,26 @@ def test_file_that_nobody_can_read(
     assert cli.main(["--config", path, "page", "--run", "any"]) == 1
     fault = "page: cannot read a file (Permission denied)\n"
     assert capsys.readouterr().err == fault
+
+
+def test_texts_of_a_table() -> None:
+    """A table gives its names in order. A single text is no table."""
+    made = texts.Texts({"a": {"z": "1", "b": "2"}})
+    assert made.names("a") == ["z", "b"]
+    with pytest.raises(KeyError, match=r"a\.z"):
+        made.names("a.z")
+
+
+def test_server_that_ends_by_itself(
+    whole_rig: config.Config,
+    done: RunFolder,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The command ends well when the server stops with no key of the person."""
+    path = str(write_config(whole_rig, tmp_path))
+    monkeypatch.setattr(server.PageServer, "serve_forever", lambda *_: None)
+    words = ["--config", path, "page", "--run", done.folder.name]
+    assert cli.main(words) == 0
+    assert capsys.readouterr().out.count("http://") == 1

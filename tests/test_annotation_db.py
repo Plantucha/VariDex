@@ -162,6 +162,7 @@ def test_clinvar_report_with_no_alt(builder: Builder) -> None:
         ("genes-ensembl", ",MANE_Select", "", "mane_select"),
         ("genes-ensembl", "Ensembl_canonical,", "", "canon"),
         ("genes-ensembl", "\tCDS\t", "\tXDS\t", "no coding"),
+        ("genes-ensembl", "\texon\t", "\tpart\t", "not lie inside the exons"),
         ("gencc", "made-up-2\t", "made-up-1\t", "twice"),
         ("gencc", "\tModerate\t", "\t\t", "no complete key"),
         ("gnomad-exomes-an", "chr21:7\t", "chr21:6\t", "twice"),

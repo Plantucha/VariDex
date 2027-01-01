@@ -3,6 +3,8 @@
 
 import json
 import re
+import signal
+import subprocess
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
@@ -208,3 +210,25 @@ def test_stream_reports_each_program(bcftools: Path) -> None:
         read_source.stream([bcftools, "view", "/absent"], ["cat"]) as path,
     ):
         Path(path).read_bytes()
+
+
+def test_header_without_a_length() -> None:
+    """Without the length nobody knows the genome build, so the reader stops."""
+    header = read_source.Header({"chr1": None}, 1)
+    with pytest.raises(ReadError, match="gives no length for chr1"):
+        read_source.check_header(header, {})
+
+
+def test_program_without_a_pipe(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A program that starts and gives no output does not stay behind."""
+    started = []
+
+    class NoPipe(subprocess.Popen[bytes]):
+        def __init__(self, words: list[str], **_: object) -> None:
+            super().__init__(words, stdin=subprocess.DEVNULL)
+            started.append(self)
+
+    monkeypatch.setattr(subprocess, "Popen", NoPipe)
+    with pytest.raises(AssertionError), read_source.stream(["sleep", "60"]):
+        pass
+    assert [job.returncode for job in started] == [-signal.SIGKILL]

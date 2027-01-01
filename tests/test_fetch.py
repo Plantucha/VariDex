@@ -181,3 +181,22 @@ def test_the_program_has_no_connection() -> None:
         if opens.search(path.read_text(encoding="utf-8"))
     }
     assert found == {"tools/fetch.py", "tools/get_db.py"}
+
+
+def test_more_than_the_source_names(
+    made: MadeSource, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A part with too many bytes goes away, and the next attempt starts again."""
+    made.files["/f"] = Made(TEXT)
+    real, found = fetch._some_more, []
+
+    def more(address: str, part: Path) -> fetch.Head:
+        found.append(part.exists())
+        head = real(address, part)
+        if len(found) == 1:
+            part.write_bytes(TEXT + b"more")
+        return head
+
+    monkeypatch.setattr(fetch, "_some_more", more)
+    assert get(made, tmp_path) == (TEXT, [10])
+    assert found == [False, False]

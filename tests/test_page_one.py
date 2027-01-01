@@ -12,7 +12,7 @@ from page_reader import Shown, only
 
 from varidex import config, rules
 from varidex.page import book as page_book
-from varidex.page import one, one_sql, reasons, texts, views
+from varidex.page import html, one, one_sql, reasons, texts, views
 from varidex.page.book import Book
 from varidex.page.results import Row
 from varidex.page.server import UnknownViewError
@@ -534,3 +534,27 @@ def test_row_with_two_changes(tmp_path: Path) -> None:
         (10, ["1"]),
         (20, ["2"]),
     ]
+
+
+def test_change_that_no_lab_sent(book: Book, monkeypatch: pytest.MonkeyPatch) -> None:
+    """With no entry and no paper the page says so, and it shows no empty table."""
+    change = one.Change(book, row_of(book, known=True))
+    monkeypatch.setattr(one.Change, "ask", lambda *_args, **_values: [])
+    assert Shown(html.join(one._entries(change))).parts == [TEXTS("one.clinvar_empty")]
+    assert list(one._papers(change)) == []
+
+
+def test_rule_with_no_page() -> None:
+    """A rule that comes from no page of the guideline names only its tables."""
+    rule = next(iter(RULES.rules))
+    row = criterion(rule, "x", evidence=[fact("made-up", "1")])
+    with_page = replace(
+        RULES.rules[rule], origin=replace(RULES.rules[rule].origin, page=7)
+    )
+    for page, found in (
+        (7, f"{TEXTS('one.page', page=7)}; made-up 1"),
+        (None, "made-up 1"),
+    ):
+        made = replace(with_page, origin=replace(with_page.origin, page=page))
+        book = replace(RULES, rules={**RULES.rules, rule: made})
+        assert reasons._source(book, row, TEXTS) == found

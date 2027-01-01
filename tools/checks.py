@@ -19,6 +19,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 from xml.etree import ElementTree
 
 import repeat_run
@@ -30,7 +31,10 @@ TEST_LINES = 1000
 TEXT_LINES = 200
 CODE_ENDINGS = (".py", ".sh", ".js", ".css", ".html", ".toml", ".yml", ".yaml", ".sql")
 NO_ENDING_CODE = "tools/hooks/"
-LOWEST_COVERAGE = 90.0
+COVERED = ("src/varidex/*.py", "tools/*.py")
+# The number of lines that no test can reach. Each one has the mark `# no cover:` with
+# its reason in the code. One line more or less than this number is red.
+LEFT_OUT_LINES = 0
 PAGE = "src/varidex/page"
 PAGE_TEXTS = tuple(
     f"{PAGE}/{name}.toml"
@@ -196,26 +200,37 @@ def check_tests() -> str:
     return _some(counts["tests"], "tests")
 
 
-def judge_coverage(totals: dict[str, float]) -> str:
-    """Judge the coverage totals: lines with branches, and branches alone."""
-    branches = int(totals["num_branches"])
-    _some(branches, "branches")
-    alone = 100 * totals["covered_branches"] / branches
-    both = totals["percent_covered"]
-    result = f"{branches} branches, {alone:.1f} % covered; with lines {both:.1f} %"
-    if min(alone, both) < LOWEST_COVERAGE:
-        raise CheckError(f"{result}; the limit is {LOWEST_COVERAGE:.0f} %")
-    return result
+def judge_coverage(report: dict[str, Any], wanted: list[str]) -> str:
+    """Judge a coverage report: each file, each line and each branch.
+
+    Args:
+        report: The report of the tool `coverage` as JSON.
+        wanted: The files that the report must hold.
+    """
+    totals = report["totals"]
+    _some(totals["num_statements"], "lines")
+    _some(totals["num_branches"], "branches")
+    if absent := sorted(set(wanted) - set(report["files"])):
+        raise CheckError(f"not measured: {', '.join(absent)}")
+    lines, branches = totals["missing_lines"], totals["missing_branches"]
+    if lines or branches:
+        raise CheckError(f"no test reaches {lines} lines and {branches} branches")
+    if (left_out := totals["excluded_lines"]) != LEFT_OUT_LINES:
+        raise CheckError(f"{left_out} lines are left out, and not {LEFT_OUT_LINES}")
+    return (
+        f"each of {totals['num_statements']} lines and {totals['num_branches']}"
+        f" branches in {len(wanted)} files; {left_out} lines left out"
+    )
 
 
 def check_coverage() -> str:
-    """Branch coverage of the last test run is at least 90 %."""
+    """The last test run reached each line and each branch."""
     _module("coverage", "report")
     with tempfile.TemporaryDirectory() as folder:
-        report = Path(folder) / "coverage.json"
-        _module("coverage", "json", "--quiet", "-o", str(report))
-        totals = json.loads(report.read_text(encoding="utf-8"))["totals"]
-    return judge_coverage(totals)
+        place = Path(folder) / "coverage.json"
+        _module("coverage", "json", "--quiet", "-o", str(place))
+        report = json.loads(place.read_text(encoding="utf-8"))
+    return judge_coverage(report, files(*COVERED))
 
 
 def check_repeat() -> str:

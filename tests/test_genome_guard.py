@@ -371,3 +371,38 @@ def test_this_repository_is_clean(clean_git: None) -> None:
     assert len(paths) > 20
     for name in paths:
         assert guard_rules.check_file(name, (ROOT / name).read_bytes(), []) == []
+
+
+def test_nothing_to_read(repo: Path) -> None:
+    """No file version gives no content, and the guard does not ask git."""
+    assert genome_guard.read_blobs([]) == {}
+
+
+def test_only_a_large_file(repo: Path, git: Git) -> None:
+    """A large version is cut just above the limit, also when it is the only one."""
+    (repo / "big.txt").write_bytes(b"a" * (guard_rules.MAX_BYTES + 9))
+    name = git("hash-object", "-w", "big.txt").stdout.strip()
+    content = genome_guard.read_blobs([name])
+    assert {key: len(text) for key, text in content.items()} == {
+        name: guard_rules.MAX_BYTES + 1
+    }
+
+
+def test_version_that_is_absent(repo: Path) -> None:
+    """A version that git cannot give stops the guard. It is not a clean file."""
+    with pytest.raises(genome_guard.CannotLookError, match="is absent"):
+        genome_guard.read_blobs(["1" * 40])
+
+
+def test_history_reads_the_text_of_a_tag(
+    repo: Path, git: Git, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A bad text of an annotated tag is red, and the tag has its number."""
+    git("tag", "-a", "good", "-m", "made up")
+    assert guard("history", "good") == 0
+    git("tag", "-a", "bad", "-m", TABLE)
+    capsys.readouterr()
+    assert guard("history", "good", "bad") == 1
+    out = capsys.readouterr().out
+    assert "annotated tag 2" in out
+    assert "annotated tag 1" not in out

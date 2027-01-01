@@ -119,34 +119,79 @@ def test_tests_check(
             checks.check_tests()
 
 
-def test_coverage_limit() -> None:
-    """Below 90 % is red, for branches alone too. No branch at all is red."""
-
-    def totals(percent: float, covered: int, number: int = 100) -> dict[str, float]:
-        return {
-            "percent_covered": percent,
-            "covered_branches": covered,
-            "num_branches": number,
-        }
-
-    assert checks.judge_coverage(totals(90.0, 90))
-    for bad in (totals(89.9, 95), totals(95.0, 89), totals(100.0, 0, 0)):
-        with pytest.raises(checks.CheckError):
-            checks.judge_coverage(bad)
+GREEN_TOTALS = {
+    "num_statements": 9,
+    "num_branches": 4,
+    "missing_lines": 0,
+    "missing_branches": 0,
+    "excluded_lines": 0,
+}
 
 
-def test_coverage_check(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The check reads the numbers of a real coverage run."""
-    monkeypatch.setattr(checks, "ROOT", tmp_path)
-    monkeypatch.setenv("COVERAGE_FILE", str(tmp_path / ".coverage"))
-    code = "import sys\nif len(sys.argv) > 1:\n    print(1)\nelse:\n    print(2)\n"
-    (tmp_path / "a.py").write_text(code, encoding="utf-8")
-    (tmp_path / ".coveragerc").write_text("[run]\nbranch = True\n", encoding="utf-8")
-    command = [sys.executable, "-m", "coverage", "run", "--append", "a.py"]
-    subprocess.run(command, cwd=tmp_path, check=True, capture_output=True)
-    assert checks.main(["coverage"]) == 1
-    subprocess.run([*command, "x"], cwd=tmp_path, check=True, capture_output=True)
-    assert checks.main(["coverage"]) == 0
+@pytest.mark.parametrize(
+    ("change", "says"),
+    [
+        ({"missing_lines": 1}, "1 lines and 0 branches"),
+        ({"missing_branches": 1}, "0 lines and 1 branches"),
+        ({"excluded_lines": 1}, "1 lines are left out, and not 0"),
+        ({"num_statements": 0}, "lines"),
+        ({"num_branches": 0}, "branches"),
+    ],
+)
+def test_coverage_limit(change: dict[str, int], says: str) -> None:
+    """One open line, one open branch, one mark too many or an empty report is red."""
+    files: dict[str, object] = {"a.py": {}, "b.py": {}}
+    good = {"totals": GREEN_TOTALS, "files": files}
+    assert checks.judge_coverage(good, ["a.py"]).startswith("each of 9 lines")
+    bad = {"totals": GREEN_TOTALS | change, "files": files}
+    with pytest.raises(checks.CheckError, match=says):
+        checks.judge_coverage(bad, ["a.py"])
+    with pytest.raises(checks.CheckError, match=r"not measured: c\.py"):
+        checks.judge_coverage(good, ["a.py", "c.py"])
+
+
+def test_lines_left_out_are_exact(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A mark that went away is red too, so the number goes down with it."""
+    monkeypatch.setattr(checks, "LEFT_OUT_LINES", 1)
+    with pytest.raises(checks.CheckError, match="0 lines are left out, and not 1"):
+        checks.judge_coverage({"totals": GREEN_TOTALS, "files": {}}, [])
+
+
+@pytest.mark.parametrize(
+    ("mark", "code"),
+    [
+        ("", 1),
+        ("  # pragma: no cover", 1),
+        ("  # no cover: later", 1),
+        ("  # no cover: made up for this test", 0),
+    ],
+)
+def test_coverage_check(
+    root: Path, monkeypatch: pytest.MonkeyPatch, mark: str, code: int
+) -> None:
+    """With the real settings each branch counts. Only a mark with a reason works."""
+    monkeypatch.setenv("COVERAGE_FILE", str(root / ".coverage"))
+    monkeypatch.setattr(checks, "COVERED", ("tools/*.py",))
+    monkeypatch.setattr(checks, "LEFT_OUT_LINES", 2 if mark else 0)
+    tool = root / "tools" / "a.py"
+    tool.parent.mkdir()
+    (root / "src" / "varidex").mkdir(parents=True)
+    text = f"import sys\nif len(sys.argv) > 1:{mark}\n    print(1)\nprint(2)\n"
+    # A branch that the mark does not touch: without one the check is red anyway.
+    text += "for name in ('a', 'b'):\n    print(name)\n"
+    tool.write_text(text, encoding="utf-8")
+
+    def run(*words: str) -> int:
+        tool_run = [sys.executable, "-m", "coverage"]
+        for command in (["run", str(tool), *words], ["combine", "--append"]):
+            subprocess.run(
+                [*tool_run, *command], cwd=root, check=True, capture_output=True
+            )
+        return checks.main(["coverage"])
+
+    assert run() == code
+    if not mark:
+        assert run("x") == 0
 
 
 def test_repeat(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -313,3 +358,18 @@ def test_unknown_check() -> None:
     """A wrong name is an error and not a green run of nothing."""
     with pytest.raises(SystemExit):
         checks.main(["formta"])
+
+
+def test_program_that_is_absent(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A check whose program is not installed is red. It does not look green."""
+    monkeypatch.setattr(sys, "executable", "/nowhere/python")
+    with pytest.raises(checks.CheckError, match="ruff is absent"):
+        checks._program("ruff", "--version")
+
+
+@pytest.mark.parametrize("name", ["VARIDEX_BCFTOOLS", "VARIDEX_FASTVEP"])
+def test_repeat_without_a_program(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The check of the two runs is red when a program has no place."""
+    monkeypatch.delenv(name)
+    with pytest.raises(checks.CheckError, match=f"set {name} to"):
+        checks.check_repeat()
