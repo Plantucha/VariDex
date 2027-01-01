@@ -158,21 +158,29 @@ def test_lines_left_out_are_exact(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize(
-    ("mark", "code"),
+    ("mark", "words", "left_out", "code"),
     [
-        ("", 1),
-        ("  # pragma: no cover", 1),
-        ("  # no cover: later", 1),
-        ("  # no cover: made up for this test", 0),
+        ("", [], 0, 1),
+        ("  # pragma: no cover", [], 2, 1),
+        ("  # no cover: later", [], 2, 1),
+        ("  # no cover: made up for this test", [], 2, 0),
+        # With a word each line runs, and only the other way of the branch is open.
+        ("", ["x"], 0, 1),
+        ("  # pragma: no branch", ["x"], 0, 1),
     ],
 )
 def test_coverage_check(
-    root: Path, monkeypatch: pytest.MonkeyPatch, mark: str, code: int
+    root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mark: str,
+    words: list[str],
+    left_out: int,
+    code: int,
 ) -> None:
     """With the real settings each branch counts. Only a mark with a reason works."""
     monkeypatch.setenv("COVERAGE_FILE", str(root / ".coverage"))
     monkeypatch.setattr(checks, "COVERED", ("tools/*.py",))
-    monkeypatch.setattr(checks, "LEFT_OUT_LINES", 2 if mark else 0)
+    monkeypatch.setattr(checks, "LEFT_OUT_LINES", left_out)
     tool = root / "tools" / "a.py"
     tool.parent.mkdir()
     (root / "src" / "varidex").mkdir(parents=True)
@@ -189,9 +197,10 @@ def test_coverage_check(
             )
         return checks.main(["coverage"])
 
-    assert run() == code
+    assert run(*words) == code
     if not mark:
-        assert run("x") == 0
+        # The second run goes the other way, so nothing is open.
+        assert run(*([] if words else ["x"])) == 0
 
 
 def test_repeat(monkeypatch: pytest.MonkeyPatch) -> None:

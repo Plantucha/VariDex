@@ -2,6 +2,7 @@
 """Each tool as a program: a fault gives its exit code to the shell or to CI."""
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[1]
-# The words of a call that fails, the exit code, and a part of the text. The word
+# The words of a call that fails, the exit code, and a pattern of the text. The word
 # "gone" stands for a path that is not there, and "empty" for a file with no text.
 BUILD = ["--input", "gone", "--version", "1", "--out", "gone"]
 CALLS: dict[str, tuple[list[str], int, str]] = {
@@ -50,8 +51,7 @@ CALLS: dict[str, tuple[list[str], int, str]] = {
     "rig_check": (
         ["--config", "gone", "--public", "gone", "--out", "gone"],
         2,
-        # The text is another one when the working tree has changes.
-        "",
+        "a test could not look: |the working tree has changes: ",
     ),
 }
 
@@ -95,5 +95,5 @@ def test_fault(name: str, tmp_path: Path) -> None:
     words, code, text = CALLS[name]
     got = _start([str(ROOT / "tools" / f"{name}.py"), *words], tmp_path)
     assert got[0] == code, got[1]
-    assert text in got[1]
+    assert re.search(text, got[1])
     assert "usage: " not in got[1]

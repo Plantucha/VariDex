@@ -5,7 +5,9 @@ import gzip
 import hashlib
 import json
 import subprocess
+import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import duckdb
@@ -263,3 +265,30 @@ def test_bcftools_stops_early(tmp_path: Path) -> None:
     tool.chmod(0o700)
     with pytest.raises(BuildError, match="bcftools: made-up fault"):
         gnomad_db.read_sites(source, tool, tmp_path / "table")
+
+
+def test_bcftools_stops_before_a_short_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A short file goes out only at the close. The reason stays the one of the tool."""
+    source, tool, gone = tmp_path / "sites", tmp_path / "tool", tmp_path / "gone"
+    source.write_bytes(b"short")
+    tool.write_text(
+        f"#!/bin/sh\nexec 0<&-\n: > '{gone}'\necho made-up fault >&2\nexit 3\n",
+        encoding="utf-8",
+    )
+    tool.chmod(0o700)
+
+    class Waits:
+        """A checksum that waits until the tool closed its input."""
+
+        def update(self, _block: bytes) -> None:
+            """Wait for the file of the tool, and at most ten seconds."""
+            end = time.monotonic() + 10
+            while not gone.exists() and time.monotonic() < end:
+                time.sleep(0.01)
+
+    monkeypatch.setattr(gnomad_db, "hashlib", SimpleNamespace(sha256=Waits))
+    with pytest.raises(BuildError, match="bcftools: made-up fault"):
+        gnomad_db.read_sites(source, tool, tmp_path / "table")
+    assert gone.exists()
