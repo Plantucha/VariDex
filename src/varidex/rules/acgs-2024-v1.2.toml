@@ -1,0 +1,480 @@
+# The rules of ACGS 2024 v1.2, as this program uses them.
+# `page` is the number at the foot of the page of the guideline, and `quote` stands on that page.
+# `source` names another published source, and `choice` a number that no source gives. It says why we use it.
+# `tools/guideline_check.py` looks for each quote on its page.
+name = "ACGS 2024"
+version = "1.2"
+file_version = "1"
+
+[points]
+page = 7
+quote = "(Very Strong= 8, Strong= 4, Moderate= 2, Supporting= 1)"
+pathogenic = { very_strong = 8, strong = 4, moderate = 2, supporting = 1 }
+benign = { strong = -4, moderate = -2, supporting = -1 }
+
+# The lowest sum of each class. A sum below `likely_benign` is benign.
+[classes]
+page = 8
+quote = "(Pathogenic), 6-9 (Likely Pathogenic), 0-5 (VUS), -1 to -5"
+pathogenic = 10
+likely_pathogenic = 6
+uncertain = 0
+likely_benign = -5
+
+[smallest_count]
+page = 8
+quote = "a minimum of two criteria are required to classify"
+value = 2
+
+# A gene has a disease when ClinGen or GenCC gives one of these words.
+[disease_link]
+page = 9
+quote = "at a Moderate, Strong, or Definitive clinical validity level"
+proven = ["Moderate", "Strong", "Definitive"]
+
+# How sure it is that the loss of the gene causes the disease. Page 9 sends the reader to this paper.
+# Below the full evidence, PVS1 goes down two levels.
+[loss_mechanism]
+source = "Abou Tayoun 2018, doi:10.1002/humu.23626, Table 1"
+quote = "Clinical validity classification of gene is STRONG or DEFINITIVE"
+sure = ["Strong", "Definitive"]
+
+# A change of length in such a repeat can be missed by gnomAD (PM2).
+[copy_repeats]
+choice = "Page 12 names repeat expansions and contractions, and no list. These classes of RepeatMasker hold copies."
+classes = ["Simple_repeat", "Low_complexity", "Satellite"]
+
+# Genes where REVEL works badly. Page 16 permits no BP4 there.
+[weak_revel]
+page = 14
+quote = "do not perform well for all genes e.g. PKD1, DSG2"
+genes = ["PKD1", "DSG2"]
+
+# A rule that gives a class alone.
+[[alone]]
+rule = "BA1"
+class = "benign"
+page = 8
+quote = "With the exception of BA1 stand-alone"
+
+[[alone]]
+rule = "BS1"
+strength = "strong"
+class = "likely_benign"
+needs = "dominant_high_penetrance"
+page = 15
+quote = "with high penetrance, it is acceptable to use BS1_Strong"
+
+# `use`: "computed", "cannot_tell" (one genome has no answer) or "not_used".
+# `strengths`: each strength that the rule can have here.
+[[rule]]
+id = "PVS1"
+use = "computed"
+strengths = ["very_strong", "strong", "moderate", "supporting"]
+page = 8
+quote = "PVS1 – Null variant"
+[[rule]]
+id = "PS1"
+use = "computed"
+strengths = ["strong", "moderate"]
+page = 10
+quote = "PS1 – Same amino acid change"
+[[rule]]
+id = "PS2"
+use = "cannot_tell"
+why = "needs_family_data"
+page = 10
+quote = "PS2/PM6 – De novo (both maternity and paternity confirmed)"
+[[rule]]
+id = "PS3"
+use = "cannot_tell"
+why = "needs_laboratory_test"
+page = 10
+quote = "PS3 – Well-established in vitro or in vivo functional studies"
+[[rule]]
+id = "PS4"
+use = "cannot_tell"
+why = "needs_patients_to_compare"
+page = 11
+quote = "PS4 – The prevalence of the variant in affected individuals"
+[[rule]]
+id = "PM1"
+use = "computed"
+strengths = ["moderate", "supporting"]
+page = 11
+quote = "PM1 – Located in a mutational hot spot"
+[[rule]]
+id = "PM2"
+use = "computed"
+strengths = ["moderate", "supporting"]
+page = 12
+quote = "we recommend no change to PM2_mod use"
+[[rule]]
+id = "PM3"
+use = "cannot_tell"
+why = "needs_family_data"
+page = 12
+quote = "PM3 – For recessive disorders, detected in trans"
+[[rule]]
+id = "PM4"
+use = "computed"
+strengths = ["moderate", "supporting"]
+page = 13
+quote = "PM4 – Protein length changes"
+[[rule]]
+id = "PM5"
+use = "computed"
+strengths = ["moderate", "supporting"]
+page = 13
+quote = "PM5 – Missense change at amino acid residue"
+[[rule]]
+id = "PM6"
+use = "cannot_tell"
+why = "needs_family_data"
+page = 13
+quote = "PM6 - Assumed de novo"
+[[rule]]
+id = "PP1"
+use = "cannot_tell"
+why = "needs_family_data"
+page = 13
+quote = "PP1 – Co-segregation with disease"
+[[rule]]
+id = "PP2"
+use = "computed"
+strengths = ["supporting"]
+page = 13
+quote = "PP2 – Missense variant in a gene"
+[[rule]]
+id = "PP3"
+use = "computed"
+strengths = ["supporting"]
+page = 14
+quote = "use of PP3 at supporting strength only"
+[[rule]]
+id = "PP4"
+use = "cannot_tell"
+why = "needs_a_doctor"
+page = 14
+quote = "PP4 – Patient’s phenotype or family history is highly specific"
+[[rule]]
+id = "PP5"
+use = "not_used"
+why = "copies_a_class_of_another_laboratory"
+page = 49
+quote = "PP5 deleted in line with previous ClinGen recommendation"
+[[rule]]
+id = "BA1"
+use = "computed"
+strengths = ["alone"]
+page = 15
+quote = "This can be used as stand-alone evidence of benign impact"
+[[rule]]
+id = "BS1"
+use = "computed"
+strengths = ["strong"]
+page = 15
+quote = "BS1 – Allele frequency is greater than expected for disorder"
+[[rule]]
+id = "BS2"
+use = "computed"
+strengths = ["strong"]
+page = 15
+quote = "BS2 – Observed in a healthy adult individual"
+[[rule]]
+id = "BS3"
+use = "cannot_tell"
+why = "needs_laboratory_test"
+page = 16
+quote = "BS3 - Well-established in vitro or in vivo functional studies"
+[[rule]]
+id = "BS4"
+use = "cannot_tell"
+why = "needs_family_data"
+page = 16
+quote = "BS4 - Non-segregation with disease"
+[[rule]]
+id = "BP1"
+use = "computed"
+strengths = ["supporting"]
+page = 16
+quote = "BP1 – Missense variant in a gene"
+[[rule]]
+id = "BP2"
+use = "cannot_tell"
+why = "needs_family_data"
+page = 16
+quote = "BP2 - Observed in trans"
+[[rule]]
+id = "BP3"
+use = "computed"
+strengths = ["supporting"]
+page = 16
+quote = "BP3 - In-frame deletions/insertions in a repetitive region"
+[[rule]]
+id = "BP4"
+use = "computed"
+strengths = ["supporting"]
+page = 16
+quote = "BP4 – Multiple lines of computational evidence suggest no impact"
+[[rule]]
+id = "BP5"
+use = "cannot_tell"
+why = "needs_a_doctor"
+page = 16
+quote = "BP5 - Variant found in a case"
+[[rule]]
+id = "BP6"
+use = "not_used"
+why = "copies_a_class_of_another_laboratory"
+page = 7
+quote = "Variant classification should be undertaken independently from previously published classifications"
+[[rule]]
+id = "BP7"
+use = "computed"
+strengths = ["supporting"]
+page = 17
+quote = "BP7 – A synonymous (silent) variant"
+
+# Two rules that do not count together. `drop` leaves the sum when one of `keep` is met.
+# `when = "same_evidence"`: only if both rest on one source.
+# The rows act in this order. A rule that can leave must leave before it removes another one.
+[[exclude]]
+keep = ["PVS1"]
+drop = ["PM1", "PM4", "PP2", "PP3"]
+when = "always"
+page = 10
+quote = "PVS1 should not be used with PM1, PM4, PP2, PP3."
+
+[[exclude]]
+keep = ["PS1"]
+drop = ["PM4"]
+when = "always"
+page = 10
+quote = "PS1 should not be used with PM4."
+
+[[exclude]]
+keep = ["BA1"]
+drop = ["BS1"]
+when = "always"
+page = 8
+quote = "should be used only once"
+
+[[exclude]]
+keep = ["BA1", "BS1"]
+drop = ["PP2"]
+when = "always"
+page = 14
+quote = "the allele frequency data within gnomAD would classify as likely"
+
+[[exclude]]
+keep = ["PM5", "PP2"]
+drop = ["PM1"]
+when = "same_evidence"
+page = 12
+quote = "the same evidence to code PM1 and PM5 or PP2"
+
+# PM2 leaves the sum when the other rules give (likely) benign and PM2 would make it uncertain.
+[[exclude]]
+keep = []
+drop = ["PM2"]
+when = "rest_is_benign"
+page = 12
+quote = "application of PM2 would move it into the VUS category"
+[[limit]]
+id = "pvs1.nmd_escape_bases"
+value = 50
+is = "<="
+page = 8
+quote = "the last 50bp of the penultimate exon"
+[[limit]]
+id = "pvs1.start_bases"
+value = 100
+is = "<="
+page = 9
+quote = "Nonsense variants within the first 100bp of the first exon"
+[[limit]]
+id = "pvs1.protein_share"
+value = 0.10
+is = ">"
+page = 9
+quote = ">10% of the entire protein length"
+[[limit]]
+id = "pvs1.plus_2_t_to_c_spliceai"
+value = 0.8
+is = ">="
+page = 9
+quote = "for +2T>C variants with SpliceAI delta score <0.8"
+[[limit]]
+id = "pvs1.null_changes"
+value = 3
+is = ">="
+source = "Abou Tayoun 2018, doi:10.1002/humu.23626, Table 1"
+quote = "3 or more LOF variants are Pathogenic without PVS1"
+[[limit]]
+id = "pvs1.null_share"
+value = 0.10
+is = ">"
+source = "Abou Tayoun 2018, doi:10.1002/humu.23626, Table 1"
+quote = ">10% of variants associated with the phenotype are LOF"
+[[limit]]
+id = "pvs1.null_exons"
+value = 2
+is = ">="
+source = "Abou Tayoun 2018, doi:10.1002/humu.23626, Table 1"
+quote = "must be across more than 1 exon"
+[[limit]]
+id = "pvs1.null_changes_lower"
+value = 2
+is = ">="
+source = "Abou Tayoun 2018, doi:10.1002/humu.23626, Table 1"
+quote = "2 or more LOF variants have been previously associated"
+[[limit]]
+id = "pm4.single_amino_acid"
+value = 1
+is = "<="
+page = 13
+quote = "single amino acid in-frame deletions or insertions"
+[[limit]]
+id = "pm4.phylop"
+value = 0.1
+is = ">="
+page = 17
+quote = "regions are those with e.g. PhyloP score <0.1"
+
+# The frequency (faf95), divided by the highest one that the disease permits.
+[[limit]]
+id = "bs1.factor"
+value = 1
+is = ">"
+page = 15
+quote = "BS1 – Allele frequency is greater than expected for disorder"
+[[limit]]
+id = "pm2.factor_below_bs1"
+value = 10
+is = ">="
+page = 12
+quote = "at least a factor of 10 below BS1"
+[[limit]]
+id = "pm2.share_of_alleles"
+value = 0.5
+is = ">="
+choice = "Page 12 says 'areas of the genome with low coverage' and gives no number. Decision 0010 uses one half."
+[[limit]]
+id = "pm2.length_change"
+value = 30
+is = "<"
+choice = "Page 12 says 'larger' and gives no number. In gnomAD 4.1 exomes, 41 % pass below 10 bases, 21 % from 30 to 39."
+[[limit]]
+id = "pp2.missense_z"
+value = 3.09
+is = ">="
+page = 13
+quote = "with Z scores ≥3.09 considered significant"
+[[limit]]
+id = "pp2.missense_changes"
+value = 3
+is = ">="
+choice = "Page 13 says 'a common mechanism' and gives no number. The same count as for PVS1."
+[[limit]]
+id = "pp2.missense_share"
+value = 0.10
+is = ">"
+choice = "Page 13 says 'a common mechanism' and gives no number. The same share as for PVS1."
+[[limit]]
+id = "bp1.changes"
+value = 10
+is = ">="
+choice = "Page 16 gives no number. Below ten harmful changes, one change moves the share by more than a tenth."
+[[limit]]
+id = "bp1.null_share"
+value = 0.9
+is = ">="
+choice = "Page 16 says 'primarily truncating' and gives no number. Nine of ten, so that PP2 never holds beside BP1."
+[[limit]]
+id = "pp3.revel"
+value = 0.7
+is = ">="
+page = 14
+quote = "threshold ≥0.7"
+[[limit]]
+id = "pp3.spliceai"
+value = 0.2
+is = ">"
+page = 14
+quote = "score threshold of >0.2"
+[[limit]]
+id = "ba1.frequency"
+value = 0.05
+is = ">"
+page = 15
+quote = "BA1 – Allele frequency is above 5%"
+[[limit]]
+id = "ba1.alleles"
+value = 2000
+is = ">="
+source = "Ghosh 2018, doi:10.1002/humu.23642"
+quote = "dataset of at least 2,000 observed alleles"
+[[limit]]
+id = "bs2.people"
+value = 2
+is = ">="
+page = 15
+quote = "≥2 homozygotes in gnomAD"
+[[limit]]
+id = "bp4.revel"
+value = 0.4
+is = "<"
+page = 16
+quote = "REVEL score <0.4"
+[[limit]]
+id = "bp4.spliceai"
+value = 0.1
+is = "<"
+page = 16
+quote = "Splice AI delta score <0.1"
+[[limit]]
+id = "bp4.exon_edge"
+value = 3
+is = "<="
+choice = "With a low REVEL, SpliceAI is 0.1 or more in 14 to 67 % of the three letters at an edge, else in 4 %. Counted on gnomAD exomes v4.1, chromosomes 1, 2 and 19."
+[[limit]]
+id = "bp7.phylop"
+value = 0.1
+is = "<"
+page = 17
+quote = "PhyloP score <0.1"
+[[limit]]
+id = "bp7.after_exon"
+value = 7
+is = ">="
+page = 17
+quote = "intronic variants at or beyond +7/-21"
+[[limit]]
+id = "bp7.before_exon"
+value = 21
+is = ">="
+page = 17
+quote = "intronic variants at or beyond +7/-21"
+[[limit]]
+id = "clinvar.stars"
+value = 2
+is = ">="
+choice = "The guideline names no stars. Two stars: more than one laboratory agrees, or an expert panel."
+
+# Changes that are frequent and can still be harmful. BA1 does not hold for them.
+# Each one comes from its ClinVar number: 1018, 1900, 9, 10, 3830, 17023, 217689, 2551, 2552.
+[ba1_exceptions]
+source = "Ghosh 2018, doi:10.1002/humu.23642, exception list of ClinGen"
+quote = "without a gene- or variant-specific BA1 modification"
+
+[ba1_exceptions.changes]
+chr3-128879647-C-CTAAG = "ACAD9"
+chr3-15645186-G-C = "BTD"
+chr6-26092913-G-A = "HFE"
+chr6-26090951-C-G = "HFE"
+chr12-120737875-C-T = "ACADS"
+chr13-20189473-C-T = "GJB2"
+chr13-72835359-G-A = "PIBF1"
+chr16-3249586-G-A = "MEFV"
+chr16-3249468-C-T = "MEFV"

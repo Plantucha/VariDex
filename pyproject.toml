@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "varidex"
+version = "0.0.1"
+description = "Reads one whole genome on one computer"
+requires-python = ">=3.13,<3.14"
+dependencies = ["duckdb==2.0.1"]
+
+[project.scripts]
+varidex = "varidex.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+varidex = ["rules/*.toml", "rules/genes/*.toml", "page/*.toml", "page/static/*"]
+
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+src = ["src", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "D", "UP", "B", "ANN", "S", "TID", "PTH", "RUF"]
+# S404, S603, S607: the program starts fixed local tools, always without a shell.
+ignore = ["S404", "S603", "S607"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+# The made-up person needs numbers that one seed repeats, not secret numbers.
+"tools/person/*" = ["S311"]
+"tools/make_person.py" = ["S311"]
+
+# Privacy rule 5: the program opens no connection to another machine.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"socket".msg = "the program opens no connection"
+"ssl".msg = "the program opens no connection"
+"urllib.request".msg = "the program opens no connection"
+"http.client".msg = "the program opens no connection"
+"ftplib".msg = "the program opens no connection"
+"smtplib".msg = "the program opens no connection"
+"requests".msg = "the program opens no connection"
+"httpx".msg = "the program opens no connection"
+"aiohttp".msg = "the program opens no connection"
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+mypy_path = ["src", "tools", "tests"]
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tools"]
+addopts = "--strict-markers --strict-config"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["src/varidex", "tools"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+precision = 1

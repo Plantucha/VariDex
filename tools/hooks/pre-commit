@@ -1,0 +1,4 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Genome guard over each file of the next commit. Turn on: tools/install_hooks.sh
+exec python3 "$(git rev-parse --show-toplevel)/tools/genome_guard.py" index

@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>{brand}</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/page.js" defer></script>
+</head>
+<body data-first="{first}" data-fault="{fault}" data-closed="{closed}">
+<div class="shell">
+<nav>
+<div><div class="brand">{brand}</div><div class="made">{run}</div></div>
+<button type="button" class="btn menu" id="menu-button" aria-expanded="false" aria-controls="menu">{menu}</button>
+<div id="menu"></div>
+</nav>
+<main>
+<noscript><p>{script}</p></noscript>
+<div id="wait" role="status"><span class="ring"></span>{wait}</div>
+<div id="view" aria-live="polite"></div>
+<div class="foot">{foot}</div>
+</main>
+</div>
+</body>
+</html>

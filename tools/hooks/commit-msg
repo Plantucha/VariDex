@@ -1,0 +1,4 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Genome guard over the text of the next commit.
+exec python3 "$(git rev-parse --show-toplevel)/tools/genome_guard.py" message "$1"

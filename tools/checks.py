@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""The checks of CI. Run one by name, or all of them in the order of CI.
+
+    checks.py [format] [lint] [types] [length] [words] [shell] [tests]
+              [coverage] [repeat]
+
+Each check prints how many files or tests it read. A check that read nothing fails.
+The genome guard is a tool of its own and comes first in CI.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections.abc import Callable
+from pathlib import Path
+from xml.etree import ElementTree
+
+import repeat_run
+import words
+
+ROOT = Path(__file__).resolve().parents[1]
+CODE_LINES = 500
+TEST_LINES = 1000
+TEXT_LINES = 200
+CODE_ENDINGS = (".py", ".sh", ".js", ".css", ".html", ".toml", ".yml", ".yaml", ".sql")
+NO_ENDING_CODE = "tools/hooks/"
+LOWEST_COVERAGE = 90.0
+PAGE = "src/varidex/page"
+PAGE_TEXTS = tuple(
+    f"{PAGE}/{name}.toml"
+    for name in ("texts", "change-texts", "doctor-texts", "gap-texts")
+)
+# These findings wait for a decision. The number is exact: one more finding
+# is red, and so is a repair that leaves the entry here.
+WAITING: dict[str, int] = {}
+
+
+class CheckError(Exception):
+    """A check is red."""
+
+
+def files(*patterns: str) -> list[str]:
+    """Return the files that git knows or would add, by pattern."""
+    command = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+    done = subprocess.run(
+        [*command, "--", *patterns],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    names = sorted(set(done.stdout.split("\0")) - {""})
+    return [name for name in names if (ROOT / name).is_file()]
+
+
+def _some(count: int, what: str) -> str:
+    if count < 1:
+        raise CheckError(f"it read no {what}")
+    return f"{count} {what}"
+
+
+def _module(name: str, *args: str) -> None:
+    """Run a Python tool and let it print."""
+    done = subprocess.run([sys.executable, "-m", name, *args], cwd=ROOT, check=False)
+    if done.returncode != 0:
+        raise CheckError(f"{name} ended with exit code {done.returncode}")
+
+
+def _program(name: str, *args: str) -> None:
+    """Run a program that is installed beside this Python and let it print."""
+    path = Path(sys.executable).with_name(name)
+    if not path.is_file():
+        raise CheckError(f"{name} is absent beside {sys.executable}")
+    done = subprocess.run([str(path), *args], cwd=ROOT, check=False)
+    if done.returncode != 0:
+        raise CheckError(f"{name} ended with exit code {done.returncode}")
+
+
+def check_format() -> str:
+    """Black changes nothing."""
+    names = files("*.py")
+    read = _some(len(names), "Python files")
+    _program("black", "--check", "--quiet", "--diff", *names)
+    return read
+
+
+def check_lint() -> str:
+    """Ruff finds nothing."""
+    names = files("*.py")
+    read = _some(len(names), "Python files")
+    _program("ruff", "check", "--no-cache", *names)
+    return read
+
+
+def check_types() -> str:
+    """Mypy in strict mode finds nothing."""
+    names = files("*.py")
+    read = _some(len(names), "Python files")
+    _module("mypy", *names)
+    return read
+
+
+def check_length() -> str:
+    """No file is longer than its limit."""
+    read, long = 0, []
+    for name in files():
+        if name.endswith(".md"):
+            limit = TEXT_LINES
+        elif name.endswith(CODE_ENDINGS) or name.startswith(NO_ENDING_CODE):
+            limit = TEST_LINES if name.startswith("tests/") else CODE_LINES
+        else:
+            continue
+        read += 1
+        lines = len((ROOT / name).read_text(encoding="utf-8").splitlines())
+        if lines > limit:
+            long.append(f"{name}: {lines} lines, limit {limit}")
+    if long:
+        raise CheckError("; ".join(long))
+    return _some(read, "code and Markdown files")
+
+
+def _page_findings() -> tuple[int, list[str]]:
+    """Read the texts of the page. Before stage 4 there is no page."""
+    if not files(f"{PAGE}/*"):
+        return 0, []
+    texts: dict[str, str] = {}
+    for name in PAGE_TEXTS:
+        path = ROOT / name
+        if not path.is_file():
+            raise CheckError(f"{name} is absent, so nobody read the page")
+        found = words.page_texts(path.read_text(encoding="utf-8"))
+        _some(len(found), f"texts in {name}")
+        texts |= {f"{name}: {key}": text for key, text in found.items()}
+    red = [
+        f"{name}: {found.rule} {found.detail}"
+        for name, text in texts.items()
+        for found in words.page_findings(text)
+    ]
+    return len(texts), red
+
+
+def check_words() -> str:
+    """The Markdown files and the texts of the page keep the writing rules."""
+    names = files("*.md")
+    read = _some(len(names), "Markdown files")
+    waiting = ""
+    shown, red = _page_findings()
+    for name in names:
+        found = words.findings((ROOT / name).read_text(encoding="utf-8"))
+        if len(found) == WAITING.get(name, 0):
+            waiting += f"; {name} waits with {len(found)} findings" if found else ""
+            continue
+        red += [f"{name}:{one.line}: {one.rule} {one.detail}" for one in found]
+        if name in WAITING:
+            red.append(f"{name}: {len(found)} findings, {WAITING[name]} can wait")
+    if red:
+        raise CheckError("\n  ".join([f"{len(red)} findings", *red]))
+    return f"{read}, {shown or 'no'} texts of the page{waiting}"
+
+
+def check_shell() -> str:
+    """Shellcheck finds nothing in a shell file or a hook."""
+    names = files("*.sh", f"{NO_ENDING_CODE}*")
+    read = _some(len(names), "shell files")
+    path = shutil.which("shellcheck")
+    if path is None:
+        raise CheckError("shellcheck is absent, so nobody read the shell files")
+    done = subprocess.run([path, "--", *names], cwd=ROOT, check=False)
+    if done.returncode != 0:
+        raise CheckError(f"shellcheck ended with exit code {done.returncode}")
+    return read
+
+
+def read_test_counts(report: Path) -> dict[str, int]:
+    """Read the counts of a JUnit report that pytest wrote in this run."""
+    root = ElementTree.parse(report).getroot()  # noqa: S314 - our own file
+    suites = list(root.iter("testsuite"))
+    keys = ("tests", "failures", "errors", "skipped")
+    return {key: sum(int(suite.get(key, "0")) for suite in suites) for key in keys}
+
+
+def check_tests() -> str:
+    """Each test passes. A test that was left out counts as red."""
+    with tempfile.TemporaryDirectory() as folder:
+        report = Path(folder) / "tests.xml"
+        _module("pytest", "-q", "--cov", "--cov-report=", f"--junitxml={report}")
+        counts = read_test_counts(report)
+    if counts["skipped"]:
+        raise CheckError(f"{counts['skipped']} tests were left out")
+    return _some(counts["tests"], "tests")
+
+
+def judge_coverage(totals: dict[str, float]) -> str:
+    """Judge the coverage totals: lines with branches, and branches alone."""
+    branches = int(totals["num_branches"])
+    _some(branches, "branches")
+    alone = 100 * totals["covered_branches"] / branches
+    both = totals["percent_covered"]
+    result = f"{branches} branches, {alone:.1f} % covered; with lines {both:.1f} %"
+    if min(alone, both) < LOWEST_COVERAGE:
+        raise CheckError(f"{result}; the limit is {LOWEST_COVERAGE:.0f} %")
+    return result
+
+
+def check_coverage() -> str:
+    """Branch coverage of the last test run is at least 90 %."""
+    _module("coverage", "report")
+    with tempfile.TemporaryDirectory() as folder:
+        report = Path(folder) / "coverage.json"
+        _module("coverage", "json", "--quiet", "-o", str(report))
+        totals = json.loads(report.read_text(encoding="utf-8"))["totals"]
+    return judge_coverage(totals)
+
+
+def check_repeat() -> str:
+    """The complete run on the made-up person gives the same bytes twice."""
+    try:
+        return repeat_run.run_twice()
+    except repeat_run.DifferentError as error:
+        raise CheckError(str(error)) from error
+
+
+CHECKS: dict[str, Callable[[], str]] = {
+    "format": check_format,
+    "lint": check_lint,
+    "types": check_types,
+    "length": check_length,
+    "words": check_words,
+    "shell": check_shell,
+    "tests": check_tests,
+    "coverage": check_coverage,
+    "repeat": check_repeat,
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the named checks, or all. Return 1 when one is red."""
+    parser = argparse.ArgumentParser(description="Run the checks of CI.")
+    parser.add_argument("names", nargs="*", metavar="check", help=", ".join(CHECKS))
+    options = parser.parse_args(argv)
+    unknown = sorted(set(options.names) - set(CHECKS))
+    if unknown:
+        parser.error(f"unknown check: {', '.join(unknown)}")
+    red = 0
+    for name in options.names or CHECKS:
+        try:
+            print(f"GREEN {name}: {CHECKS[name]()}", flush=True)
+        except CheckError as error:
+            print(f"RED {name}: {error}", flush=True)
+            red += 1
+    return 1 if red else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

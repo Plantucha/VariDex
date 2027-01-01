@@ -1,0 +1,50 @@
+# The genes that keep the rule of the age notice honest. `tools/age_check.py` reads them.
+# Three readers wrote the three adult lists by what is known about each disease, and not
+# from the result of the rule. In each list, each gene must give the notice.
+#
+# The last run with a new list has NOT passed: 22 of its 23 judged genes give the notice,
+# and SDHAF2 opens. The list had SDHAF2 as an adult gene. The sources below came after
+# that run. The rule did not move. SDHAF2 then went to the list "can open, with a source".
+
+[[adult]]
+name = "first"
+genes = """
+HTT APP PSEN1 PSEN2 MAPT GRN PRNP C9orf72 SOD1 FUS TARDBP LRRK2 SNCA NOTCH3 CSF1R ATXN1
+ATXN2 ATXN3 TTR BRCA1 BRCA2 VCP TBK1 CHMP2B OPTN JPH3 HTRA1 LMNB1 FTL TYROBP TREM2 TBP
+CACNA1A AR PABPN1 CNBP PALB2 MLH1 MSH2 MSH6 PMS2 EPCAM CDH1 PKD1 PKD2 HFE
+"""
+
+[[adult]]
+name = "second"
+genes = """
+ATXN7 PPP2R2B NOP56 RFC1 ITM2B VAPB SQSTM1 DCTN1 KIF5A VPS35 MATR3 TIA1 GNE DMPK ATM CHEK2
+RAD51C RAD51D BRIP1 BARD1 BAP1 FLCN CDKN2A POLE POLD1 MUTYH UMOD MUC1 GSN
+"""
+
+[[adult]]
+name = "third"
+genes = """
+ATXN10 TGM6 PDYN EEF2 CHCHD10 ANXA11 UBQLN2 DNAJC5 CST3 DNAJB6 MYOT LDB3 FH HOXB13 CDK4
+POT1 MITF RNF43 APOA1 FGA LYZ DNAJB11 CP SLC40A1
+"""
+
+# These can open without the notice, because a guideline asks for a step in childhood.
+[[can_open]]
+gene = "LDLR"
+source = "doi:10.1093/eurheartj/ehv157"
+says = "a test from 5 years of age, and a statin from 8 to 10 years"
+
+[[can_open]]
+gene = "SDHAF2"
+source = "doi:10.1038/s41574-024-01024-5, statement 27"
+says = "checks from 10 to 15 years, for a change from the father"
+marks = "Agreement B; Evidence, very low"
+
+# These lists decide nothing. The check prints which of their genes open.
+[[look]]
+name = "heart"
+genes = "MYBPC3 MYH7 LMNA TTN PKP2 DSP DSG2 TMEM43"
+
+[[look]]
+name = "children"
+genes = "PAH GALT RB1 MECP2 CDKL5 ACADM BTD GCDH FOXG1 UBE3A"

@@ -1,0 +1,390 @@
+# SPDX-License-Identifier: Apache-2.0
+# Each text that the page shows. The check `words` reads this file.
+# A name in braces gets its value from the program.
+
+[shell]
+brand = "VariDex"
+tab = "{view} – VariDex"
+run = "Run “{run}”"
+menu = "Menu"
+wait = "The page reads the tables."
+fault = "The page did not get an answer. Look at the window where you started the program."
+closed = "The program does not run, or it runs with another address. Start it again. It then shows a new address."
+script = "This page needs JavaScript. It loads no script from another computer."
+foot = "This page is on your computer only. It sends nothing out. It gives no medical advice."
+
+[server]
+fault = "page: a request stopped with {kind}"
+open = "page: open this address in a browser on this computer. Press Ctrl+C to stop."
+not_ready = "page: the step `{step}` of this run is not done"
+other_database = "page: the run used another version of the database {name}. Do the step again that reads it"
+other_rules = "page: another rules file made this run. Do the step `rules` again"
+
+[menu]
+start = "Start"
+serious = "Serious inherited risks"
+carrier = "Carrier status"
+all = "All changes"
+doctor = "For the doctor"
+unread = "Not checked"
+about = "About"
+one = "One change"
+medicines = "Medicines"
+later = "comes in stage 6"
+
+[badge]
+evidence = "Evidence"
+file = "File"
+strong = "strong"
+moderate = "moderate"
+weak = "weak"
+conflicting = "conflicting"
+unknown = "unknown"
+clear = "clear"
+doubtful = "doubtful"
+poor = "poor"
+
+# The classes of our rules. ClinVar has its own words, and the page shows them unchanged.
+[class]
+pathogenic = "Pathogenic"
+likely_pathogenic = "Likely pathogenic"
+uncertain = "Uncertain"
+likely_benign = "Likely benign"
+benign = "Benign"
+no_class = "No class"
+disagree = "Laboratories disagree"
+no_record = "No entry"
+
+# Each effect has a short name for tables and a sentence for a card.
+[effect]
+transcript_ablation = ["the RNA is lost", "The change takes away the complete RNA."]
+splice_acceptor_variant = ["at a cut of the RNA", "The change hits a place where the cell cuts the RNA."]
+splice_donor_variant = ["at a cut of the RNA", "The change hits a place where the cell cuts the RNA."]
+stop_gained = ["early stop", "The change stops the protein early."]
+frameshift_variant = ["other reading frame", "The change moves the reading frame, so the rest of the protein is different."]
+stop_lost = ["no stop", "The change takes away the end signal of the protein."]
+start_lost = ["no start", "The change takes away the start signal of the protein."]
+transcript_amplification = ["more RNA", "The change doubles the complete RNA."]
+feature_elongation = ["longer RNA", "The change makes the RNA longer."]
+feature_truncation = ["shorter RNA", "The change makes the RNA shorter."]
+inframe_insertion = ["more amino acids", "The change adds amino acids to the protein."]
+inframe_deletion = ["fewer amino acids", "The change takes amino acids away from the protein."]
+missense_variant = ["another amino acid", "The change replaces one amino acid."]
+protein_altering_variant = ["another protein", "The change gives another protein."]
+splice_donor_5th_base_variant = ["near a cut of the RNA", "The change stands near a place where the cell cuts the RNA."]
+splice_region_variant = ["near a cut of the RNA", "The change stands near a place where the cell cuts the RNA."]
+splice_donor_region_variant = ["near a cut of the RNA", "The change stands near a place where the cell cuts the RNA."]
+splice_polypyrimidine_tract_variant = ["near a cut of the RNA", "The change stands near a place where the cell cuts the RNA."]
+incomplete_terminal_codon_variant = ["at the end of the protein", "The change stands in the last letters of the protein code."]
+start_retained_variant = ["the same start", "The change leaves the start signal of the protein in place."]
+stop_retained_variant = ["the same stop", "The change leaves the end signal of the protein in place."]
+synonymous_variant = ["no other amino acid", "The change replaces no amino acid."]
+coding_sequence_variant = ["in the protein code", "The change stands in the protein code."]
+mature_miRNA_variant = ["in a small RNA", "The change stands in a small RNA."]
+5_prime_UTR_variant = ["before the protein code", "The change stands in the RNA before the protein code."]
+3_prime_UTR_variant = ["after the protein code", "The change stands in the RNA after the protein code."]
+non_coding_transcript_exon_variant = ["in an RNA with no protein", "The change stands in an RNA that makes no protein."]
+intron_variant = ["between two blocks", "The change stands between two blocks of the gene."]
+NMD_transcript_variant = ["in an RNA that the cell breaks down", "The change stands in an RNA that the cell breaks down."]
+non_coding_transcript_variant = ["in an RNA with no protein", "The change stands in an RNA that makes no protein."]
+coding_transcript_variant = ["in the gene", "The change stands in the gene."]
+upstream_gene_variant = ["near a gene", "The change stands near a gene."]
+downstream_gene_variant = ["near a gene", "The change stands near a gene."]
+TFBS_ablation = ["a switch is lost", "The change takes away a place that switches genes."]
+TFBS_amplification = ["more of a switch", "The change doubles a place that switches genes."]
+TF_binding_site_variant = ["in a switch", "The change stands in a place that switches genes."]
+regulatory_region_ablation = ["a switch is lost", "The change takes away a place that switches genes."]
+regulatory_region_amplification = ["more of a switch", "The change doubles a place that switches genes."]
+regulatory_region_variant = ["in a switch", "The change stands in a place that switches genes."]
+intergenic_variant = ["between genes", "The change stands between genes."]
+sequence_variant = ["not known", "We do not know the effect of the change."]
+
+[card]
+clinvar = "ClinVar says"
+ours = "VariDex says"
+clinvar_note = "{stars} of 4 stars, ClinVar of {day}"
+no_clinvar_note = "ClinVar of {day}"
+ours_note = "{points} points, {rules}"
+point_note = "1 point, {rules}"
+no_gene = "no gene"
+no_disease = "no proven link to a disease"
+more_diseases = "{names}, and {more} more"
+differs = "differs"
+related = "age of a related disease"
+not_harmless = "“Uncertain” does not mean “harmless”."
+poor = "The file shows this change poorly. So a laboratory must confirm that the change is there."
+why = "See why"
+
+[card.no_class]
+gene_without_a_proven_disease_link = "no proven link of the gene to a disease"
+outside_each_gene = "outside each gene"
+outside_the_main_transcript = "outside the main transcript of the gene"
+mitochondrion_has_its_own_rules = "the DNA of the mitochondria has rules of its own"
+
+[card.copies]
+one = "This file shows the change on one copy."
+both = "This file shows the change on both copies."
+only = "This file shows the change on the only copy."
+each = "This file shows another harmful change at the same place, on the other copy."
+unknown = "This file does not say clearly how many copies have the change."
+
+# What the copies mean. The first word is the inheritance, the second one the copies.
+[card.meaning]
+both_recessive = "This disease needs two harmful copies, so the disease itself is possible."
+unknown_recessive = "This disease needs two harmful copies, so the number of copies matters."
+only_x_linked = "A man has one X, so no second copy can help."
+one_x_linked = "The gene is on the X. With one copy of two, we do not know if it causes the disease."
+one_semidominant = "One harmful copy is enough for this disease. With two copies it is usually worse."
+one_mixed = "For one disease of this gene, one harmful copy is enough. Another one needs two."
+not_known = "We do not know how many harmful copies this disease needs."
+
+[limit]
+head = "“Uncertain” does not mean “harmless”."
+text = "The rules need more evidence than one genome can give. In our test, this program called only 6 of 100 known harmful changes of one amino acid harmful. So a change that ClinVar calls harmful with two stars or more always stands among the findings or under “Carrier status”. This is also true when our own class differs."
+
+[limit.few_stars]
+one = "ClinVar calls one more change harmful with fewer than two stars. It stands in “All changes”."
+many = "ClinVar calls {count} more changes harmful with fewer than two stars. They stand in “All changes”."
+
+[start]
+lead = "This page shows what one genome file says, and what it cannot say."
+none = "This file shows no finding to confirm in the part that we could read"
+none_hidden = "Apart from what these pages hide, this file shows no finding to confirm in the part that we could read"
+first = "Look at these first"
+pathogenic = "“Pathogenic” means harmful: the change can cause a disease."
+pair = "two harmful changes"
+pair_open = "See both changes"
+all = "Show all {count} serious findings"
+also = "Also in this file"
+open_carrier = "Open carrier status"
+open_all = "Open all changes"
+no_carrier = "This file shows no gene with one harmful copy, in the part that we could read."
+no_carrier_hidden = "Apart from what these pages hide, this file shows no gene with one harmful copy, in the part that we could read."
+unsure = "Not enough evidence"
+uncertain = "{count} changes are uncertain. Each one stands in “All changes”."
+cannot = "What this file cannot tell"
+cannot_list = [
+    "It does not show large changes, long repeats or the gene CYP2D6.",
+    "It cannot tell if two changes are on the same copy of a gene.",
+    "It knows nothing about your family or your health. A doctor does.",
+]
+
+[start.head]
+one = "One finding is worth confirming in a clinical lab"
+many = "{count} findings are worth confirming in a clinical lab"
+
+[start.carrier]
+one = "One gene has one harmful copy, which can matter for children."
+many = "{count} genes have one harmful copy, which can matter for children."
+
+[start.facts]
+read = "changes read from the file"
+judged = "changes judged by the rules"
+uncertain = "of them are uncertain"
+
+# The page with each change, its filters and its saved table.
+[all]
+lead = "Each change that the rules judged or that ClinVar names. A change in two genes has two lines."
+gene = "Gene"
+effect = "Effect"
+class = "Class of VariDex"
+evidence = "Evidence"
+file = "File"
+star = "“MADE*” finds each gene that begins with “MADE”."
+apply = "Show these changes"
+shown = "Lines {first} to {last} of {number}."
+shown_genes = "Genes {first} to {last} of {number}."
+none = "No change that this page can show matches. Another filter can give lines. The file can also have changes that nobody could read."
+before = "Previous {count}"
+next = "Next {count}"
+save = "Save this table to the private folder"
+not_saved = "The disk did not take the table. Look for free space, and try again."
+notice = "Read the notice first"
+hide = "Hide them again"
+
+[all.any]
+gene = "all genes"
+effect = "all effects"
+class = "all classes"
+evidence = "all words"
+file = "all words"
+
+[all.switch]
+differs = "our class differs from ClinVar"
+genes = "one line for each gene"
+
+[all.head]
+change = "Change"
+gene = "Gene"
+effect = "Effect"
+clinvar = "ClinVar says"
+ours = "VariDex says"
+badges = "Badges"
+lines = "Changes"
+clinvar_harmful = "Harmful for ClinVar"
+ours_harmful = "Harmful for VariDex"
+differs = "Classes that differ"
+
+[all.match]
+one = "1 of {total} lines matches."
+many = "{count} of {total} lines match."
+
+[all.hidden]
+one = "This page hides one line, with each filter. A saved table leaves it out too."
+many = "This page hides {count} lines, with each filter. A saved table leaves them out too."
+
+[all.opened]
+one = "This page now shows one line that it hid before. A saved table holds it too."
+many = "This page now shows {count} lines that it hid before. A saved table holds them too."
+
+[all.saved]
+one = "The program saved 1 line. Only you can open the file:"
+many = "The program saved {count} lines. Only you can open the file:"
+
+# What the pages hide until the person opens the notice. No text here names a gene.
+[hide]
+switch = "Show these results too"
+on = "(on)"
+off = "(off)"
+
+[hide.results]
+one = "These pages hide one result."
+many = "These pages hide {count} results."
+
+[hide.more]
+one = "“All changes” hides one more line, with weaker signs of harm."
+many = "“All changes” hides {count} more lines, with weaker signs of harm."
+
+[hide.opened]
+one = "These pages now show one result that they hid before."
+many = "These pages now show {count} results that they hid before."
+
+[hide.opened_more]
+one = "“All changes” now shows one more line, with weaker signs of harm."
+many = "“All changes” now shows {count} more lines, with weaker signs of harm."
+
+[hide.why]
+one = "This disease begins in adult life, or we do not know its age."
+many = "These diseases begin in adult life, or we do not know their age."
+
+[notice]
+can_head = "What it can tell"
+can = "This file shows a change that can raise the risk of a disease. A clinical laboratory must confirm it."
+cannot_head = "What it cannot tell"
+cannot = "It cannot tell if the disease comes, or when."
+before_head = "Before you choose"
+before = "The finding can matter for your relatives too. You can talk to a doctor or a genetic counsellor first. You can also leave it hidden."
+until = "Until you choose “Show”,"
+rule = "the gene and the disease stand on no page, in no search result, in no saved table and not on the sheet for the doctor. The pages say only how many results they hide. Each new start of the program hides them again."
+
+[notice.title]
+one = "Before you see the hidden result"
+many = "Before you see the hidden results"
+
+[notice.question]
+one = "Do you want to see it?"
+many = "Do you want to see them?"
+
+[notice.show]
+one = "Show it"
+many = "Show them"
+
+[notice.hide]
+one = "Leave it hidden"
+many = "Leave them hidden"
+
+[serious]
+title = "Serious inherited risks"
+lead = "Changes that ClinVar or our rules call harmful, and that can matter for you."
+first = "Genes that laboratories report first"
+first_note = "The list {name} v{version} has {count} genes."
+first_none = "This file shows no such change in these genes, in the part that we could read."
+first_none_hidden = "Apart from what these pages hide, this file shows no such change in these genes, in the part that we could read."
+other = "Other genes with a proven link to a disease"
+unproven = "Genes with no proven link to a disease"
+empty = "This file shows no such change in the part that we could read"
+empty_hidden = "Apart from what these pages hide, this file shows no such change in the part that we could read"
+empty_uncertain = "{count} changes are uncertain. Some of them can turn out to be harmful when more is known."
+absent = "An empty list does not show that such a change is absent."
+absent_more = "This file does not show large changes or long repeats. If a disease runs in your family, talk to a doctor, whatever this page says."
+
+[carrier]
+title = "Carrier status"
+lead = "Genes where a disease needs two harmful copies. This file shows one harmful copy, or it cannot tell."
+pairs = "Two changes in one gene"
+pair_head = "These may be on both copies. This file cannot tell."
+pair_text = "If each copy has one change, the disease itself is possible. If both changes are on one copy, it is carrier status. A test of a parent can answer this."
+one = "One harmful copy"
+none = "This file shows no such change in the part that we could read."
+none_hidden = "Apart from what these pages hide, this file shows no such change in the part that we could read."
+change = "Change"
+gene = "Gene and disease"
+badges = "Badges"
+stars = "{stars} of 4 stars"
+note = "One harmful copy usually does not cause these diseases by itself. It can matter for children when the other parent carries a change in the same gene. A genetic counsellor can explain this."
+
+[about]
+title = "About"
+lead = "How each word on these pages is made, and how well it did in a test."
+badges = "The two badges"
+evidence = "Evidence: how strong is the knowledge?"
+file = "File: how well does the file show the change?"
+limits = "Enough means: {depth} reads, a call quality of {gq}, and a fitting share of reads with the change. These limits are choices of this project, not published limits."
+test = "How well our class did against expert panels"
+test_lead = "18,746 public changes of ClinVar, with the record of each one hidden from the rules. Test of 2027-01-01."
+question = "Question"
+result = "Result"
+test_end = "So our class is seldom the opposite, and very often “uncertain”. Read “uncertain” as “not known”. Nearly all changes of the test are in genes where the panel has rules of its own. Our rules are the general ones."
+sources = "Sources"
+no_terms = "the program does not know the terms of this source"
+orphadata = "The ages come from Orphadata: Orphadata Science, INSERM, version {version}, licence CC BY 4.0. We changed the data: we keep only the ages, the inheritance and the genes of each disease. An entry without an age counts as not known."
+source = "Source"
+version = "Version"
+licence = "Terms"
+program = "Programs and rules"
+part = "Part"
+rules = "Rules file"
+quality = "Limits of the File badge"
+
+# The Evidence word of a change, by the first row that fits.
+[about.words.evidence]
+conflicting = "laboratories disagree"
+strong = "a harmful or harmless class with three stars or more, and a proven link of the gene"
+moderate = "a harmful or harmless class with two stars or more, or such a class from our rules alone"
+weak = "a source has an entry, and no row above fits"
+unknown = "no source says anything"
+
+[about.words.file]
+clear = "enough reads, good quality, no hard region"
+doubtful = "one of these is weak"
+poor = "the file marks the change as bad, or two of these are weak"
+unknown = "the file does not say enough"
+
+# The result of `tools/panel_check.py` with the databases of 2027-01-01.
+[about.numbers]
+rows = [
+    ["We say the opposite of the panel", "2 of 18,746"],
+    ["The protein is lost and the panel says harmful: we say so too", "5,389 of 7,133 (75.6 %)"],
+    ["The change replaces one amino acid and the panel says harmful: we say so too", "205 of 3,601 (5.7 %)"],
+    ["The panel says harmless: we say so too", "1,414 of 5,831 (24.2 %)"],
+]
+
+# The terms of each database, as in `docs/SOURCES.md`.
+[source]
+alphamissense = ["AlphaMissense", "CC BY 4.0"]
+clingen-validity = ["ClinGen, links of genes and diseases", "CC0 1.0"]
+clinvar = ["ClinVar", "no restriction by NCBI; a submitter can have rights"]
+clinvar-submissions = ["ClinVar, each submission", "no restriction by NCBI; a submitter can have rights"]
+clinvar-protein = ["ClinVar, by amino acid", "no restriction by NCBI; a submitter can have rights"]
+gencc-orphanet = ["GenCC, the numbers of Orphanet", "CC0 1.0"]
+gencc = ["GenCC, links of genes and diseases", "CC0 1.0"]
+genes-ensembl = ["Ensembl genes", "no restriction by Ensembl"]
+genes-mane = ["MANE, one transcript for each gene", "no restriction by NCBI"]
+giab-stratifications = ["GIAB, regions that are hard to read", "open licence of NIST"]
+gnomad-constraint = ["gnomAD, how well a gene tolerates changes", "CC0 1.0"]
+gnomad-exomes = ["gnomAD exomes, with the SpliceAI scores", "CC0 1.0; the SpliceAI scores: CC BY-NC 4.0, no commercial use"]
+gnomad-exomes-an = ["gnomAD exomes, number of people at each place", "CC0 1.0"]
+orphanet = ["Orphanet, the ages at which diseases begin", "CC BY 4.0"]
+reference-grch38 = ["GRCh38 reference", "no restriction by NCBI"]
+repeatmasker = ["UCSC RepeatMasker", "free for each use, by the page of UCSC"]
+revel = ["REVEL", "no commercial use by its site; ODbL by its Zenodo record"]

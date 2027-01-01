@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0
+# The texts of the page "For the doctor". The check `words` reads this file.
+# A name in braces gets its value from the program.
+
+# The list where a person picks. No printed sheet has these texts.
+[doctor]
+title = "For the doctor"
+lead = "Pick the findings that you want to show to a doctor. The program then makes a sheet to print."
+none = "This file shows no finding to put on a sheet, in the part that we could read."
+none_hidden = "Apart from what these pages hide, this file shows no finding to put on a sheet, in the part that we could read."
+make = "Make the sheet"
+print = "Print this sheet"
+waits = "You can print when the program has counted the unread parts of the genes."
+not_complete = "This sheet is not complete. The program did not count the unread parts of the genes before the print."
+again = "Pick again"
+private = "The sheet holds facts about your genome. Anybody who gets the paper or its file can read them."
+
+[doctor.sheet]
+title = "Findings to confirm"
+run = "VariDex, run “{run}”, sheet of {day}. Reference GRCh38."
+no_report_head = "This is no laboratory report."
+no_report = "A clinical laboratory must confirm each finding from a new sample before anybody acts on it."
+only_head = "This sheet shows only what the person picked."
+only = "The file can hold more findings."
+picked = "Findings that the person picked"
+gene = "Gene, change"
+disease = "Disease, inheritance"
+clinvar = "ClinVar says"
+ours = "VariDex says"
+file = "File"
+more = "and {count} more"
+rule = "{rule} {strength}"
+no_rule = "no rule counts"
+reads = "{depth} reads, {changed} with the change"
+depth = "{depth} reads"
+no_reads = "number of reads not known"
+word = "The file shows it: {word}"
+poor = "Confirm the change first."
+
+# The inheritance, in the words of a doctor.
+[doctor.mode]
+dominant = "dominant"
+recessive = "recessive"
+semidominant = "semidominant"
+x_linked = "X-linked"
+unknown = "inheritance not known"
+
+[doctor.copies]
+het = "one copy"
+two_forms = "one copy, and the other copy has another change"
+hom = "both copies"
+hemi = "the only copy"
+unknown = "number of copies not known"
+
+[doctor.rules]
+head = "How the classes were made"
+made = "The rules are {rules}. The program added the points of these general rules, and no person checked the result. The program has no family data, no laboratory tests and no health record. So it cannot answer {names}."
+often = "Our class is often “uncertain”, and “uncertain” does not mean “harmless”. In a test with known harmful changes of one amino acid, the program called only {result} harmful."
+gene = "A verdict is for the gene, and a gene can have more than one disease."
+
+[doctor.limits]
+head = "What this file does not show"
+list = [
+    "Large changes, long repeats and the gene CYP2D6.",
+    "Which of the two copies of a gene a change is on.",
+]
+
+[doctor.versions]
+head = "Versions"
+part = "{name}: {version}"

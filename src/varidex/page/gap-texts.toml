@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0
+# The texts about the gene regions that the file did not read well.
+
+[unread]
+title = "Not checked"
+lead = "What this page does not know. A harmful change can be in any of these places."
+waits = "The program still counts the regions that the file did not read well."
+failed = "The program could not count the regions that the file did not read well. So nobody knows how large they are."
+unknown = "This file does not say which places it read. So nobody can tell which genes have gaps. A change can be absent from the file because nobody read its place."
+share = "{share} %"
+small = "less than 0.1 %"
+large = "more than 99.9 %"
+
+[unread.chromosomes]
+head = "Gene regions that could not be read, by chromosome"
+chromosome = "Chromosome"
+share = "Not read well"
+whole = "Over all chromosomes without Y it is {share}."
+about = "The count takes the coding parts of each gene. A place counts as not read well when it has no reads, or when the file marks it as unclear."
+apart = "A person without a chromosome Y has no reads there. So Y stands apart."
+absent = "The run has no table for these chromosomes: {names}."
+
+[unread.genes]
+head = "Genes with the largest gaps"
+gene = "Gene"
+disease = "Disease"
+share = "Not read well"
+reason = "Likely reason"
+about = "This table has genes with a proven link to a disease only. {count} of these genes have a gap. The table shows at most {most}."
+none = "No gene with a proven link to a disease has a gap in this file. The list below still holds."
+none_hidden = "Apart from what these pages hide, no gene with a proven link to a disease has a gap in this file."
+hidden = "While these pages hide a result, this count and this list leave out its gene."
+
+[unread.reason]
+segmental_duplication = "a near copy of this DNA stands at another place"
+low_mappability = "this DNA looks like DNA at another place"
+tandem_repeat = "a short piece of DNA repeats many times"
+extreme_gc = "the DNA here has very many or very few letters G and C"
+none = "too few or unclear reads"
+
+[unread.kinds]
+head = "Kinds of change that nobody looked at"
+what = "What"
+why = "Why"
+rows = [
+    ["Long repeats", "This kind of file does not count them. Some nerve diseases come from them."],
+    ["Large changes: a part of a gene is lost or doubled", "The file holds small changes only."],
+    ["CYP2D6, a gene for medicines", "A second gene looks almost the same. It needs a tool of its own."],
+    ["DNA of the mitochondria", "It has rules of its own, so it gets no class here."],
+    ["DNA between the genes", "Too little is known about single changes there."],
+]
+
+[unread.line]
+start = "The file did not read {share} of the coding parts of the genes well. A harmful change there can be absent from these pages."
+open = "See what nobody checked"
+first = "{count} of the {counted} genes that the program could count have a part that this file did not read well."
+first_absent = "The program could not count {count} of the {listed} genes."
+largest = "The largest gaps: {names}."
+gene = "{gene} {share}"
+doctor = "The file did not read {share} of the coding parts of the genes well (chromosome Y not counted)."

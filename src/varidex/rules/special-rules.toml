@@ -1,0 +1,27 @@
+# Genes that an expert panel of ClinGen judges with rules of its own.
+# A verdict of ours in such a gene has the note "special rules exist".
+source = "ClinGen Evidence Repository, all classifications, genes with at least one record"
+date = 2027-01-01
+
+genes = [
+    "ABCA4", "ABCD1", "ACADVL", "ACTA1", "ACTC1", "ACVRL1", "ADA", "AIPL1", "AKT3",
+    "ANO5", "APC", "ATM", "BMPR2", "BRAF", "BRCA1", "BRCA2", "C11orf65", "CAPN3",
+    "CDH1", "CDH23", "CDKL5", "CEP290", "CHM", "COCH", "CTLA4", "CYP1B1", "DCLRE1C",
+    "DDC", "DDX41", "DICER1", "DLG4", "DNAH5", "DNM2", "DYSF", "ENG", "ETHE1", "F8",
+    "F9", "FBN1", "FOXG1", "FOXN1", "GAA", "GALT", "GAMT", "GATM", "GCK", "GFAP",
+    "GJB2", "GP1BA", "GP1BB", "GP9", "GUCY2D", "HBA2", "HBB", "HNF1A", "HNF4A", "HRAS",
+    "IDUA", "IL2RG", "IL7R", "ITGA2B", "ITGB3", "JAK3", "KCNQ1", "KCNQ4", "KLLN",
+    "KRAS", "LDLR", "LRRC56", "LZTR1", "MAP2K1", "MAP2K2", "MECP2", "MLH1", "MRAS",
+    "MSH2", "MSH6", "MT-ATP6", "MT-ATP8", "MT-CO1", "MT-CO2", "MT-CO3", "MT-CYB",
+    "MT-ND1", "MT-ND2", "MT-ND3", "MT-ND4", "MT-ND4L", "MT-ND5", "MT-ND6", "MT-RNR1",
+    "MT-T1", "MT-TA", "MT-TC", "MT-TD", "MT-TE", "MT-TF", "MT-TG", "MT-TH", "MT-TI",
+    "MT-TK", "MT-TL1", "MT-TL2", "MT-TM", "MT-TN", "MT-TP", "MT-TQ", "MT-TR", "MT-TS1",
+    "MT-TS2", "MT-TT", "MT-TV", "MT-TW", "MT-TY", "MTM1", "MTOR", "MYBPC3", "MYH7",
+    "MYL2", "MYL3", "MYO15A", "MYO6", "MYO7A", "MYOC", "NEB", "NF1", "NRAS",
+    "OTC", "OTOF", "PAH", "PALB2", "PAX6", "PDHA1", "PIK3CA", "PIK3CD", "PIK3R1",
+    "PIK3R2", "PMS2", "POLG", "PPP1CB", "PTEN", "PTPN11", "RAF1", "RAG1", "RAG2",
+    "RIT1", "RMRP", "RP2", "RPE65", "RPGR", "RRAS2", "RS1", "RUNX1", "RYR1", "SCN1A",
+    "SCN1B", "SCN2A", "SCN3A", "SCN8A", "SERPINC1", "SGCA", "SGCB", "SGCD", "SGCG",
+    "SHOC2", "SLC26A1", "SLC26A4", "SLC6A8", "SLC9A6", "SOS1", "SOS2", "TCF4", "TECTA",
+    "TNNI3", "TNNT2", "TP53", "TPM1", "UBE3A", "USH2A", "VHL", "VWF",
+]

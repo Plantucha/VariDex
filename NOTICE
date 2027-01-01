@@ -1,0 +1,15 @@
+VariDex
+Copyright 2027 The VariDex authors
+
+Licensed under the Apache License, Version 2.0. The file LICENSE has the text.
+
+tools/words.py comes from the project Tepna, Copyright 2026 Michal Planicka,
+Apache License, Version 2.0. VariDex changed it.
+
+The rules file src/varidex/rules/acgs-2024-v1.2.toml quotes short parts of this text:
+  Durkie M, Cassidy E-J, and others. ACGS Best Practice Guidelines for Variant
+  Classification in Rare Disease 2024, version 1.2. Association for Clinical Genomic
+  Science, 2024.
+The guideline is the work of its authors. This licence does not cover it.
+
+This repository holds no database. docs/SOURCES.md lists each source and its terms.

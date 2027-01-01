@@ -1,0 +1,351 @@
+# SPDX-License-Identifier: Apache-2.0
+# The texts of the page "One change". The check `words` reads this file.
+# A name in braces gets its value from the rules file or from the evidence of the rule.
+
+[one]
+title = "{gene}: {effect}"
+back = "Back to “{view}”"
+transcript = "Transcript"
+protein = "Protein"
+diseases = "Diseases of this gene"
+disease = "Disease"
+copies = "Harmful copies that it needs"
+link = "Link to the gene"
+no_disease = "This gene has no proven link to a disease."
+differ_head = "Why they differ."
+differ = "VariDex does not copy the class of ClinVar. It asks its own rules, and it shows both answers. One reason can be: a laboratory can use family data and laboratory tests, and this program has neither."
+special = "ClinGen has rules of its own for this gene. This program uses the general rules."
+stronger = "In another transcript of this gene, the effect of this change is stronger."
+points = "How the points add up"
+points_note = "A verdict is for the gene, and a gene can have more than one disease."
+no_class = "The rules did not judge this change. The reason is: {reason}."
+counts = "Rules that count"
+counts_none = "No rule counts."
+rule = "Rule"
+strength = "Strength"
+number = "Points"
+why = "Reason"
+source = "Source"
+page = "Guideline, page {page}"
+not_used = "{names}: the guideline does not use these rules, because they copy the class of another laboratory."
+clinvar = "What ClinVar holds"
+clinvar_own = "Our rules never read the entry of this change itself."
+clinvar_none = "ClinVar has no entry for this change."
+clinvar_empty = "ClinVar names no laboratory for this change."
+sender = "Sent by"
+says = "Class"
+day = "Date"
+no_day = "no date"
+review = "Review"
+papers_note = "These are no links, because a click would tell another site which gene is open."
+public = "What the public tables say"
+fact = "Fact"
+value = "Value"
+read_people = "People that gnomAD read at this place"
+read_copies = "Gene copies that gnomAD read at this place"
+share = "Share of gene copies with the change"
+share_found = "{share} % ({changed} of {read})"
+share_none = "none"
+share_not_known = "not known: {reason}"
+each = "People with the change on each copy"
+not_known = "not known"
+filtered = "gnomAD marks its own data at this place as bad."
+no_score = "no score"
+revel = "REVEL, a score for another amino acid, from 0 to 1"
+spliceai = "SpliceAI, a score for the cut of the RNA, from 0 to 1"
+phylop = "PhyloP, high when other animals have the same letter"
+file = "What this file shows"
+held = "Copies with the change"
+reads = "Reads at this place"
+reads_both = "{depth}, and {changed} of them have the change"
+quality = "Quality of the call"
+mark = "Mark of the file"
+region = "Hard region"
+no_region = "no"
+
+[one.rest]
+one = "1 rule that does not count"
+many = "{count} rules that do not count"
+
+[one.open]
+one = "1 rule that this program cannot answer"
+many = "{count} rules that this program cannot answer"
+
+[one.older]
+one = "1 more entry"
+many = "{count} more entries"
+
+[one.more_papers]
+one = "1 more paper"
+many = "{count} more papers"
+
+[one.call]
+one = "The file has this change in one line."
+many = "The file has this change in {count} lines."
+
+[one.papers]
+PubMed = "Papers, as PubMed numbers: {numbers}."
+PubMedCentral = "Papers, as PubMed Central numbers: {numbers}."
+NCBIBookShelf = "Chapters, as NCBI Bookshelf numbers: {numbers}."
+
+[one.point]
+one = "{count} point"
+many = "{count} points"
+
+[one.range]
+lowest = "{last} or less"
+middle = "{first} to {last}"
+highest = "{first} or more"
+
+[one.mode]
+dominant = "one"
+recessive = "two"
+semidominant = "one, and two are usually worse"
+x_linked = "one on the only X; the gene is on the X"
+unknown = "not known"
+
+[one.sources]
+clingen = "ClinGen"
+gencc = "GenCC"
+
+[one.zygosity]
+het = "one of two"
+two_forms = "one of two, and the other copy has another change"
+hom = "both"
+hemi = "the only copy"
+unknown = "not known"
+sex_not_named = "not known, because the file does not name the sex"
+half_called = "not known, because the file tells only one of the two copies"
+
+[one.marks]
+good = "good"
+bad = "bad"
+
+[one.regions]
+segmental_duplication = "a copy of this part stands at another place"
+tandem_repeat = "short letters that repeat"
+extreme_gc = "very many or very few of the letters G and C"
+low_mappability = "reads fit at more than one place"
+
+# What one gene needs beside the rules.
+[one.gene]
+SDHAF2 = "The disease of this gene comes almost only with a change from the father. One file does not show which parent gave the change."
+
+# What each rule asks, in short words.
+[rule]
+PVS1 = "the change stops the protein"
+PS1 = "another harmful change gives the same amino acid"
+PS2 = "neither parent has the change, and a test confirms the parents"
+PS3 = "a laboratory test shows harm"
+PS4 = "more common in ill people than in other people"
+PM1 = "in a hot spot of harmful changes"
+PM2 = "rare in people"
+PM3 = "the other copy has a harmful change"
+PM4 = "the protein gets longer or shorter"
+PM5 = "another amino acid at this place is harmful"
+PM6 = "neither parent seems to have the change"
+PP1 = "the change runs with the disease in the family"
+PP2 = "a gene that tolerates few changes of one amino acid"
+PP3 = "the scores speak for harm"
+PP4 = "the signs of the person fit the gene"
+PP5 = "another laboratory calls it harmful"
+BA1 = "very frequent in people"
+BS1 = "too frequent for the disease"
+BS2 = "people without the disease have it on each copy"
+BS3 = "a laboratory test shows no harm"
+BS4 = "the change does not run with the disease in the family"
+BP1 = "another amino acid, in a gene where other kinds of change do harm"
+BP2 = "a harmful change stands beside it"
+BP3 = "a change of length in a repeat"
+BP4 = "the scores speak against harm"
+BP5 = "another finding explains the disease"
+BP6 = "another laboratory calls it harmless"
+BP7 = "no other amino acid, and no sign of an effect"
+
+[strength]
+very_strong = "very strong"
+strong = "strong"
+moderate = "moderate"
+supporting = "supporting"
+alone = "enough by itself"
+
+# Why a rule has its answer.
+[why]
+# One genome can never answer these.
+needs_family_data = "This needs data of the family."
+needs_laboratory_test = "This needs a laboratory test of the change."
+needs_patients_to_compare = "This needs a group of ill people to compare."
+needs_a_doctor = "This needs a doctor who knows the person."
+
+# How frequent the change is.
+filtered_by_gnomad = "gnomAD marks its own data at this place as bad."
+gnomad_lists_single_letters = "gnomAD lists each letter by itself, and this change has more than one."
+no_allele_number = "gnomAD does not say how many people it read at this place."
+low_allele_number = "gnomAD read too few people here for a sure answer."
+not_read_in_gnomad = "gnomAD did not read this place."
+absent_from_gnomad = "gnomAD read enough people at this place, and none of them has the change."
+exception_of_clingen = "ClinGen names this change as an exception: it is frequent and can still do harm."
+no_group_with_a_frequency = "gnomAD gives no frequency for a large group of people."
+too_few_people = "The group with the highest frequency has only {alleles} gene copies. The rule needs {ba1_alleles}."
+frequent_in_one_group = "In one group of people, {frequency} % of the gene copies have the change. The limit is {ba1_frequency} %."
+not_frequent = "At most {frequency} % of the gene copies have the change. The limit is {ba1_frequency} %."
+no_frequency_of_the_disease = "We have no source for the highest frequency that this disease permits."
+too_frequent_for_the_disease = "The change is more frequent than the disease permits."
+not_too_frequent = "The change is not more frequent than the disease permits."
+start_of_the_disease_not_known = "We have no source that says if this disease is severe in children."
+people_can_become_ill_later = "People can become ill later, so people without the disease prove nothing."
+no_number_of_people = "gnomAD does not say how many people have the change on each copy."
+healthy_people_have_it = "{people} people of gnomAD have the change on each copy."
+too_few_people_have_it = "gnomAD has {people} people with the change on each copy. The rule needs {bs2_people}."
+inheritance_not_known = "We do not know how many harmful copies the disease needs."
+long_insertion_or_deletion = "The change has {pm2_length_change} letters or more. gnomAD does not show such changes well."
+people_with_no_other_copy = "gnomAD has people with the change on each copy. Their number is {people}."
+found_and_no_frequency_of_the_disease = "gnomAD has the change in {frequency} % of the gene copies. We have no source for the highest frequency that this disease permits."
+rare_enough = "The change is much rarer than the disease permits."
+not_rare_enough = "The change is not much rarer than the disease permits."
+
+# What the change does to the protein.
+letter_that_is_not_known = "The reference has a letter here that nobody knows."
+site_of_the_first_or_last_exon = "The change hits the edge of the first or the last block of the gene."
+site_of_an_exon_with_no_coding_part = "The change hits the edge of a block that holds no protein code."
+site_of_the_exon_with_the_start_or_the_stop = "The change hits the edge of the block with the start or the end of the protein."
+over_the_end_of_the_transcript = "This change goes over the end of the gene copy. The program cannot judge the effect on the protein."
+more_than_one_exon = "This change touches more than one coding block of the gene. The program cannot judge the effect on the protein."
+both_sites_of_one_intron = "This change takes the gap between two coding blocks of the gene. The program cannot judge the effect on the protein."
+insertion_at_the_edge_of_an_exon = "The change adds letters at the edge of a block. The effect on the RNA is not clear."
+a_whole_exon = "The change takes away a complete block of the gene."
+two_effects_possible = "There are two ways to write this change, and they have different effects."
+transcript_with_no_protein = "This RNA makes no protein."
+transcript_with_no_usual_start_or_stop = "This RNA has no usual start or no usual end of the protein."
+the_protein_is_not_cut = "The change does not stop the protein."
+the_rna_decays = "The change stops the protein early, and the cell breaks the RNA down."
+no_stop_at_all = "The protein loses its end signal, and there is no other one behind it."
+the_site_becomes_better = "The new letter makes the place better for the cut of the RNA."
+no_spliceai_for_a_gc_site = "The cell can still use this place, and there is no SpliceAI score to check it."
+a_gc_site_can_work = "The cell can still use this place. SpliceAI sees no clear loss of it."
+other_starts_not_known = "We do not know if the gene has another start."
+another_transcript_has_its_own_start = "Another important RNA of the gene has a start of its own."
+changes_before_the_next_start_not_known = "We do not know if harmful changes stand in the lost part."
+start_is_lost_and_the_lost_part_matters = "The start of the protein is lost. Harmful changes are known in the lost part."
+start_is_lost = "The start of the protein is lost. No harmful change is known in the lost part."
+lost_part_not_known = "We do not know how much of the protein is lost."
+changes_in_the_exon_not_known = "We do not know if harmful changes stand in the lost block."
+a_large_part_is_lost_and_nothing_shows_that_it_matters = "More than {pvs1_protein_share} % of the protein is lost. No known harmful change shows that this part matters."
+one_exon_is_lost_and_a_large_part_is_lost = "One block of the gene is lost, and with it more than {pvs1_protein_share} % of the protein."
+one_exon_is_lost_and_a_small_part_is_lost = "One block of the gene is lost, and with it at most {pvs1_protein_share} % of the protein."
+the_rna_stays_and_a_large_part_is_lost = "The cell keeps the RNA, and more than {pvs1_protein_share} % of the protein is lost."
+the_rna_stays_and_a_small_part_is_lost = "The cell keeps the RNA, and at most {pvs1_protein_share} % of the protein is lost."
+a_new_start_is_possible_and_a_large_part_is_lost = "The protein can start again behind the stop. More than {pvs1_protein_share} % of it is then lost."
+a_new_start_is_possible_and_a_small_part_is_lost = "The protein can start again behind the stop. At most {pvs1_protein_share} % of it is then lost."
+too_weak_for_a_point = "The evidence is too weak for a point."
+loss_as_a_cause_not_known = "ClinVar has too few harmful changes that stop this protein. Their number in this transcript is {null}. So nothing proves that a loss of the gene causes the disease."
+no_coding_transcript = "The gene has no RNA with a protein that we can use."
+no_other_length_in_the_same_frame = "The change does not add or remove complete amino acids."
+stop_is_lost = "The end signal is lost, so the protein gets longer."
+in_a_repeat = "The place is in a repeat."
+conservation_not_known = "No table has a PhyloP score for this place."
+not_conserved = "Other animals have other letters here: PhyloP is {phylop}, and the limit is {pm4_phylop}."
+one_amino_acid = "The protein changes by one amino acid in length."
+several_amino_acids = "The protein changes by {amino_acids} amino acids in length."
+not_in_a_repeat = "The place is not in a repeat."
+function_of_the_region_not_known = "The place is in a repeat. We have no source that says if the repeat has a function."
+the_region_has_a_function = "The place is in a repeat with a known function."
+
+# What ClinVar knows about other changes.
+no_other_amino_acid = "The change does not replace one amino acid by another one."
+more_than_one_amino_acid = "The change replaces more than one amino acid."
+not_a_substitution = "The change adds or removes letters."
+no_other_harmful_change_like_it = "ClinVar has no other harmful change like it with {clinvar_stars} stars or more."
+no_other_harmful_change_at_the_place = "ClinVar has no other harmful change at this place with {clinvar_stars} stars or more."
+the_rna_can_be_cut_wrongly = "SpliceAI is {spliceai}. So the harm can come from a wrong cut of the RNA, not from the amino acid."
+same_amino_acid = "ClinVar calls another change with the same amino acid harmful, with {stars} stars. Its number at ClinVar is {record}."
+another_amino_acid_at_the_place = "ClinVar calls {change} at the same place harmful, with {stars} stars. The REVEL score of our change is not lower."
+no_revel_to_compare = "There is another harmful change at this place. One of the two has no REVEL score, so we cannot compare them."
+the_other_change_is_worse = "There is another harmful change at this place, {change}. Its REVEL score is higher than that of our change."
+not_for_a_cut_protein = "This rule is not for a change that stops the protein."
+no_list_of_hot_spots = "We have no list of hot spots with a source."
+
+# The scores.
+revel_works_badly_in_this_gene = "REVEL works badly in this gene, so we do not use it here."
+pvs1_judges_this_change = "The change stops the protein, so rule PVS1 judges it."
+outside_the_transcript = "The change stands outside the transcript."
+spliceai_is_high = "SpliceAI is {spliceai}, and the limit is {pp3_spliceai}. So the change can move a cut of the RNA."
+no_revel = "No table has a REVEL score for this change."
+revel_is_high = "REVEL is {revel}, and the limit is {pp3_revel}."
+revel_is_not_high = "REVEL is {revel}. The rule needs {pp3_revel} or more."
+no_score_for_this_kind = "We have no score for this kind of change."
+no_spliceai = "No table has a SpliceAI score for this change."
+spliceai_is_not_high = "SpliceAI is {spliceai}. The rule needs more than {pp3_spliceai}."
+spliceai_is_not_low = "SpliceAI is {spliceai}. The rule needs less than {bp4_spliceai}."
+no_spliceai_at_the_edge_of_an_exon = "The change stands at the edge of a block, and no table has a SpliceAI score for it."
+revel_is_low = "REVEL is {revel}. This is below the limit of {bp4_revel}."
+revel_is_not_low = "REVEL is {revel}. The rule needs less than {bp4_revel}."
+spliceai_is_low = "SpliceAI is {spliceai}. This is below the limit of {bp4_spliceai}."
+not_a_silent_change = "The change is not of a silent kind."
+too_near_to_an_exon = "The change stands too near to a coding block."
+conserved = "Other animals have the same letter here: PhyloP is {phylop}, and the limit is {bp7_phylop}."
+silent_and_not_conserved = "The change is silent and SpliceAI is {spliceai}. PhyloP is {phylop}, so other animals have other letters here."
+no_missense_z = "gnomAD has no number for how well this gene tolerates such changes."
+gene_permits_missense = "The gene tolerates such changes: the Z score is {z}, and the rule needs {pp2_missense_z}."
+no_proven_link_with_a_disease = "The gene has no proven link to a disease."
+missense_as_a_cause_not_known = "ClinVar has too few harmful changes of one amino acid in this transcript. It has {missense}, and the rule needs {pp2_missense_changes}."
+missense_is_a_rare_cause = "Only {missense} of {all} harmful changes in this transcript replace one amino acid."
+missense_is_a_common_cause = "This gene tolerates few such changes: the Z score is {z}. In ClinVar, {missense} of {all} harmful changes in this transcript replace one amino acid."
+too_few_harmful_changes = "ClinVar has too few harmful changes in this transcript. It has {all}, and the rule needs {bp1_changes}."
+cut_is_not_the_main_cause = "In ClinVar, {null} of {all} harmful changes in this transcript stop the protein. The rule needs {bp1_null_share} %."
+cut_is_the_main_cause = "In ClinVar, {null} of {all} harmful changes in this transcript stop the protein. This change does not."
+a_score_is_absent = "The PhyloP score or the SpliceAI score is absent."
+
+# The same word of a rule can need another text for one rule.
+[why_of.PM4]
+in_a_repeat = "The place is in a repeat, so the length matters less."
+
+[why_of.BP3]
+in_a_repeat = "The place is in a repeat with no known function."
+
+[why_of.PM2]
+in_a_repeat = "The place is in a repeat, where gnomAD does not count changes of length well."
+
+# A rule that is met and does not count.
+[dropped]
+not_together_with = "The guideline does not count it together with {keep}."
+same_evidence_as = "It has the same evidence as {keep}, and evidence counts one time only."
+the_other_rules_say_benign = "The other rules say that the change is harmless. The guideline then leaves this one out."
+
+# What the guideline asks for and the program did not look at.
+[not_checked]
+head = "Not checked: {list}."
+splicing = "the cut of the RNA"
+harmless_records_of_the_same_amino_acid = "harmless entries of the same amino acid"
+other_transcripts_without_the_part = "other transcripts that do not have this part"
+cut_protein_in_healthy_people = "people without the disease who have a shorter protein"
+hidden_splice_site = "another place nearby where the cell can cut the RNA"
+constraint_of_the_region = "how well this part of the gene tolerates changes"
+conservation_of_the_region = "if other animals have the same letters in this part of the gene"
+
+# The names of the evidence, in front of the version.
+[evidence]
+gnomad = "gnomAD"
+ba1_exceptions = "List of exceptions,"
+clinvar_of_the_gene = "ClinVar, harmful changes of this transcript,"
+clinvar = "ClinVar"
+phylop = "PhyloP,"
+spliceai = "SpliceAI,"
+revel = "REVEL"
+region = "Tables of the place,"
+transcript_model = "Our model of the transcript,"
+gnomad_constraint = "gnomAD constraint"
+other_starts = "Ensembl genes,"
+
+# How the class comes from the points.
+[verdict]
+no_rule_is_met = "No rule counts, so there are 0 points."
+sum_of_points = "The class is the sum of the points."
+one_rule_that_stands_alone = "The change is very frequent in a large group of people. By the guideline, this one rule is enough, and it has no points."
+no_second_rule_that_agrees = "By the points alone, the class is “{zone}”. But only one rule speaks for it, and the guideline asks for two. So the class stays “Uncertain”."
+conflict_of_frequency_and_clinvar = "The change is frequent, and ClinVar calls it harmful. This is a conflict, so the class is “Uncertain”."
+conflicting_evidence = "One strong rule speaks for harm, and one strong rule speaks against it. So the class is “Uncertain”."
+
+[verdict.more]
+one = "With one more point, it reaches “Likely pathogenic”."
+many = "With {count} more points, it reaches “Likely pathogenic”."

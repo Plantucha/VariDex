@@ -1,0 +1,86 @@
+name: checks
+
+# One workflow and one job. It runs for each push and for each pull request, because a
+# push to a fork starts nothing here. Both read the exact head commit, and tools/land.py
+# merges only a head that is not behind main. Never use the event pull_request_target:
+# it gives the code of a stranger the rights of this repository.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Genome guard, each file of the commit
+        run: python3 tools/genome_guard.py tree HEAD
+
+      - name: Genome guard, the whole history
+        run: python3 tools/genome_guard.py history HEAD
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: ${{ !cancelled() }}
+        with:
+          python-version: "3.13"
+
+      - name: Install the pinned tools
+        id: install
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install --quiet --require-hashes --only-binary :all: -r requirements.lock
+          python -m pip install --quiet --no-deps --no-build-isolation .
+          dpkg --status zlib1g-dev > /dev/null 2>&1 || sudo apt-get install --quiet --yes zlib1g-dev
+          echo "VARIDEX_BCFTOOLS=$(tools/get_bcftools.sh "$RUNNER_TEMP/bcftools")" >> "$GITHUB_ENV"
+          echo "VARIDEX_FASTVEP=$(tools/get_fastvep.sh "$RUNNER_TEMP/fastvep")" >> "$GITHUB_ENV"
+          echo "VARIDEX_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+
+      # Each check runs also after a red one, so that one run shows each fault.
+      - name: Black
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py format
+
+      - name: Ruff
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py lint
+
+      - name: Mypy, strict
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py types
+
+      - name: File length
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py length
+
+      - name: Writing rules
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py words
+
+      - name: Shellcheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py shell
+
+      - name: Tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py tests
+
+      - name: Branch coverage
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py coverage
+
+      - name: Complete run on the made-up person, twice
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py repeat

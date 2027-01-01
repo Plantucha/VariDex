@@ -1,0 +1,9 @@
+# How well the genome file shows a change (badge 2).
+# These limits are choices of this project. They are not published limits.
+version = "1"
+
+[limits]
+depth = 10               # lowest number of good bases
+gq = 20                  # lowest genotype quality
+het_share = [0.25, 0.75] # share of the changed form with one copy of two
+hom_share = 0.85         # lowest share when each copy is changed

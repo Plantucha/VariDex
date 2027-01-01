@@ -1,0 +1,23 @@
+# results, databases and genome files never belong here
+*.vcf*
+*.bcf
+*.bam
+*.cram
+*.fastq*
+*.fq*
+*.parquet
+*.duckdb
+*.zip
+*.tar*
+*.gz
+*.pdf
+config.toml
+results/
+__pycache__/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+build/
+*.egg-info/

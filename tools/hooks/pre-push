@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Genome guard over the history of each pushed commit, before it leaves the computer.
+guard="$(git rev-parse --show-toplevel)/tools/genome_guard.py"
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+    case "$local_sha" in
+        *[!0]*) python3 "$guard" history "$local_sha" </dev/null || exit 1 ;;
+        *) ;; # a deleted branch sends no data
+    esac
+done

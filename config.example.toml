@@ -1,0 +1,25 @@
+# Copy this file to a place outside the repository and change each path.
+# Name the copy with `varidex --config FILE` or with the variable VARIDEX_CONFIG.
+# Each path here is made up. A key that is not in this file is an error.
+
+genome_file = "/data/made-up/genome.vcf.gz"  # one person, GRCh38
+results_folder = "/data/made-up/results"     # mode 700, outside each git repository
+database_folder = "/data/made-up/db"         # one folder for each source and version
+memory_limit_gb = 8.0                        # for one run in total
+workers = 4                                  # upper limit; the program can use fewer
+# Without this key, X and Y outside the shared regions get no het or hom.
+# sex_chromosomes = "XX"                     # XX or XY
+
+[tools]
+bcftools = "/opt/made-up/bin/bcftools"
+bgzip = "/opt/made-up/bin/bgzip"
+tabix = "/opt/made-up/bin/tabix"
+fastvep = "/opt/made-up/bin/fastvep"
+java = "/opt/made-up/bin/java"
+pharmcat = "/opt/made-up/pharmcat.jar"
+
+# Stemplat is an optional tool for time stamps. Without these lines, a run has no time stamp.
+# Its command `init` makes the store, a private folder. VariDex never lets it use the network.
+# [stemplat]
+# program = "/opt/made-up/stemplat.py"
+# store = "/data/made-up/stamps"
