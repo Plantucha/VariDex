@@ -264,8 +264,8 @@ one = "“All changes” now shows one more line, with weaker signs of harm."
 many = "“All changes” now shows {count} more lines, with weaker signs of harm."
 
 [hide.why]
-one = "This disease begins in adult life, or we do not know its age."
-many = "These diseases begin in adult life, or we do not know their age."
+one = "This result can tell of a disease of adult life, or we do not know the disease or its age."
+many = "These results can tell of diseases of adult life, or we do not know the disease or its age."
 
 [notice]
 can_head = "What it can tell"

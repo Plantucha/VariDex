@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 """The reading of a finished run: the words, the page of a finding, the hidden ones."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import duckdb
 import pytest
+from page_reader import Shown
 
 from varidex import config, databases
-from varidex.page import changes_sql, results, texts
+from varidex.page import changes_sql, results, texts, views
+from varidex.page.book import Book
 from varidex.page.filters import Filters
 from varidex.page.grades import Record, grade
 from varidex.page.results import Results
@@ -268,6 +271,41 @@ def test_change_in_two_genes(
     assert made.hidden() == {"findings": 2, "lines": 2}
     made.open(True)
     assert len(made.findings()) == 2
+
+
+@pytest.mark.parametrize("gene_id", ["'G2'", "NULL"])
+@pytest.mark.parametrize(
+    ("forms", "why"),
+    [
+        (
+            "C",
+            "This result can tell of a disease of adult life, or we do not know the"
+            " disease or its age.",
+        ),
+        (
+            "CG",
+            "These results can tell of diseases of adult life, or we do not know the"
+            " disease or its age.",
+        ),
+    ],
+)
+def test_words_do_not_tell_the_reason(
+    book: Book,
+    gene_id: str,
+    forms: str,
+    why: str,
+    tmp_path: Path,
+    places: dict[str, Path],
+) -> None:
+    """A known disease of adult life and no known disease give the same words."""
+    row = {"gene": "ONE", "gene_id": gene_id, "row": "1", "own": "pathogenic"}
+    made = Results(small_run(tmp_path, [{**row, "alt": alt} for alt in forms]), places)
+    assert made.hidden()["lines"] == len(forms)
+    table(tmp_path, "read/changes", "SELECT 1 AS number")
+    answer = views.Views(replace(book, results=made))
+    for name in ("start", "all", "notice"):
+        shown = " ".join(Shown(answer({"view": name})["main"]).parts)
+        assert shown.count(why) == 1, name
 
 
 def test_gene_with_a_small_letter(tmp_path: Path, places: dict[str, Path]) -> None:

@@ -88,11 +88,11 @@ def test_notice(book: Book, back: object, goes: str) -> None:
     ("findings", "more", "said"),
     [
         (0, 0, []),
-        (1, 0, ["hide one result.", "This disease begins"]),
-        (2, 0, ["hide 2 results.", "These diseases begin"]),
-        (0, 1, ["hides one more line", "This disease begins"]),
-        (1, 1, ["hide one result.", "hides one more line", "These diseases begin"]),
-        (0, 1200, ["hides 1,200 more lines", "These diseases begin"]),
+        (1, 0, ["hide one result.", "This result can tell"]),
+        (2, 0, ["hide 2 results.", "These results can tell"]),
+        (0, 1, ["hides one more line", "This result can tell"]),
+        (1, 1, ["hide one result.", "hides one more line", "These results can tell"]),
+        (0, 1200, ["hides 1,200 more lines", "These results can tell"]),
     ],
 )
 def test_numbers_of_the_box(
