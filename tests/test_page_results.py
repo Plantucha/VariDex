@@ -47,8 +47,19 @@ def tables(done: RunFolder, places: dict[str, Path]) -> Results:
         ([("Pathogenic", 1)], "uncertain", True, "weak differs few_stars alarming"),
         ([("Pathogenic", None)], "no_class", True, "weak few_stars alarming"),
         ([(CONFLICT, 1)], "uncertain", True, "conflicting differs"),
-        ([("Benign", 2), ("Pathogenic", 2)], "no_class", True, "conflicting finding"),
-        ([(CONFLICT, 1), ("Pathogenic", 2)], "no_class", True, "conflicting finding"),
+        (
+            [("Benign", 2), ("Pathogenic", 2)],
+            "no_class",
+            True,
+            "conflicting finding alarming",
+        ),
+        (
+            [(CONFLICT, 1), ("Pathogenic", 2)],
+            "no_class",
+            True,
+            "conflicting finding alarming",
+        ),
+        ([("Benign", 4), ("Uncertain_significance", 1)], "uncertain", True, "weak"),
         ([("Pathogenic/Benign", 2)], "uncertain", True, "conflicting differs"),
         ([("Benign/Likely_benign", 3)], "benign", True, "strong"),
         ([("Benign", 2)], "uncertain", True, "moderate differs"),
@@ -68,10 +79,7 @@ def test_grade(
     made = grade([Record(*record) for record in records], ours, linked, ENOUGH)
     flags = ("differs", "finding", "few_stars", "alarming")
     shown = [made.evidence, *(name for name in flags if getattr(made, name))]
-    wanted = said.split()
-    if len(records) == 2:
-        wanted.append("alarming")
-    assert shown == wanted
+    assert shown == said.split()
     assert (made.clinvar is None) == (not records)
 
 

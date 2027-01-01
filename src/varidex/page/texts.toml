@@ -327,6 +327,7 @@ note = "One harmful copy usually does not cause these diseases by itself. It can
 title = "About"
 lead = "How each word on these pages is made, and how well it did in a test."
 badges = "The two badges"
+shown = "With more than one record, the class and the stars are those of the record on the page."
 evidence = "Evidence: how strong is the knowledge?"
 file = "File: how well does the file show the change?"
 limits = "Enough means: {depth} reads, a call quality of {gq}, and a fitting share of reads with the change. These limits are choices of this project, not published limits."

@@ -15,6 +15,8 @@ from varidex.places import git_tree_of
 from varidex.time_stamp import Stemplat
 
 CONFIG_VARIABLE = "VARIDEX_CONFIG"
+# No computer has a million gigabytes. A number without an end is a fault of the file.
+MOST_MEMORY = 1_000_000
 
 
 class ConfigError(Exception):
@@ -89,8 +91,8 @@ def parse(text: str) -> Config:
     memory = found["memory_limit_gb"]
     if isinstance(memory, bool) or not isinstance(memory, int | float):
         raise ConfigError("memory_limit_gb must be a number")
-    if not 0 < memory < float("inf"):
-        raise ConfigError("memory_limit_gb must be above 0")
+    if not 0 < memory < MOST_MEMORY:
+        raise ConfigError(f"memory_limit_gb must be above 0 and below {MOST_MEMORY}")
     workers = found["workers"]
     if isinstance(workers, bool) or not isinstance(workers, int) or workers < 1:
         raise ConfigError("workers must be a whole number from 1")

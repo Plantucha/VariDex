@@ -60,7 +60,12 @@ def view(book: Book, state: State) -> Html:
             tag("h2", texts("about.badges")),
             tag(
                 "div",
-                tag("div", _words("evidence", html.evidence, texts), cls="card"),
+                tag(
+                    "div",
+                    tag("p", texts("about.shown"), cls="small soft"),
+                    _words("evidence", html.evidence, texts),
+                    cls="card",
+                ),
                 tag(
                     "div",
                     _words("file", html.file, texts),
