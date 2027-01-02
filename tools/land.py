@@ -34,6 +34,10 @@ REQUIRED = (
     "mutation 2",
     "mutation 3",
     "mutation 4",
+    "mutation 5",
+    "mutation 6",
+    "mutation 7",
+    "mutation 8",
     "python 3.13.0",
 )
 BASE = "main"

@@ -2,7 +2,7 @@
 name: mutation
 
 # Each pull request changes the changed functions in small places. A test must see that.
-# Four jobs share the work. The tool stops before the limit of the job, and is red then.
+# Eight jobs share the work. The tool stops before the limit of the job, and is red then.
 on:
   pull_request:
 
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,5 +46,5 @@ jobs:
 
       - name: Change each changed function
         env:
-          MUTATION_PART: ${{ matrix.part }}/4
+          MUTATION_PART: ${{ matrix.part }}/8
         run: python tools/mutation.py changed

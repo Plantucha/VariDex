@@ -51,7 +51,7 @@ RUN_KEY = "${{ github.token }}"
 # The review of new packages looks at each kind. By itself it reads `runtime` only.
 SCOPES = "runtime, development, unknown"
 # The parts of the mutation run. Each number here is one check that a merge needs.
-PARTS = (1, 2, 3, 4)
+PARTS = (1, 2, 3, 4, 5, 6, 7, 8)
 PART = "${{ matrix.part }}"
 # These gates take hours, so they run by time and not for each pull request.
 TIMED = {"mutation.py all"}
