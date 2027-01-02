@@ -2,8 +2,11 @@
 """A change that no test finds is red. A run that proved nothing is red too."""
 
 import contextlib
+import os
 import re
+import signal
 import subprocess
+import sys
 import time
 from argparse import Namespace
 from pathlib import Path
@@ -378,6 +381,47 @@ def test_program_that_does_not_end(tmp_path: Path) -> None:
     with contextlib.suppress(FileNotFoundError, ProcessLookupError):
         state = Path("/proc", child, "stat").read_text(encoding="utf-8")
         assert state.split()[2] in "XZ"
+
+
+def test_tool_that_is_gone(tmp_path: Path) -> None:
+    """Nobody stops the run, as after a kill of the tool. It ends by itself."""
+    tests = tmp_path / "files" / "tests"
+    tests.mkdir(parents=True)
+    pid = tmp_path / "pid"
+    (tests / "test_a.py").write_text(
+        "import subprocess\n\n\ndef test_a() -> None:\n"
+        "    child = subprocess.Popen(['sh', '-c', 'while :; do :; done'])\n"
+        f"    open({str(pid)!r}, 'w').write(str(child.pid))\n    child.wait()\n",
+        encoding="utf-8",
+    )
+    code = (
+        "import sys\nfrom pathlib import Path\nimport mutation_tree\n"
+        "mutation_tree.Tree(Path(sys.argv[1])).run(['tests/test_a.py'], 3)\n"
+    )
+    tool = subprocess.Popen([sys.executable, "-c", code, tmp_path])
+    end = time.monotonic() + 30
+    while not (pid.exists() and pid.read_text("utf-8")):
+        assert time.monotonic() < end, "the made-up test did not start"
+        time.sleep(0.05)
+    tool.kill()
+    tool.wait()
+    child = Path("/proc", pid.read_text("utf-8"), "stat")
+    assert _runs(child)
+    try:
+        while _runs(child):
+            assert time.monotonic() < end, "the child still runs"
+            time.sleep(0.1)
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(int(child.parent.name), signal.SIGKILL)
+
+
+def _runs(stat: Path) -> bool:
+    """Tell if a program runs. One that ended has no file, or the letter Z."""
+    try:
+        return stat.read_text("utf-8").split()[2] not in "XZ"
+    except (FileNotFoundError, ProcessLookupError):
+        return False
 
 
 def test_old_bytecode(tmp_path: Path) -> None:

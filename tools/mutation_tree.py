@@ -18,8 +18,15 @@ MEMORY_KB = 6_000_000
 # DuckDB starts five threads for each core, and each thread reserves a stack. With
 # 8 MB for each one, a computer with 24 cores came near the limit without a change.
 STACK_KB = 2_048
-START = f'ulimit -s {STACK_KB} && ulimit -d {MEMORY_KB} && exec "$@"'
+# A clock beside the tests stops their whole group, also when this tool is gone. The
+# first word is its limit in seconds. `kill 0` means the group of the clock itself.
+START = (
+    '(sleep "$1"; kill -KILL 0) & shift; '
+    f'ulimit -s {STACK_KB} && ulimit -d {MEMORY_KB} && exec "$@"'
+)
 LATE_CODE = -1
+# This tool stops a late run first, so that it can say so.
+GRACE = 5
 # Each copy has one commit, and its time is always the same. Git asks for a name.
 FIRST_DAY = "2027-01-01T00:00:00Z"
 MADE_UP = ("user.name=made-up", "user.email=none", "commit.gpgsign=false")
@@ -55,7 +62,8 @@ class Tree:
         if data is not None:
             known["COVERAGE_FILE"] = str(data)
         command = [
-            *("sh", "-c", START, "sh", sys.executable, "-m", "pytest", "-q", "-x"),
+            *("sh", "-c", START, "sh", str(seconds + GRACE)),
+            *(sys.executable, "-m", "pytest", "-q", "-x"),
             *("-p", "no:cacheprovider", f"--basetemp={place / 'base'}", *more, *tests),
         ]
         with (self.folder / "log").open("w+", encoding="utf-8") as log:
