@@ -59,7 +59,7 @@ often = "Our class is often “uncertain”, and “uncertain” does not mean �
 gene = "A verdict is for the gene, and a gene can have more than one disease."
 
 [doctor.limits]
-head = "What this file does not show"
+head = "What this page does not show"
 list = [
     "Large changes, long repeats and the gene CYP2D6.",
     "Which of the two copies of a gene a change is on.",

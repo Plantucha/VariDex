@@ -14,6 +14,8 @@ Nothing here starts alone. Each option that somebody picks becomes its own brief
 | H | New ClinVar each month | tells the person when a verdict changed | a scheduled whole-file download and a "what changed" page |
 | I | Search in guideline and gene texts | questions in plain words, answers with the source | public texts only; never a genotype in the index |
 | K | Results of laboratory tests (PS3, BS3) | two rules that today always say `cannot_tell` | public collections exist; read the licence and the limits for each gene first |
+| L | One page for each gene | the findings of the gene, its stretches with no data and its diseases on one page; today they are on different pages | a new view; no new data and no new rule |
+| M | One file for other programs | the findings as JSON, with each rule, its points, the sources and the versions; today only a table of changes goes into a CSV file | the file holds private results, so it stays in the private results folder |
 | J | Public version | others can use the program | licence check of each source, privacy check of the history |
 
 **Recommended order:** H, A, K, B, then G.

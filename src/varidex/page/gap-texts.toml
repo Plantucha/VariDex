@@ -7,6 +7,7 @@ lead = "What this page does not know. A harmful change can be in any of these pl
 waits = "The program still counts the regions that the file did not read well."
 failed = "The program could not count the regions that the file did not read well. So nobody knows how large they are."
 unknown = "This file does not say which places it read. So nobody can tell which genes have gaps. A change can be absent from the file because nobody read its place."
+only_y = "The program could count no gene outside chromosome Y. So it gives no share here."
 share = "{share} %"
 small = "less than 0.1 %"
 large = "more than 99.9 %"
@@ -44,7 +45,7 @@ what = "What"
 why = "Why"
 rows = [
     ["Long repeats", "This kind of file does not count them. Some nerve diseases come from them."],
-    ["Large changes: a part of a gene is lost or doubled", "The file holds small changes only."],
+    ["Large changes: a part of a gene is lost or doubled", "This program reads small changes only. It leaves out a row with a large change."],
     ["CYP2D6, a gene for medicines", "A second gene looks almost the same. It needs a tool of its own."],
     ["DNA of the mitochondria", "It has rules of its own, so it gets no class here."],
     ["DNA between the genes", "Too little is known about single changes there."],

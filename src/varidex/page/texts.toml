@@ -162,7 +162,7 @@ no_carrier = "This file shows no gene with one harmful copy, in the part that we
 no_carrier_hidden = "Apart from what these pages hide, this file shows no gene with one harmful copy, in the part that we could read."
 unsure = "Not enough evidence"
 uncertain = "{count} changes are uncertain. Each one stands in “All changes”."
-cannot = "What this file cannot tell"
+cannot = "What this program cannot tell"
 cannot_list = [
     "It does not show large changes, long repeats or the gene CYP2D6.",
     "It cannot tell if two changes are on the same copy of a gene.",
@@ -306,7 +306,7 @@ empty = "This file shows no such change in the part that we could read"
 empty_hidden = "Apart from what these pages hide, this file shows no such change in the part that we could read"
 empty_uncertain = "{count} changes are uncertain. Some of them can turn out to be harmful when more is known."
 absent = "An empty list does not show that such a change is absent."
-absent_more = "This file does not show large changes or long repeats. If a disease runs in your family, talk to a doctor, whatever this page says."
+absent_more = "This program does not show large changes or long repeats. If a disease runs in your family, talk to a doctor, whatever this page says."
 
 [carrier]
 title = "Carrier status"

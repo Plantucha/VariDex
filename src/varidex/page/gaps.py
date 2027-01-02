@@ -148,11 +148,18 @@ def _page(count: Count, book: Book) -> Html:
     return html.join([*_chromosomes(count, book.texts), *_genes(count, book)])
 
 
+def _whole(count: Count, name: str, texts: Texts) -> str:
+    """Tell the share of all chromosomes without Y, or why no share is there."""
+    if not count.known:
+        return texts("unread.unknown")
+    if not count.whole:
+        return texts("unread.only_y")
+    return texts(f"unread.line.{name}", share=share(count.whole, texts))
+
+
 def _start(count: Count, book: Book) -> Html:
     texts = book.texts
-    line = texts("unread.unknown")
-    if count.whole:
-        line = texts("unread.line.start", share=share(count.whole, texts))
+    line = _whole(count, "start", texts)
     return tag("p", line, " ", go(texts("unread.line.open"), VIEW), cls="note")
 
 
@@ -183,10 +190,7 @@ def _first(count: Count, book: Book) -> Html:
 
 
 def _doctor(count: Count, book: Book) -> Html:
-    texts = book.texts
-    if not count.whole:
-        return tag("p", texts("unread.unknown"))
-    return tag("p", texts("unread.line.doctor", share=share(count.whole, texts)))
+    return tag("p", _whole(count, "doctor", book.texts))
 
 
 PARTS: dict[str, Callable[[Count, Book], Html]] = {

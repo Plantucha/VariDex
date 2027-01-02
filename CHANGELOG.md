@@ -20,6 +20,8 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - The About page tells which record gives the class and the stars of the Evidence badge.
 
 ### Fixed
+- The pages say that the program leaves out large changes. Before, they said that the file holds none.
+- Two pages are right now for a count of chromosome Y only. Before, they said that the file does not name the places it read.
 - Two runs of the checks for one commit no longer stop each other. A stopped check held a green pull request.
 - A memory limit of a million gigabytes or more gives a clear message. A number of 400 digits stopped the program before.
 - The server takes the path of a page file from a fixed table, and not from the address.
