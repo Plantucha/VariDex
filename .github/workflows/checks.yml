@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 name: checks
 
-# The code has one workflow and one job here. It runs for each push and for each pull request, because a
-# push to a fork starts nothing here. Both read the exact head commit, and tools/land.py
-# merges only a head that is not behind main. Never use the event pull_request_target:
-# it gives the code of a stranger the rights of this repository.
+# The code has one workflow and one job here. It runs for each push and for each pull
+# request, because a push to a fork starts nothing here. Both read the exact head
+# commit, and tools/land.py merges only a head that is not behind main. Never use the
+# event pull_request_target: it gives the code of a stranger the rights of this
+# repository.
 on:
   push:
   pull_request:
