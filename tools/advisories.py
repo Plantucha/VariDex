@@ -5,7 +5,7 @@
 
 The public list of GitHub answers. Each question also holds a package with a known
 fault, the control. An answer without that fault is no answer, and then the exit code
-is 2. A second question holds the control alone, and its faults do not count.
+is 2. Then the tool asks for our packages alone, and it reports that answer.
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def read_packages(root: Path) -> dict[str, set[str]]:
     """Return each package with its version, by ecosystem."""
     locked = (root / "requirements.lock").read_text(encoding="utf-8")
     page = json.loads((root / "package-lock.json").read_text(encoding="utf-8"))
-    flows = sorted((root / ".github" / "workflows").glob("*.yml"))
+    flows = sorted((root / ".github" / "workflows").glob("*.y*ml"))
     return {
         "pip": {f"{name}@{version}" for name, version in PINNED.findall(locked)},
         "npm": {
@@ -82,17 +82,20 @@ def read_packages(root: Path) -> dict[str, set[str]]:
 
 
 def _ask(control: Control, packages: list[str], ask: Ask) -> dict[str, Any]:
-    """Return each known fault by its name. The fault of the control must be there."""
+    """Return each known fault of the packages by its name."""
     found = ask(
         f"/advisories?ecosystem={control.ecosystem}&type={control.kind}"
-        f"&affects={','.join([control.package, *packages])}&per_page={PAGE}"
+        f"&affects={','.join(packages)}&per_page={PAGE}"
     )
-    names = {one["ghsa_id"]: one for one in found}
-    if control.fault not in names or len(found) >= PAGE:
-        raise CannotLookError(
-            f"{control.ecosystem}, {control.kind}: the answer is not complete"
-        )
-    return names
+    if len(found) >= PAGE:
+        raise _not_complete(control)
+    return {one["ghsa_id"]: one for one in found}
+
+
+def _not_complete(control: Control) -> CannotLookError:
+    return CannotLookError(
+        f"{control.ecosystem}, {control.kind}: the answer is not complete"
+    )
 
 
 def find(control: Control, packages: set[str], ask: Ask) -> list[str]:
@@ -106,9 +109,14 @@ def find(control: Control, packages: set[str], ask: Ask) -> list[str]:
     name = control.package.rpartition("@")[0]
     if any(one.rpartition("@")[0].lower() == name for one in packages):
         raise CannotLookError(f"{name} is a package of ours, so it is no control")
-    found = _ask(control, sorted(packages), ask)
-    for fault in _ask(control, [], ask):
-        found.pop(fault, None)
+    ours = sorted(packages)
+    everything = _ask(control, [control.package, *ours], ask)
+    alone = _ask(control, [control.package], ask)
+    # One fault can belong to the control and to a package of ours. So the tool takes
+    # nothing out of an answer. The third one must hold each fault beyond the control.
+    found = _ask(control, ours, ask)
+    if control.fault not in everything or not everything.keys() - alone <= found.keys():
+        raise _not_complete(control)
     return [
         f"{name} ({one['severity']}) in {_package(one)}: {one['summary']}"
         for name, one in sorted(found.items())

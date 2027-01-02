@@ -66,7 +66,7 @@ def test_each_package_is_read() -> None:
     assert len(packages["pip"]) == locked.count("==")
     page = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
     assert len(packages["npm"]) == len(page["packages"]) - 1
-    flows = (ROOT / ".github" / "workflows").glob("*.yml")
+    flows = (ROOT / ".github" / "workflows").glob("*.y*ml")
     used = {
         line.split("uses: ")[1]
         for file in flows
@@ -111,6 +111,43 @@ def test_another_fault_of_the_control() -> None:
         _fault("GHSA-second", control.package)
     )
     assert advisories.find(control, {"one@1"}, github) == []
+
+
+def test_a_fault_of_the_control_and_of_ours() -> None:
+    """One fault can belong to two packages, and then it is ours too."""
+    github = FakeList()
+    control = advisories.CONTROLS[2]
+    github.faults[control.ecosystem, control.kind, "lodash-es@4.17.15"] = [
+        _fault(control.fault, "lodash-es")
+    ]
+    found = advisories.find(control, {"lodash-es@4.17.15"}, github)
+    assert [line.split()[0] for line in found] == [control.fault]
+
+
+def test_two_answers_that_differ() -> None:
+    """The answer for our packages alone must hold what the first answer held."""
+    github = FakeList()
+    control = advisories.CONTROLS[0]
+    github.faults[control.ecosystem, control.kind, "one@1"] = [_fault("GHSA-1", "one")]
+
+    def ask(path: str) -> list[dict[str, Any]]:
+        return github(path) if control.package in path else []
+
+    with pytest.raises(CannotLookError, match="not complete"):
+        advisories.find(control, {"one@1"}, ask)
+
+
+def test_both_endings_of_a_workflow(tmp_path: Path) -> None:
+    """GitHub starts a workflow with each of the two endings."""
+    for name in ("requirements.lock", "package-lock.json"):
+        (tmp_path / name).write_bytes((ROOT / name).read_bytes())
+    folder = tmp_path / ".github" / "workflows"
+    folder.mkdir(parents=True)
+    for ending in ("yml", "yaml"):
+        line = f"uses: made-up/{ending}@{'a' * 40} # v1.0\n"
+        (folder / f"x.{ending}").write_text(line, encoding="utf-8")
+    found = advisories.read_packages(tmp_path)["actions"]
+    assert found == {"made-up/yml@1.0", "made-up/yaml@1.0"}
 
 
 def test_a_full_answer() -> None:

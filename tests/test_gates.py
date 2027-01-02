@@ -180,10 +180,14 @@ def _pull_event(copy: Path) -> None:
 def _advisories(copy: Path) -> None:
     """Let the made-up GitHub know the faults of the controls only."""
     found = [
-        {"ghsa_id": one.fault, "withdrawn_at": None} for one in advisories.CONTROLS
+        {"ghsa_id": one.fault, "package": one.package} for one in advisories.CONTROLS
     ]
     _github(copy)
     _file("state.json", json.dumps({"/advisories": found}))(copy)
+    _change("bin/gh", "print(json.dumps(", "found = ((")(copy)
+    with (copy / "bin" / "gh").open("a", encoding="utf-8") as gh:
+        gh.write("found = [one for one in found if one['package'] in sys.argv[2]]\n")
+        gh.write("print(json.dumps(found))\n")
 
 
 def _known_fault(copy: Path) -> None:
@@ -197,14 +201,9 @@ def _known_fault(copy: Path) -> None:
     }
     gh = copy / "bin" / "gh"
     text = gh.read_text(encoding="utf-8")
-    old = 'print(json.dumps(json.loads(Path("state.json").read_text())[path]))'
-    new = (
-        'found = json.loads(Path("state.json").read_text())[path]\n'
-        f"found += [{fault}] * ('black@' in sys.argv[2])\n"
-        "print(json.dumps(found))"
-    )
-    assert text.count(old) == 1
-    gh.write_text(text.replace(old, new), encoding="utf-8")
+    old = "print(json.dumps(found))"
+    new = f"found += [{fault}] if 'black@' in sys.argv[2] else []"
+    gh.write_text(text.replace(old, f"{new}\n{old}"), encoding="utf-8")
 
 
 def _check(name: str) -> list[str]:
