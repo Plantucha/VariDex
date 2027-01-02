@@ -82,6 +82,7 @@ class Loss:
         before_exon: Letters to the next exon. The last letter of the intron has 1.
         edge: For another amino acid, the place in the exon from the nearer edge that
             has an intron. The first and the last letter have 1. None with no intron.
+        moves: The protein is the same, and letters of the RNA came or went.
     """
 
     kind: str
@@ -99,6 +100,7 @@ class Loss:
     after_exon: int | None = None
     before_exon: int | None = None
     edge: int | None = None
+    moves: bool = False
 
 
 @dataclass(frozen=True)
@@ -241,7 +243,7 @@ def _truncated(kind: str, old: _Rna, new: _Rna, escape: int) -> Loss:
         before[same : same + 3], after[same : same + 3]
     ):
         same += 3
-    if same == usual:
+    if same == usual and kind == FRAMESHIFT:
         # Only the stop itself changed.
         if stop is not None and stop - new.start == usual:
             return Loss(SYNONYMOUS)
@@ -280,7 +282,7 @@ def _other_letters(old: _Rna, new: _Rna, usual: int) -> Loss:
     return Loss(MISSENSE, amino_acids=tuple(found)) if found else Loss(SYNONYMOUS)
 
 
-def _in_exon(old: _Rna, new: _Rna, edit: _Edit, escape: int) -> Loss:
+def _in_exon(old: _Rna, new: _Rna, escape: int) -> Loss:
     """Describe an edit of the coding part, inside one exon."""
     starts = new.text[new.start : new.start + 3] == "ATG"
     if not starts and new.text.endswith(old.text[old.start :]):
@@ -289,16 +291,22 @@ def _in_exon(old: _Rna, new: _Rna, edit: _Edit, escape: int) -> Loss:
     if not starts:
         number, share = old.next_start(), old.start_share()
         return Loss(START_LOST, next_start=number, start_share=share)
-    change = len(edit.letters) - (edit.last - edit.first + 1)
+    change = len(new.text) - len(old.text)
     if change % 3:
         return _truncated(FRAMESHIFT, old, new, escape)
-    stop, usual = new.stop(), _coding_letters(old) + change
-    if stop is None or stop - new.start > usual:
-        return _longer(new, usual - change)
-    if stop - new.start < usual:
-        return _truncated(STOP_GAINED, old, new, escape)
-    if change:
-        return Loss(IN_FRAME, length_change=change // 3)
+    stop, usual = new.stop(), _coding_letters(old)
+    if stop is None:
+        return _longer(new, usual)
+    # The stop can be a new one. The length of the protein then gives the kind.
+    length, expected = stop - new.start, usual + change
+    if length > max(usual, expected):
+        return _longer(new, usual)
+    if length < expected:
+        before = _decays(old, old.start + usual, escape)
+        if length < usual or (_decays(new, stop, escape) and not before):
+            return _truncated(STOP_GAINED, old, new, escape)
+    if length != usual:
+        return Loss(IN_FRAME, length_change=(length - usual) // 3)
     return _other_letters(old, new, usual)
 
 
@@ -407,7 +415,10 @@ def _one(
             before = edit.last < transcript.coding_first
             if before or edit.first > transcript.coding_last:
                 return Loss(UTR)
-            found = _in_exon(old, _rna(transcript, letters, edit), edit, escape)
+            new = _rna(transcript, letters, edit)
+            found = _in_exon(old, new, escape)
+            if found.kind == SYNONYMOUS:
+                return replace(found, moves=len(new.text) != len(old.text))
             if found.kind != MISSENSE:
                 return found
             edges = [low - first + 1] if place else []

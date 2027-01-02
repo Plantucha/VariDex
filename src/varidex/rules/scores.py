@@ -148,6 +148,8 @@ def bp7(book: Rulebook, losses: Iterable[Loss], scores: Scores) -> Answer:
         return Answer("BP7", CANNOT_TELL, reason)
     if kind not in SILENT:
         return Answer("BP7", NOT_MET, "not_a_silent_change")
+    if any(row.moves for row in rows):
+        return Answer("BP7", NOT_MET, "silent_and_letters_came_or_went")
     if kind == transcript.INTRON and not all(
         _far_from_exons(book, row) for row in rows
     ):

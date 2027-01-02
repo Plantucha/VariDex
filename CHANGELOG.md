@@ -34,6 +34,8 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - The text about hidden results no longer says that we know a disease. It gives the same reasons for each hidden result.
 - A block of the genome file that gives no depth counts as not read. Before, it counted as read without a mark. The page "Not checked" also counts a named change with no reads.
 - `varidex explain` says when the file does not tell if the reader is sure of a row.
+- A change that loses or writes a stop gets its kind from the length of the protein. Before, PM4 and PVS1 could give points for a protein that keeps its length.
+- BP7 gives no point when letters come or go inside an exon.
 
 ### Removed
 - Nothing.
