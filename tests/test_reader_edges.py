@@ -145,3 +145,14 @@ def test_a_genotype_with_no_form(genome: Genome) -> None:
     """A row with no named form cannot have a genotype that names one."""
     with pytest.raises(ReadError, match=r"names a form that the row does not have$"):
         genome.read(genome.row("chr21", 500, ".", "0/1"))
+
+
+def test_one_row_after_the_end(genome: Genome) -> None:
+    """One row of many that ends after the contig stops the step."""
+    last = genome.contigs["chr21"]
+    rows = (
+        genome.row("chr21", 500),
+        genome.row("chr21", last, ".", "0/0", info=f"END={last + 1}"),
+    )
+    with pytest.raises(ReadError, match=r"ends after the end of the contig$"):
+        genome.read(*rows)
