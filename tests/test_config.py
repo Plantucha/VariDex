@@ -45,7 +45,8 @@ def test_example_is_correct() -> None:
         ("workers = 4", "workers = ", "not correct TOML"),
         ("workers = 4", f"workers = {'9' * 5000}", "not correct TOML"),
         ("workers = 4", f"workers = {'[' * 3000}", "not correct TOML"),
-        ("workers = 4", f"{'a.' * 3000}a = 4", "not correct TOML"),
+        # The oldest Python 3.13 reads such a deep name, and then the key is unknown.
+        ("workers = 4", f"{'a.' * 3000}a = 4", "not correct TOML|unknown key a$"),
         ("workers = 4", "workers = 4\nsex_chromosomes = 'X'", "sex_chromosomes must"),
         (
             "workers = 4",
