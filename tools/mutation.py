@@ -94,6 +94,16 @@ def is_changed(unit: Unit, places: list[tuple[int, int]]) -> bool:
     return any(first <= unit.last and unit.first <= last for first, last in places)
 
 
+def ends(units: list[Unit], places: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Give the last line of each unit that can end where lines went away.
+
+    Git does not tell if such a line was the last one of the unit or stood after it.
+    """
+    gaps = [last for first, last in places if last < first]
+    before = ([unit.last for unit in units if unit.last <= gap] for gap in gaps)
+    return [(max(lines), max(lines)) for lines in before if lines]
+
+
 def read_sources(root: Path) -> dict[str, str]:
     """Read each file of the program."""
     return {
@@ -112,7 +122,9 @@ def choose(
             found = read_units(text) if ALL.fullmatch(file) else []
         else:
             lines = places.get(file, [])
-            found = [unit for unit in read_units(text) if is_changed(unit, lines)]
+            units = read_units(text)
+            lines = [*lines, *ends(units, lines)]
+            found = [unit for unit in units if is_changed(unit, lines)]
         if found:
             chosen[file] = found
     return chosen
@@ -288,8 +300,9 @@ class Report:
 
 
 def tell(mutant: Mutant, answer: str) -> None:
-    """Print a change that no test found, as an entry of the list."""
-    text = f"{answer.upper()} {mutant.file}:{mutant.line}: no test finds this change\n"
+    """Print a change that is open or late, as an entry of the list."""
+    said = "the tests did not end" if answer == LATE else "no test finds this change"
+    text = f"{answer.upper()} {mutant.file}:{mutant.line}: {said}\n"
     words = zip(KEYS, (*mutant.key, ""), strict=True)
     text += "\n".join(("[[change]]", *(f"{key} = {quote(one)}" for key, one in words)))
     print(text, flush=True)
