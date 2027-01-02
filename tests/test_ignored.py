@@ -22,7 +22,11 @@ MARKS = {
     "coverage": "pragma: " + "no",
     "biome": "biome-" + "ignore",
     "zizmor": "# zizmor: " + "ignore",
-    "shellcheck": "shellcheck " + "disable",
+    # ShellCheck obeys this key at each place of its line, also after another key.
+    "shellcheck": "disable" + "=",
+    # Black obeys the first one, and the import rule of Ruff obeys the second one.
+    "yapf": "# yapf: ",
+    "isort": "# isort: ",
 }
 COUNTS = {
     "ruff, one line": 40,
@@ -33,7 +37,10 @@ COUNTS = {
     "coverage": 2,
     "biome": 3,
     "zizmor": 0,
-    "shellcheck": 0,
+    # The one line is a planted fault in `tests/test_gates.py`.
+    "shellcheck": 1,
+    "yapf": 0,
+    "isort": 0,
 }
 
 
