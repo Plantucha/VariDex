@@ -396,6 +396,18 @@ def test_unknown_coverage(book: Book, name: str) -> None:
     assert "%" not in " ".join(parts)
 
 
+@pytest.mark.parametrize(
+    ("name", "only_y"),
+    [("unread", False), ("start", True), ("first", False), ("doctor", True)],
+)
+def test_count_of_chromosome_y_only(book: Book, name: str, only_y: bool) -> None:
+    """The file says which places it read, so no view denies it."""
+    other = put(book, Count(True, (Part("chrY", 100, 100),)))
+    text = " ".join(Shown(gaps.part(other, {"part": name})).parts)
+    assert TEXTS("unread.unknown") not in text
+    assert (TEXTS("unread.only_y") in text) is only_y
+
+
 @pytest.mark.parametrize(("info", "known"), [("", False), (";MIN_DP=5", True)])
 def test_file_without_a_depth(
     genome: Genome, small: Made, book: Book, info: str, known: bool
