@@ -3,7 +3,7 @@
 
 import duckdb
 import pytest
-from made_genome import Genome, table
+from made_genome import Genome, counts, table
 
 from varidex.read_source import ReadError
 
@@ -46,6 +46,24 @@ def test_a_chromosome_with_no_row(genome: Genome) -> None:
         if row["chrom"] == "chr22"
     ]
     assert parts == [(1, genome.contigs["chr22"], "not_read")]
+
+
+def test_counts_of_each_form(genome: Genome) -> None:
+    """The step counts each kind of form and each state, and it also says zero."""
+    other = genome.other("chr21", 500)
+    run = genome.read(
+        genome.row("chr21", 500, f"{other},<DEL>,*,<*>", "0/1"),
+        genome.row("chr21", 600, gt="0/0"),
+        genome.row("chr21", 700, gt="./."),
+        genome.row("chr22", 500, ".", "0/0"),
+    )
+    found = counts(run)["by_chromosome"]
+    names = ("forms", "forms_carried", "forms_not_carried", "forms_not_read")
+    kinds = ("any_other", "other_form", "spanning_deletion")
+    left_out = [f"forms_left_out_{kind}" for kind in kinds]
+    assert [found["chr21"][name] for name in names] == [3, 1, 1, 1]
+    assert [found["chr21"][name] for name in left_out] == [1, 1, 1]
+    assert [found["chrX"][name] for name in (*names, *left_out)] == [0] * 7
 
 
 def test_one_read(genome: Genome) -> None:

@@ -2,6 +2,7 @@
 """The command `varidex`."""
 
 import argparse
+import contextlib
 import sys
 
 from varidex import __version__, annotate, config, explain, judge, reader, setup_check
@@ -123,12 +124,10 @@ def _page(settings: config.Config, run: str, port: int) -> int:
     except OSError as error:
         print(f"page: the port is not free ({error.strerror})", file=sys.stderr)
         return 1
-    with local:
+    # Ctrl+C can come as soon as the person sees the address.
+    with local, contextlib.suppress(KeyboardInterrupt):
         print(texts("server.open"), local.address, sep="\n", flush=True)
-        try:
-            local.serve_forever()
-        except KeyboardInterrupt:
-            return 0
+        local.serve_forever()
     return 0
 
 

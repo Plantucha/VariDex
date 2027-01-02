@@ -202,6 +202,22 @@ def write_config(rig: config.Config, folder: Path) -> Path:
     return path
 
 
+def test_an_early_end(
+    whole_rig: config.Config,
+    done: RunFolder,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Ctrl+C can come while the program still shows the address."""
+
+    def stop(*_: object, **names: object) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "print", stop, raising=False)
+    path = write_config(whole_rig, tmp_path)
+    assert cli.main(["--config", str(path), "page", "--run", done.folder.name]) == 0
+
+
 def test_command(whole_rig: config.Config, done: RunFolder, tmp_path: Path) -> None:
     """The command shows the address, and Ctrl+C ends it without an error."""
     path = write_config(whole_rig, tmp_path)

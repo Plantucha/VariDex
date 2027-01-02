@@ -25,6 +25,7 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - The About page tells which record gives the class and the stars of the Evidence badge.
 
 ### Fixed
+- Ctrl+C ends the page without an error, also when it comes together with the address.
 - The pages say that the program leaves out large changes. Before, they said that the file holds none.
 - Two pages are right now for a count of chromosome Y only. Before, they said that the file does not name the places it read.
 - Two runs of the checks for one commit no longer stop each other. A stopped check held a green pull request.
