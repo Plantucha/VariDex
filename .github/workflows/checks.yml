@@ -77,6 +77,10 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python tools/checks.py tests
 
+      - name: Each gate finds its planted fault
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py gates
+
       - name: Branch coverage
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python tools/checks.py coverage

@@ -3,7 +3,7 @@
 """The checks of CI. Run one by name, or all of them in the order of CI.
 
     checks.py [format] [lint] [types] [length] [words] [shell] [tests]
-              [coverage] [repeat]
+              [gates] [coverage] [repeat]
 
 Each check prints how many files or tests it read. A check that read nothing fails.
 The genome guard is a tool of its own and comes first in CI.
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,7 @@ from xml.etree import ElementTree
 
 import repeat_run
 import words
+import workflow_steps
 
 ROOT = Path(__file__).resolve().parents[1]
 CODE_LINES = 500
@@ -35,6 +37,11 @@ COVERED = ("src/varidex/*.py", "tools/*.py")
 # The number of lines that no test can reach. Each one has the mark `# no cover:` with
 # its reason in the code. One line more or less than this number is red.
 LEFT_OUT_LINES = 0
+# The last test run writes its report here. The check of the gates reads it.
+REPORT = "build/tests.xml"
+WORKFLOWS = (".github/workflows/*.yml", ".github/workflows/*.yaml")
+# The test that plants a fault for each gate. The name of the gate is its parameter.
+PROOF = re.compile(r"test_gate_finds_its_fault\[(.+)\]")
 PAGE = "src/varidex/page"
 PAGE_TEXTS = tuple(
     f"{PAGE}/{name}.toml"
@@ -191,13 +198,52 @@ def read_test_counts(report: Path) -> dict[str, int]:
 
 def check_tests() -> str:
     """Each test passes. A test that was left out counts as red."""
-    with tempfile.TemporaryDirectory() as folder:
-        report = Path(folder) / "tests.xml"
-        _module("pytest", "-q", "--cov", "--cov-report=", f"--junitxml={report}")
-        counts = read_test_counts(report)
+    report = ROOT / REPORT
+    report.unlink(missing_ok=True)
+    _module("pytest", "-q", "--cov", "--cov-report=", f"--junitxml={report}")
+    counts = read_test_counts(report)
     if counts["skipped"]:
         raise CheckError(f"{counts['skipped']} tests were left out")
     return _some(counts["tests"], "tests")
+
+
+def gates() -> set[str]:
+    """Name each gate: what CI starts, each check here, each hook and the merge."""
+    names = files(*WORKFLOWS)
+    texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in names}
+    try:
+        in_ci = workflow_steps.read_gates(texts)
+    except workflow_steps.WorkflowError as error:
+        raise CheckError(str(error)) from error
+    checks = {f"checks.py {name}" for name in CHECKS}
+    if left := sorted(checks - in_ci):
+        raise CheckError(f"CI does not run {', '.join(left)}")
+    hooks = {f"hook {Path(name).name}" for name in files(f"{NO_ENDING_CODE}*")}
+    return in_ci | hooks | {"land.py"}
+
+
+def read_proofs(report: Path) -> set[str]:
+    """Name each gate whose planted fault was red in the last test run."""
+    found = set()
+    for case in ElementTree.parse(report).getroot().iter("testcase"):  # noqa: S314
+        name = PROOF.fullmatch(case.get("name", ""))
+        # A test that failed or that was left out has an element of its own.
+        if name and not len(case):
+            found.add(name[1])
+    return found
+
+
+def check_gates() -> str:
+    """For each gate a test planted a fault, and the gate was red."""
+    report = ROOT / REPORT
+    if not report.is_file():
+        raise CheckError("there is no report of a test run: run the tests first")
+    wanted, proved = gates(), read_proofs(report)
+    if left := sorted(wanted - proved):
+        raise CheckError(f"no test plants a fault for {', '.join(left)}")
+    if old := sorted(proved - wanted):
+        raise CheckError(f"a test names a gate that is not there: {', '.join(old)}")
+    return _some(len(wanted), "gates, and each one found its planted fault")
 
 
 def judge_coverage(report: dict[str, Any], wanted: list[str]) -> str:
@@ -249,6 +295,7 @@ CHECKS: dict[str, Callable[[], str]] = {
     "words": check_words,
     "shell": check_shell,
     "tests": check_tests,
+    "gates": check_gates,
     "coverage": check_coverage,
     "repeat": check_repeat,
 }

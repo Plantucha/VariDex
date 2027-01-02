@@ -1,0 +1,130 @@
+# SPDX-License-Identifier: Apache-2.0
+"""A step of CI that stops nothing, or that no list names, makes the check red."""
+
+import pytest
+
+import checks
+import workflow_steps
+
+NAME = ".github/workflows/checks.yml"
+REAL = (checks.ROOT / NAME).read_text(encoding="utf-8")
+RUFF = "        run: python tools/checks.py lint\n"
+WAITS = "        if: ${{ !cancelled() }}\n"
+FORMAT = "        run: python tools/checks.py format\n"
+IF = "        if: ${{ !cancelled() && steps.install.outcome == 'success' }}\n"
+CHROME = (
+    '          echo "VARIDEX_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"\n'
+)
+PLANTS = {
+    "the command is only a comment": (
+        RUFF,
+        "        run: echo ok # python tools/checks.py lint\n",
+        "is no gate: echo ok",
+    ),
+    "a comment after the command": (RUFF, RUFF[:-1] + " # x\n", "is no gate: python"),
+    "a red result counts as green": (RUFF, RUFF[:-1] + " || true\n", "is no gate: "),
+    "the step never runs": (IF + RUFF, "        if: false\n" + RUFF, "if: false"),
+    "a condition with more words": (
+        IF + RUFF,
+        IF[:-1] + " && false\n" + RUFF,
+        "&& false",
+    ),
+    "the job never runs": (
+        "    timeout-minutes: 10\n",
+        "    timeout-minutes: 10\n    if: false\n",
+        "if: false",
+    ),
+    "a red step stops nothing": (
+        RUFF,
+        "        continue-on-error: true\n" + RUFF,
+        "continue-on-error: true",
+    ),
+    "a red job stops nothing": (
+        "    timeout-minutes: 10\n",
+        "    continue-on-error: true\n",
+        "continue-on-error: true",
+    ),
+    "a new step": (
+        RUFF,
+        RUFF + "\n      - run: bash tools/new.sh\n",
+        "is no gate: bash tools/new.sh",
+    ),
+    "a new command in the set-up": (
+        CHROME,
+        CHROME + "          bash tools/new.sh\n",
+        "is no gate: bash tools/new.sh",
+    ),
+    "a set-up command that goes away": (CHROME, "", "no workflow uses the set-up"),
+    "a second line of the command": (RUFF, RUFF + "          || true\n", "|| true"),
+    "a shell that runs nothing": (RUFF, "        shell: echo {0}\n" + RUFF, "shell: "),
+    "a key in quotes": (RUFF, '        "if": false\n' + RUFF, '"if": false'),
+    "a step in one line": (RUFF, RUFF + "      - {run: make}\n", "{run: make}"),
+    "a line out of place": (RUFF, RUFF.replace("run", " run"), "run: python"),
+    "a key with no parent": ("jobs:\n", "jobs:\n      steps:\n", "steps:"),
+    "an action with no hash": (
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
+        "actions/checkout@v7",
+        "uses: actions/checkout@v7",
+    ),
+    "no step has the name that the others wait for": (
+        "        id: install\n",
+        "",
+        "no step before 'Black' installs the tools",
+    ),
+    "the install step has another name": (
+        "        id: install\n",
+        "        id: setup\n",
+        "no step before 'Black' installs the tools",
+    ),
+    "the install step waits for itself": (
+        "        id: install\n        if: ${{ !cancelled() }}\n",
+        "        id: install\n" + IF,
+        "no step before 'Install the pinned tools' installs the tools",
+    ),
+    "the install step has no condition": (
+        "        id: install\n        if: ${{ !cancelled() }}\n",
+        "        id: install\n",
+        "no step before 'Black' installs the tools",
+    ),
+    "the checks stand in another job": (
+        "      - name: Black\n",
+        "  second:\n    steps:\n      - name: Black\n",
+        "no step before 'Black' installs the tools",
+    ),
+    "another commit": (
+        "${{ github.event.pull_request.head.sha || github.sha }}",
+        "main",
+        "ref: main",
+    ),
+    "only some paths": ("  push:\n", "  push:\n    paths: [src]\n", "paths: [src]"),
+    "no run for a pull request": ("  pull_request:\n", "", "run for a pull request"),
+}
+
+
+def test_real_workflow() -> None:
+    """The real file holds each check and the two runs of the guard."""
+    found = workflow_steps.read_gates({NAME: REAL})
+    checks_there = {f"checks.py {name}" for name in checks.CHECKS}
+    assert found == checks_there | {"genome_guard.py tree", "genome_guard.py history"}
+
+
+@pytest.mark.parametrize("name", list(PLANTS))
+def test_fault_in_the_workflow(name: str) -> None:
+    """One fault makes the check red, and the message names the file or the line."""
+    old, new, says = PLANTS[name]
+    assert REAL.count(old) == 1
+    with pytest.raises(workflow_steps.WorkflowError) as error:
+        workflow_steps.read_gates({NAME: REAL.replace(old, new)})
+    assert says in str(error.value)
+
+
+@pytest.mark.parametrize("at", [WAITS + "        with:\n", IF + FORMAT])
+def test_name_on_a_step_that_installs_nothing(at: str) -> None:
+    """The step that the others wait for has to install something, and comes first."""
+    line = "        id: install\n"
+    text = REAL.replace(line, "")
+    assert text.count(at) == 1
+    with pytest.raises(
+        workflow_steps.WorkflowError, match="'Black' installs the tools"
+    ):
+        workflow_steps.read_gates({NAME: text.replace(at, line + at)})
