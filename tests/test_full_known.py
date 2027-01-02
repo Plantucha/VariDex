@@ -62,6 +62,7 @@ def test_a_record_without_one_amino_acid() -> None:
         ((SILENT,), "not_met no_other_amino_acid -"),
         ((G, V), "not_met more_than_one_amino_acid -"),
         ((TWO,), "not_met more_than_one_amino_acid -"),
+        ((G, replace(G, edge=2)), "not_met two_places_possible -"),
     ],
 )
 def test_not_one_amino_acid(loss: tuple[Loss, ...], answer: str) -> None:

@@ -407,3 +407,20 @@ def test_examine_with_no_list(project: Path, tmp_path: Path) -> None:
     options = Namespace(what="all", part="1/1", minutes=1, processes=1)
     with pytest.raises(FileNotFoundError):
         mutation.examine(options, tmp_path / "work")
+
+
+def test_copy_has_one_commit(project: Path, tmp_path: Path) -> None:
+    """Two copies have the same commit, so a test can ask for the time of it."""
+    asked = ["git", "log", "--format=%H %cI"]
+    said = {
+        subprocess.run(
+            asked,
+            cwd=mutation_tree.copy_files(tmp_path / name).folder / "files",
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        for name in ("one", "two")
+    }
+    assert [line.split()[1][:10] for line in said] == ["2027-01-01"]
+    assert (project / FILE).is_file()

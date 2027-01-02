@@ -32,6 +32,7 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 ### Fixed
 - The tests of `tools/get_db.py` no longer need 10 GB of free room on the disk.
 - The mutation check also tests a function whose last lines went away. Before, it did not see that function.
+- The mutation check can test a program again when a test asks git for its last commit.
 - A printed page has no buttons. The name of each change stays there as plain text.
 - The tables of the About page name their rows for a screen reader. The title lines leave out no level.
 - Ctrl+C ends the page without an error, also when it comes together with the address.
@@ -50,6 +51,7 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - BP7 gives no point when letters come or go inside an exon.
 - A settings file with a NUL character, a very long number or very deep lists gives a clear message. It stopped the program before.
 - A genome file with an odd name or length of a contig no longer stops the program with unclear words.
+- PP2 and BP1 give no point when a change replaces more than one amino acid.
 
 ### Removed
 - Nothing.

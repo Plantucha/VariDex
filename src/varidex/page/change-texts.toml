@@ -254,6 +254,7 @@ the_region_has_a_function = "The place is in a repeat with a known function."
 # What ClinVar knows about other changes.
 no_other_amino_acid = "The change does not replace one amino acid by another one."
 more_than_one_amino_acid = "The change replaces more than one amino acid."
+two_places_possible = "The change can stand at two places near the end of an exon. So this rule gives no point."
 not_a_substitution = "The change adds or removes letters."
 no_other_harmful_change_like_it = "ClinVar has no other harmful change like it with {clinvar_stars} stars or more."
 no_other_harmful_change_at_the_place = "ClinVar has no other harmful change at this place with {clinvar_stars} stars or more."
