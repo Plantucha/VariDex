@@ -489,6 +489,19 @@ def test_a_stack_waits_for_an_open_parent(world: World) -> None:
     assert world.pulls[1]["target"] == "work-1"
 
 
+def test_a_target_changed_by_hand_needs_a_new_read(world: World) -> None:
+    """The child would bring the changes of its parent, which nobody accepted."""
+    world.open(1, {"a.txt": "a\n"})
+    world.open(2, {"b.txt": "b\n"}, start="work-1")
+    world.ready(2)
+    world.pulls[1]["target"] = "main"
+    for _ in range(2):
+        assert world.walk() == 0
+    assert world.merged == []
+    assert len(world.told) == 1
+    assert "Read it again" in world.told[0]
+
+
 def test_an_old_name_of_a_branch_is_no_parent(world: World) -> None:
     """A merged pull request with the same branch name does not free a child."""
     world.open(1, {"a.txt": "a\n"})
