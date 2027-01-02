@@ -9,6 +9,8 @@ import workflow_steps
 NAME = ".github/workflows/checks.yml"
 REAL = (checks.ROOT / NAME).read_text(encoding="utf-8")
 RUFF = "        run: python tools/checks.py lint\n"
+WAITS = "        if: ${{ !cancelled() }}\n"
+FORMAT = "        run: python tools/checks.py format\n"
 IF = "        if: ${{ !cancelled() && steps.install.outcome == 'success' }}\n"
 CHROME = (
     '          echo "VARIDEX_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"\n'
@@ -64,6 +66,31 @@ PLANTS = {
         "actions/checkout@v7",
         "uses: actions/checkout@v7",
     ),
+    "no step has the name that the others wait for": (
+        "        id: install\n",
+        "",
+        "no step before 'Black' installs the tools",
+    ),
+    "the install step has another name": (
+        "        id: install\n",
+        "        id: setup\n",
+        "no step before 'Black' installs the tools",
+    ),
+    "the install step waits for itself": (
+        "        id: install\n        if: ${{ !cancelled() }}\n",
+        "        id: install\n" + IF,
+        "no step before 'Install the pinned tools' installs the tools",
+    ),
+    "the install step has no condition": (
+        "        id: install\n        if: ${{ !cancelled() }}\n",
+        "        id: install\n",
+        "no step before 'Black' installs the tools",
+    ),
+    "the checks stand in another job": (
+        "      - name: Black\n",
+        "  second:\n    steps:\n      - name: Black\n",
+        "no step before 'Black' installs the tools",
+    ),
     "another commit": (
         "${{ github.event.pull_request.head.sha || github.sha }}",
         "main",
@@ -89,3 +116,15 @@ def test_fault_in_the_workflow(name: str) -> None:
     with pytest.raises(workflow_steps.WorkflowError) as error:
         workflow_steps.read_gates({NAME: REAL.replace(old, new)})
     assert says in str(error.value)
+
+
+@pytest.mark.parametrize("at", [WAITS + "        with:\n", IF + FORMAT])
+def test_name_on_a_step_that_installs_nothing(at: str) -> None:
+    """The step that the others wait for has to install something, and comes first."""
+    line = "        id: install\n"
+    text = REAL.replace(line, "")
+    assert text.count(at) == 1
+    with pytest.raises(
+        workflow_steps.WorkflowError, match="'Black' installs the tools"
+    ):
+        workflow_steps.read_gates({NAME: text.replace(at, line + at)})

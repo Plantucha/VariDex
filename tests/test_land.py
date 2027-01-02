@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """`land.py` merges only a green, current head. Each fault alone stops it."""
 
+import ast
 import copy
 import json
 import subprocess
@@ -301,3 +302,29 @@ def test_change_of_a_judge_is_named(
     state["files"] = [{"filename": "tools/genome_guard.py"}]
     assert land.main(["5", "--check-only"], github) == 0
     assert "a person must read tools/genome_guard.py" in capsys.readouterr().out
+
+
+def test_each_part_of_a_judge_is_on_the_list() -> None:
+    """A judge of the list imports only tools that the list names too.
+
+    The two makers of the made-up person give the data and judge nothing.
+    """
+    tools = Path(land.__file__).parent
+    listed = [f"tools/{path.name}" for path in tools.glob("*.py")]
+    judges = [name for name in listed if name.startswith(land.JUDGE_PATHS)]
+    parts = set()
+    for name in judges:
+        for one in ast.walk(ast.parse((tools.parent / name).read_text("utf-8"))):
+            if isinstance(one, ast.Import):
+                parts |= {alias.name for alias in one.names}
+            elif isinstance(one, ast.ImportFrom) and one.module:
+                parts.add(one.module)
+    files = {f"tools/{part.replace('.', '/')}.py" for part in parts}
+    makers = {"tools/made_up_setup.py", "tools/make_person.py"}
+    left = [
+        name
+        for name in sorted(files - makers)
+        if (tools.parent / name).is_file() and not name.startswith(land.JUDGE_PATHS)
+    ]
+    assert len(judges) > 5
+    assert left == []
