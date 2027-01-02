@@ -46,6 +46,7 @@ jobs:
           dpkg --status zlib1g-dev > /dev/null 2>&1 || sudo apt-get install --quiet --yes zlib1g-dev
           echo "VARIDEX_BCFTOOLS=$(tools/get_bcftools.sh "$RUNNER_TEMP/bcftools")" >> "$GITHUB_ENV"
           echo "VARIDEX_FASTVEP=$(tools/get_fastvep.sh "$RUNNER_TEMP/fastvep")" >> "$GITHUB_ENV"
+          echo "VARIDEX_BIOME=$(tools/get_biome.sh "$RUNNER_TEMP/biome")" >> "$GITHUB_ENV"
           echo "VARIDEX_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
 
       # Each check runs also after a red one, so that one run shows each fault.
@@ -72,6 +73,10 @@ jobs:
       - name: Shellcheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python tools/checks.py shell
+
+      - name: Biome, the files of the page
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py page
 
       - name: Tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

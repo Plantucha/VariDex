@@ -7,6 +7,7 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 ### Added
 - This changelog.
 - Each rule group of Ruff is on. `pyproject.toml` gives the reason for each rule that stays off.
+- The linter Biome reads the JavaScript, the CSS and the HTML of the page. `biome.jsonc` holds its settings.
 - A test plants a fault for each gate in a copy of the repository. The new check `gates` is red for a gate with no such test.
 - The check `gates` also refuses a step of CI that stops nothing, such as one with `continue-on-error`.
 - The tests reach each line and each branch of the program and its tools. Before, the limit was 90 %.

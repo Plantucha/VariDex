@@ -33,6 +33,10 @@ SETUP = (
         'echo "VARIDEX_FASTVEP=$(tools/get_fastvep.sh "$RUNNER_TEMP/fastvep")"'
         ' >> "$GITHUB_ENV"'
     ),
+    (
+        'echo "VARIDEX_BIOME=$(tools/get_biome.sh "$RUNNER_TEMP/biome")"'
+        ' >> "$GITHUB_ENV"'
+    ),
     'echo "VARIDEX_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"',
 )
 # A step runs after a red one. It is left out only when the tools are not there, and

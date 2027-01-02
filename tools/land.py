@@ -39,12 +39,15 @@ RIG_PATHS = (
 # tool that one of them imports.
 JUDGE_PATHS = (
     ".github/",
+    "biome.jsonc",
+    "package",
     "pyproject.toml",
     "requirements",
     "tools/checks.py",
     "tools/csq_compare.py",
     "tools/effect_compare.py",
     "tools/genome_guard.py",
+    "tools/get_biome.sh",
     "tools/guard_rules.py",
     "tools/hooks/",
     "tools/install_hooks.sh",

@@ -12,6 +12,7 @@ import checks
 import repeat_run
 import workflow_steps
 
+REAL_ROOT = checks.ROOT
 LICENSE = "# SPDX-License-Identifier: Apache-2.0\n"
 GOOD = (
     f'{LICENSE}"""Made up."""\n\n\n'
@@ -437,6 +438,64 @@ def test_shell_without_the_program(root: Path, monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr("checks.shutil.which", lambda _name: None)
     with pytest.raises(checks.CheckError, match="shellcheck is absent"):
         checks.check_shell()
+
+
+PAGE_FILES = {
+    "good.js": "globalThis.one = 1;\n",
+    "good.css": "p { margin: 0; }\n",
+    "good.html": '<!doctype html>\n<html lang="en"><title>One</title></html>\n',
+}
+
+
+@pytest.fixture
+def page(root: Path) -> Path:
+    """Return a small repository with three good files and the real settings."""
+    for name, text in PAGE_FILES.items():
+        (root / name).write_text(text, encoding="utf-8")
+    settings = (REAL_ROOT / "biome.jsonc").read_text(encoding="utf-8")
+    (root / "biome.jsonc").write_text(settings, encoding="utf-8")
+    return root
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "rule"),
+    [
+        ("bad.js", "const one = 1;\n", "correctness/noUnusedVariables"),
+        ("bad.js", "globalThis.one = (two) => !!two;\n", "noImplicitCoercions"),
+        ("bad.js", "globalThis.one = (\n", "parse: "),
+        ("bad.css", "p { colr: red; }\n", "correctness/noUnknownProperty"),
+        ("bad.html", '<img src="one.png">\n', "a11y/useAltText"),
+    ],
+)
+def test_page(
+    page: Path, name: str, text: str, rule: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A fault in a file of the page is red, also one that Biome only mentions."""
+    assert checks.check_page() == "3 files of the page"
+    (page / name).write_text(text, encoding="utf-8")
+    assert checks.main(["page"]) == 1
+    shown = capsys.readouterr().out
+    assert f"{name}:" in shown
+    assert rule in shown
+
+
+def test_page_file_that_biome_does_not_read(page: Path) -> None:
+    """A file that the settings leave out is red."""
+    settings = page / "biome.jsonc"
+    text = settings.read_text(encoding="utf-8")
+    settings.write_text(text.replace('"**/*.css", ', ""), encoding="utf-8")
+    with pytest.raises(checks.CheckError, match="biome read 2 of 3 files"):
+        checks.check_page()
+
+
+def test_page_without_the_program(page: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An absent program is red, and so is one that gives no report."""
+    monkeypatch.setenv("VARIDEX_BIOME", str(page / "biome"))
+    with pytest.raises(checks.CheckError, match="set VARIDEX_BIOME"):
+        checks.check_page()
+    monkeypatch.setenv("VARIDEX_BIOME", "/bin/true")
+    with pytest.raises(checks.CheckError, match="biome gave no report"):
+        checks.check_page()
 
 
 def test_unknown_check() -> None:

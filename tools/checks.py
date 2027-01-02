@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The checks of CI. Run one by name, or all of them in the order of CI.
 
-    checks.py [format] [lint] [types] [length] [words] [shell] [tests]
-              [gates] [coverage] [repeat]
+    checks.py [format] [lint] [types] [length] [words] [shell] [page]
+              [tests] [gates] [coverage] [repeat]
 
 Each check prints how many files or tests it read. A check that read nothing fails.
 The genome guard is a tool of its own and comes first in CI.
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -188,6 +189,38 @@ def check_shell() -> str:
     return read
 
 
+def check_page() -> str:
+    """Biome finds nothing in the JavaScript, the CSS and the HTML of the page."""
+    names = files("*.js", "*.css", "*.html")
+    read = _some(len(names), "files of the page")
+    program = os.environ.get("VARIDEX_BIOME", "")
+    if not Path(program).is_file():
+        raise CheckError("set VARIDEX_BIOME to the program of tools/get_biome.sh")
+    done = subprocess.run(
+        [program, "lint", "--reporter=json", "--max-diagnostics=none", *names],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    try:
+        report = json.loads(done.stdout)
+        counts, found = report["summary"], report["diagnostics"]
+    except (ValueError, KeyError) as error:
+        print(done.stderr)
+        raise CheckError("biome gave no report") from error
+    for one in found:
+        place = one["location"]
+        line = (place.get("start") or {}).get("line", 0)
+        print(f"{place['path']}:{line}: {one['category']}: {one['message']}")
+    # Biome ends with code 0 for a finding that it calls a piece of information.
+    if found or done.returncode:
+        raise CheckError(f"biome has {len(found)} findings")
+    if (there := counts["unchanged"]) != len(names):
+        raise CheckError(f"biome read {there} of {len(names)} files")
+    return read
+
+
 def read_test_counts(report: Path) -> dict[str, int]:
     """Read the counts of a JUnit report that pytest wrote in this run."""
     root = ET.parse(report).getroot()  # noqa: S314 - our own file
@@ -294,6 +327,7 @@ CHECKS: dict[str, Callable[[], str]] = {
     "length": check_length,
     "words": check_words,
     "shell": check_shell,
+    "page": check_page,
     "tests": check_tests,
     "gates": check_gates,
     "coverage": check_coverage,

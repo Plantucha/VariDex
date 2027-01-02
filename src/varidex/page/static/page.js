@@ -4,13 +4,16 @@
 "use strict";
 
 const KEY = "varidex-key";
+const CLOSED = 403;
 const byId = (id) => document.getElementById(id);
 const states = [];
 let asked = 0;
 
 function takeKey() {
   const key = location.hash.slice(1);
-  if (key) sessionStorage.setItem(KEY, key);
+  if (key) {
+    sessionStorage.setItem(KEY, key);
+  }
   return sessionStorage.getItem(KEY) || "";
 }
 
@@ -27,7 +30,9 @@ async function ask(state) {
     headers: { "Content-Type": "application/json", "X-VariDex-Key": key },
     body: JSON.stringify(state),
   });
-  if (!answer.ok) throw new Error(answer.status === 403 ? "closed" : "fault");
+  if (!answer.ok) {
+    throw new Error(answer.status === CLOSED ? "closed" : "fault");
+  }
   return answer.json();
 }
 
@@ -36,11 +41,14 @@ async function ask(state) {
 // When another view took the page, the old place is no part of it, and nothing shows.
 async function fill(name) {
   const words = document.body.dataset;
-  let place;
+  const find = () => document.querySelector(`[data-later="${name}"]`);
+  let place = find();
   try {
-    while ((place = document.querySelector(`[data-later="${name}"]`))) {
+    while (place) {
+      // biome-ignore lint/performance/noAwaitInLoops: each question needs the answer before
       const parts = await ask({ view: "part", part: name });
       place.outerHTML = parts.main;
+      place = find();
     }
   } catch (error) {
     place.replaceWith(note(error.message === "fault" ? words.fault : words.closed));
@@ -51,30 +59,39 @@ async function fill(name) {
 // A sheet without the share of the unread genes is not complete.
 function allowPrint() {
   const button = byId("print-button");
-  if (button) button.disabled = !!document.querySelector("[data-later]");
+  if (button) {
+    button.disabled = document.querySelector("[data-later]") !== null;
+  }
 }
 
 async function show(state) {
-  const number = ++asked;
+  asked += 1;
+  const number = asked;
   const words = document.body.dataset;
   document.body.classList.add("waits");
   try {
     const parts = await ask(state);
     // A later question can have its answer first. Then this one is too old.
-    if (number !== asked) return;
+    if (number !== asked) {
+      return;
+    }
     document.title = parts.title;
     byId("menu").innerHTML = parts.menu;
     byId("view").innerHTML = parts.main;
     byId("view").querySelector("h1")?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    globalThis.scrollTo(0, 0);
     for (const one of document.querySelectorAll("[data-later]")) {
       fill(one.dataset.later);
     }
   } catch (error) {
     const text = error.message === "fault" ? words.fault : words.closed;
-    if (number === asked) byId("view").replaceChildren(note(text));
+    if (number === asked) {
+      byId("view").replaceChildren(note(text));
+    }
   } finally {
-    if (number === asked) document.body.classList.remove("waits");
+    if (number === asked) {
+      document.body.classList.remove("waits");
+    }
   }
 }
 
@@ -98,7 +115,7 @@ document.addEventListener("click", (event) => {
   if (event.target.closest("#menu-button")) {
     openMenu(!byId("menu").classList.contains("open"));
   } else if (event.target.closest("#print-button")) {
-    window.print();
+    globalThis.print();
   } else if (link) {
     openMenu(false);
     open({ ...link.dataset });
@@ -109,9 +126,11 @@ document.addEventListener("submit", (event) => {
   const filters = [...new FormData(event.target)].filter(([, value]) => value);
   open({ view: event.target.dataset.ask, ...Object.fromEntries(filters) });
 });
-window.addEventListener("popstate", (event) => {
+globalThis.addEventListener("popstate", (event) => {
   const state = states[event.state];
-  if (state) show(state);
+  if (state) {
+    show(state);
+  }
 });
 states.push({ view: document.body.dataset.first });
 // This also takes the key out of the address.
