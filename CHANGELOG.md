@@ -23,6 +23,11 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - A second reader accepts one exact commit with `tools/reader_accept.py`. A timer can merge it with `tools/walk.py`.
 - The tests reach each line and each branch of the program and its tools. Before, the limit was 90 %.
 - The About page tells which record gives the class and the stars of the Evidence badge.
+- `tools/build_package.py` builds the package. Each person gets the same bytes from the same commit.
+- CI runs the tests on the oldest Python too, and a nightly run uses the newest one.
+
+### Fixed
+- The tests of `tools/get_db.py` no longer need 10 GB of free room on the disk.
 - Tests in the browser read the keyboard, the contrast, the labels and the print view of each page.
 - A test shows that no finding stands in an address, a title, a log or the storage of the browser.
 

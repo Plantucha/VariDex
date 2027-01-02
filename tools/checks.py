@@ -4,7 +4,7 @@
 
     checks.py [format] [lint] [types] [length] [words] [shell] [page]
               [workflows] [spelling] [unused] [license]
-              [tests] [gates] [coverage] [repeat]
+              [tests] [gates] [coverage] [repeat] [package]
 
 Each check prints how many files or tests it read. A check that read nothing fails.
 The genome guard is a tool of its own and comes first in CI.
@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
+import build_package
 import code_texts
 import repeat_run
 import words
@@ -443,6 +444,14 @@ def check_repeat() -> str:
         raise CheckError(str(error)) from error
 
 
+def check_package() -> str:
+    """Two builds of the package give the same bytes."""
+    try:
+        return f"SHA-256 {build_package.compare(ROOT)}"
+    except build_package.PackageError as error:
+        raise CheckError(str(error)) from error
+
+
 CHECKS: dict[str, Callable[[], str]] = {
     "format": check_format,
     "lint": check_lint,
@@ -459,6 +468,7 @@ CHECKS: dict[str, Callable[[], str]] = {
     "gates": check_gates,
     "coverage": check_coverage,
     "repeat": check_repeat,
+    "package": check_package,
 }
 
 

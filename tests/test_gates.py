@@ -312,6 +312,11 @@ GATES = {
         ),
         "RED repeat: two runs differ in ",
     ),
+    "checks.py package": Gate(
+        _check("package"),
+        _change("tools/build_package.py", "umask=MASK,", "umask=-1,"),
+        "RED package: two builds are not the same: varidex-0.0.1.dist-info/",
+    ),
     "advisories.py locks": Gate(
         [sys.executable, "tools/advisories.py", "locks"],
         _known_fault,

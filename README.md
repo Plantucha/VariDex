@@ -48,6 +48,7 @@ python -m varidex --config "$DEMO/config.toml" page       # a local address show
 |---|---|
 | `python tools/checks.py [name]` | the checks of CI, all or one; the tests need `VARIDEX_BCFTOOLS`, `VARIDEX_FASTVEP`, `VARIDEX_BIOME` and `VARIDEX_CHROME` |
 | `python tools/genome_guard.py index` | looks for genome data before a commit; also `tree`, `history`, `message` |
+| `python tools/build_package.py DIR` | builds the package; the same commit always gives the same bytes |
 | `python tools/make_person.py --seed 1 --out DIR` | writes the made-up person with its right answers |
 | `python tools/get_db.py --check --databases DIR` | age of each database and the newest version at its source |
 | `python tools/age_check.py PUBLIC ORPHADATA` | checks which genes get the notice for adult life (`docs/decisions/0020`) |

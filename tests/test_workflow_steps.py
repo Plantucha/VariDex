@@ -7,6 +7,8 @@ import checks
 import workflow_steps
 
 NAME = ".github/workflows/checks.yml"
+FOLDER = checks.ROOT / ".github" / "workflows"
+NIGHTLY = ("checks.yml", "security.yml", "nightly.yml")
 REAL = (checks.ROOT / NAME).read_text(encoding="utf-8")
 RUFF = "        run: python tools/checks.py lint\n"
 WAITS = "        if: ${{ !cancelled() }}\n"
@@ -137,7 +139,7 @@ def test_key_of_a_step() -> None:
         ("fail-fast: false", "fail-fast: true", "fail-fast: "),
         ("  schedule:\n    - cron", "  workflow_run:\n    - cron", "workflow_run:"),
         ('  schedule:\n    - cron: "17 3 * * 6"\n', "", "for a pull request"),
-        ("mutation.py all", "checks.py tests", "for a pull request"),
+        ("mutation.py all", "mutation.py changed", "no pull request runs this gate"),
     ],
 )
 def test_run_by_time(old: str, new: str, says: str) -> None:
@@ -148,6 +150,20 @@ def test_run_by_time(old: str, new: str, says: str) -> None:
     assert text.count(old) == 1
     with pytest.raises(workflow_steps.WorkflowError, match=says):
         workflow_steps.read_gates({NAME: REAL, name: text.replace(old, new)})
+
+
+def test_nightly_run() -> None:
+    """The nightly run repeats gates. It cannot be the only run of one."""
+    texts = {name: (FOLDER / name).read_text(encoding="utf-8") for name in NIGHTLY}
+    found = workflow_steps.read_gates(texts)
+    assert {"checks.py tests", "checks.py package", "advisories.py locks"} < found
+    night = texts["nightly.yml"]
+    for old, new in (
+        ("advisories.py locks", "advisories.py late"),
+        ("check-latest: true", "check-latest: false"),
+    ):
+        with pytest.raises(workflow_steps.WorkflowError, match=new):
+            workflow_steps.read_gates({**texts, "nightly.yml": night.replace(old, new)})
 
 
 def test_real_workflow() -> None:
