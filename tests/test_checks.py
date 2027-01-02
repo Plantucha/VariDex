@@ -126,6 +126,7 @@ def test_tests_check(
     monkeypatch.setattr(checks, "ROOT", tmp_path)
     test = f"import pytest\n\n\ndef test_a():\n{body}" if body else "import pytest\n"
     (tmp_path / "test_a.py").write_text(test, encoding="utf-8")
+    (tmp_path / checks.SETTINGS).write_text("", encoding="utf-8")
 
     def run(name: str, *args: str) -> None:
         words = [word for word in args if not word.startswith("--cov")]
@@ -579,12 +580,13 @@ def test_unused_with_a_file_that_nobody_can_read(root: Path) -> None:
 )
 def test_license_line(root: Path, name: str) -> None:
     """A file with no license line at its top is red."""
-    line = f"# {checks.LICENSE}\n"
+    line = "# SPDX-License-Identifier: Apache-2.0\n"
     settings = root / "pyproject.toml"
     assert checks.check_license() == "2 files of code and settings"
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    for text in ("", f"#!/bin/sh\n\n{line}"):
+    other = line.replace("\n", " OR MIT\n")
+    for text in ("", f"#!/bin/sh\n\n{line}", other, f"one = 1  {line}"):
         path.write_text(text, encoding="utf-8")
         with pytest.raises(checks.CheckError, match=f"no license line in {name}$"):
             checks.check_license()

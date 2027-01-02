@@ -36,6 +36,8 @@ TEST_LINES = 1000
 TEXT_LINES = 200
 CODE_ENDINGS = (".py", ".sh", ".js", ".css", ".html", ".toml", ".yml", ".yaml", ".sql")
 NO_ENDING_CODE = "tools/hooks/"
+# Each tool gets its settings by name. So a second settings file changes nothing.
+SETTINGS = "pyproject.toml"
 COVERED = ("src/varidex/*.py", "tools/*.py")
 # The number of lines that no test can reach. Each one has the mark `# no cover:` with
 # its reason in the code. One line more or less than this number is red.
@@ -48,7 +50,10 @@ PROOF = re.compile(r"test_gate_finds_its_fault\[(.+)\]")
 # Vulture writes one line for each name that nothing uses.
 UNUSED = re.compile(r"(.+):\d+: unused [\w ]+ '(.+)' \(\d+% confidence\)")
 KNOWN_NAMES = "tools/known-names.toml"
-LICENSE = "SPDX-License-Identifier: Apache-2.0"
+# The whole line: a second license after the first one would change the meaning.
+LICENSE = re.compile(
+    r"(?:#|//|/\*|<!--) SPDX-License-Identifier: Apache-2\.0(?: \*/| -->)?"
+)
 # The license line stands at the top, below the first line of a program or of HTML.
 LICENSE_LINES = 2
 LICENSED = (*(f"*{ending}" for ending in CODE_ENDINGS), "*.jsonc", "requirements.*")
@@ -109,7 +114,7 @@ def check_format() -> str:
     """Black changes nothing."""
     names = files("*.py")
     read = _some(len(names), "Python files")
-    _program("black", "--check", "--quiet", "--diff", *names)
+    _program("black", "--config", SETTINGS, "--check", "--quiet", "--diff", *names)
     return read
 
 
@@ -117,7 +122,7 @@ def check_lint() -> str:
     """Ruff finds nothing."""
     names = files("*.py")
     read = _some(len(names), "Python files")
-    _program("ruff", "check", "--no-cache", *names)
+    _program("ruff", "check", "--config", SETTINGS, "--no-cache", *names)
     return read
 
 
@@ -125,7 +130,7 @@ def check_types() -> str:
     """Mypy in strict mode finds nothing."""
     names = files("*.py")
     read = _some(len(names), "Python files")
-    _module("mypy", *names)
+    _module("mypy", "--config-file", SETTINGS, *names)
     return read
 
 
@@ -194,7 +199,7 @@ def check_shell() -> str:
     path = shutil.which("shellcheck")
     if path is None:
         raise CheckError("shellcheck is absent, so nobody read the shell files")
-    done = subprocess.run([path, "--", *names], cwd=ROOT, check=False)
+    done = subprocess.run([path, "--norc", "--", *names], cwd=ROOT, check=False)
     if done.returncode != 0:
         raise CheckError(f"shellcheck ended with exit code {done.returncode}")
     return read
@@ -208,7 +213,14 @@ def check_page() -> str:
     if not Path(program).is_file():
         raise CheckError("set VARIDEX_BIOME to the program of tools/get_biome.sh")
     done = subprocess.run(
-        [program, "lint", "--reporter=json", "--max-diagnostics=none", *names],
+        [
+            program,
+            "lint",
+            "--config-path=biome.jsonc",
+            "--reporter=json",
+            "--max-diagnostics=none",
+            *names,
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -236,7 +248,9 @@ def check_workflows() -> str:
     """Zizmor in its strictest mode finds nothing in the files for GitHub."""
     names = files(".github/*.yml", ".github/*.yaml")
     read = _some(len(names), "files for GitHub")
-    _program("zizmor", "--offline", "--quiet", "--persona=auditor", *names)
+    _program(
+        "zizmor", "--no-config", "--offline", "--quiet", "--persona=auditor", *names
+    )
     return read
 
 
@@ -244,7 +258,7 @@ def check_spelling() -> str:
     """Typos knows each word of the code and the texts."""
     names = files("*")
     read = _some(len(names), "files")
-    _program("typos", "--format=brief", *names)
+    _program("typos", "--isolated", "--config=typos.toml", "--format=brief", *names)
     return read
 
 
@@ -287,7 +301,7 @@ def check_license() -> str:
     left = []
     for name in names:
         lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
-        if not any(LICENSE in line for line in lines[:LICENSE_LINES]):
+        if not any(LICENSE.fullmatch(line) for line in lines[:LICENSE_LINES]):
             left.append(name)
     if left:
         raise CheckError(f"no license line in {', '.join(left)}")
@@ -306,7 +320,16 @@ def check_tests() -> str:
     """Each test passes. A test that was left out counts as red."""
     report = ROOT / REPORT
     report.unlink(missing_ok=True)
-    _module("pytest", "-q", "--cov", "--cov-report=", f"--junitxml={report}")
+    _module(
+        "pytest",
+        "-c",
+        SETTINGS,
+        "-q",
+        "--cov",
+        f"--cov-config={SETTINGS}",
+        "--cov-report=",
+        f"--junitxml={report}",
+    )
     counts = read_test_counts(report)
     if counts["skipped"]:
         raise CheckError(f"{counts['skipped']} tests were left out")
@@ -377,10 +400,10 @@ def judge_coverage(report: dict[str, Any], wanted: list[str]) -> str:
 
 def check_coverage() -> str:
     """The last test run reached each line and each branch."""
-    _module("coverage", "report")
+    _module("coverage", "report", f"--rcfile={SETTINGS}")
     with tempfile.TemporaryDirectory() as folder:
         place = Path(folder) / "coverage.json"
-        _module("coverage", "json", "--quiet", "-o", str(place))
+        _module("coverage", "json", f"--rcfile={SETTINGS}", "--quiet", "-o", str(place))
         report = json.loads(place.read_text(encoding="utf-8"))
     return judge_coverage(report, files(*COVERED))
 
