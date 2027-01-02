@@ -14,6 +14,7 @@ import genome_guard
 import guard_rules
 
 ROOT = Path(__file__).resolve().parents[1]
+NOTES = "notes\n\nFleet-Session: Made-Up"
 TABLE = "".join(f"rs{n}\t1\t{n}\tAG\n" for n in range(1000, 1030))
 
 
@@ -169,7 +170,7 @@ def test_hook_lets_a_clean_commit_pass(hooked: Path, git: Git) -> None:
     """The hooks do not stop usual work."""
     (hooked / "notes.md").write_text("made up\n", encoding="utf-8")
     git("add", "notes.md")
-    assert git("commit", "-q", "-m", "notes").returncode == 0
+    assert git("commit", "-q", "-m", NOTES).returncode == 0
 
 
 def test_hook_refuses_a_commit_text(hooked: Path, git: Git) -> None:
@@ -210,7 +211,7 @@ def test_file_that_a_later_commit_repairs(repo: Path, git: Git) -> None:
     for text in ("made up\n", TABLE, "made up again\n"):
         (repo / "notes.txt").write_text(text, encoding="utf-8")
         git("add", "notes.txt")
-        git("commit", "-q", "-m", "notes")
+        git("commit", "-q", "-m", NOTES)
     assert (guard("tree"), guard("history")) == (0, 1)
 
 
@@ -305,7 +306,7 @@ def test_private_list_from_the_git_setting(
     def commit(text: str) -> subprocess.CompletedProcess[str]:
         (hooked / "notes.md").write_text(text, encoding="utf-8")
         git("add", "notes.md")
-        return git("commit", "-m", "notes")
+        return git("commit", "-m", NOTES)
 
     done = commit("first\n")
     assert done.returncode != 0

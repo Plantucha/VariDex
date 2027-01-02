@@ -283,12 +283,6 @@ GATES = {
         "the first line is no `Rule 0: ",
         _pull_event,
     ),
-    "hook commit-msg, the writing rules": Gate(
-        ["git", "commit", "-q", "--allow-empty", "-F", "text.txt"],
-        _file("text.txt", MESSAGE.replace("One", "The file was opened")),
-        "passive",
-        _with_text,
-    ),
     "hook pre-commit": Gate([*COMMIT, MESSAGE], _staged, "table.txt", _hooks),
     "hook commit-msg": Gate(
         ["git", "commit", "-q", "--allow-empty", "-F", "text.txt"],
@@ -313,6 +307,13 @@ GATES = {
         _github,
     ),
 }
+
+HOOK_WORDS = Gate(
+    ["git", "commit", "-q", "--allow-empty", "-F", "text.txt"],
+    _file("text.txt", MESSAGE.replace("One", "The file was opened")),
+    "passive",
+    _with_text,
+)
 
 
 @pytest.fixture
@@ -361,6 +362,11 @@ def _prove(gate: Gate, copied: Path, second: Callable[[Path], object]) -> None:
 def test_gate_finds_its_fault(name: str, copied: Path) -> None:
     """The gate is green for the copy, and red after one planted fault."""
     _prove(GATES[name], copied, Path.exists)
+
+
+def test_the_hook_reads_the_writing_rules(copied: Path) -> None:
+    """The same hook has the guard first, and then the rules for a text."""
+    _prove(HOOK_WORDS, copied, Path.exists)
 
 
 # A second settings file that a tool looks for by itself. Each one turns the tool off.
