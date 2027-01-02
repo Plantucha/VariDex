@@ -6,7 +6,6 @@ import os
 import re
 import signal
 import subprocess
-import sys
 import time
 from argparse import Namespace
 from pathlib import Path
@@ -383,37 +382,25 @@ def test_program_that_does_not_end(tmp_path: Path) -> None:
         assert state.split()[2] in "XZ"
 
 
-def test_tool_that_is_gone(tmp_path: Path) -> None:
-    """Nobody stops the run, as after a kill of the tool. It ends by itself."""
-    tests = tmp_path / "files" / "tests"
-    tests.mkdir(parents=True)
-    pid = tmp_path / "pid"
-    (tests / "test_a.py").write_text(
-        "import subprocess\n\n\ndef test_a() -> None:\n"
-        "    child = subprocess.Popen(['sh', '-c', 'while :; do :; done'])\n"
-        f"    open({str(pid)!r}, 'w').write(str(child.pid))\n    child.wait()\n",
-        encoding="utf-8",
-    )
-    code = (
-        "import sys\nfrom pathlib import Path\nimport mutation_tree\n"
-        "mutation_tree.Tree(Path(sys.argv[1])).run(['tests/test_a.py'], 3)\n"
-    )
-    tool = subprocess.Popen([sys.executable, "-c", code, tmp_path])
-    end = time.monotonic() + 30
-    while not (pid.exists() and pid.read_text("utf-8")):
-        assert time.monotonic() < end, "the made-up test did not start"
-        time.sleep(0.05)
-    tool.kill()
-    tool.wait()
-    child = Path("/proc", pid.read_text("utf-8"), "stat")
-    assert _runs(child)
-    try:
-        while _runs(child):
-            assert time.monotonic() < end, "the child still runs"
-            time.sleep(0.1)
-    finally:
-        with contextlib.suppress(ProcessLookupError):
-            os.kill(int(child.parent.name), signal.SIGKILL)
+def test_tool_that_is_gone() -> None:
+    """Nobody stops the group, as after a kill of the tool. It ends by itself."""
+    endless = "while :; do :; done & echo $!; wait"
+    command = ["sh", "-c", mutation_tree.START, "sh", "2", "sh", "-c", endless]
+    with subprocess.Popen(
+        command, stdout=subprocess.PIPE, start_new_session=True
+    ) as group:
+        assert group.stdout is not None
+        child = Path("/proc", group.stdout.readline().decode().strip(), "stat")
+        assert _runs(child)
+        try:
+            assert group.wait(timeout=30) == -signal.SIGKILL
+            end = time.monotonic() + 30
+            while _runs(child):
+                assert time.monotonic() < end, "the child still runs"
+                time.sleep(0.05)
+        finally:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(group.pid, signal.SIGKILL)
 
 
 def _runs(stat: Path) -> bool:
