@@ -49,6 +49,9 @@ No database file goes into the repository.
 ## The guideline
 The text of ACGS 2024 v1.2 is not ours, so it is not in the repository. Get it from the ACGS.
 `tools/panel_check.py` compares our verdicts with the expert panels of ClinVar (decision 0018).
+`tools/guideline_check.py <text>` looks for each quote of `src/varidex/rules/acgs-2024-v1.2.toml` on its page.
+
+## The checks
 `tools/words.py` holds the writing rules that the check `words` uses.
 `tools/workflow_steps.py` reads the commands of the workflows for the check `gates`.
-`tools/guideline_check.py <text>` looks for each quote of `src/varidex/rules/acgs-2024-v1.2.toml` on its page.
+`tools/known-names.toml` gives a reason for each name that no code uses. `typos.toml` holds the short forms.

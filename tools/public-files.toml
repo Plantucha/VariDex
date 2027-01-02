@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # The public files that the databases come from, one row for each source.
 #
 # version: the version that the program is built for, or "newest".

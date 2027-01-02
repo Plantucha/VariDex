@@ -498,6 +498,111 @@ def test_page_without_the_program(page: Path, monkeypatch: pytest.MonkeyPatch) -
         checks.check_page()
 
 
+@pytest.mark.parametrize(
+    ("old", "new", "rule"),
+    [
+        ("@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7", "unpinned-uses"),
+        ("persist-credentials: false", "fetch-depth: 1", "artipacked"),
+        ("contents: read", "contents: write", "excessive-permissions"),
+        ("  pull_request:", "  pull_request_target:", "dangerous-triggers"),
+        ("lint\n", "${{ github.head_ref }}\n", "template-injection"),
+    ],
+)
+def test_workflows(
+    root: Path, old: str, new: str, rule: str, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """A fault in the real workflow file is red, and Zizmor names its rule."""
+    name = ".github/workflows/checks.yml"
+    text = (REAL_ROOT / name).read_text(encoding="utf-8")
+    (root / name).parent.mkdir(parents=True)
+    (root / name).write_text(text, encoding="utf-8")
+    assert checks.check_workflows() == "1 files for GitHub"
+    assert old in text
+    (root / name).write_text(text.replace(old, new), encoding="utf-8")
+    assert checks.main(["workflows"]) == 1
+    assert rule in capfd.readouterr().out
+
+
+def test_spelling(root: Path, capfd: pytest.CaptureFixture[str]) -> None:
+    """A misspelled word is red in a text of any kind, and our short forms are right."""
+    settings = (REAL_ROOT / "typos.toml").read_text(encoding="utf-8")
+    (root / "typos.toml").write_text(settings, encoding="utf-8")
+    (root / "one.md").write_text("The rule BA1 and CHEK2.\n", encoding="utf-8")
+    assert checks.check_spelling() == "5 files"
+    for name in ("one.md", "one.txt", "one.sql"):
+        (root / name).write_text("A spel" + "ing fault.\n", encoding="utf-8")
+        assert checks.main(["spelling"]) == 1
+        assert name in capfd.readouterr().out
+        (root / name).unlink()
+
+
+def _known(root: Path, *names: str) -> None:
+    """Write the list of names with a reason, and use `one` in the good file."""
+    shown = ", ".join(f'"{name}"' for name in names)
+    text = f'[[group]]\nreason = "x"\nfile = "good.py"\nnames = [{shown}]\n'
+    (root / "tools").mkdir(exist_ok=True)
+    (root / checks.KNOWN_NAMES).write_text(text, encoding="utf-8")
+
+
+def test_unused(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A name that nothing uses is red, and so is an entry that is not needed."""
+    _known(root, "one")
+    assert checks.check_unused() == "1 Python files, 1 names with a reason"
+    _known(root)
+    assert checks.main(["unused"]) == 1
+    assert "good.py: nothing uses one" in capsys.readouterr().out
+    _known(root, "one", "two")
+    assert checks.main(["unused"]) == 1
+    assert "the entry two of good.py is not needed" in capsys.readouterr().out
+    (root / "good.py").write_text(f"{GOOD}\n\none()\n", encoding="utf-8")
+    _known(root)
+    assert checks.check_unused() == "1 Python files, 0 names with a reason"
+
+
+def test_unused_with_a_file_that_nobody_can_read(root: Path) -> None:
+    """A fault of the program is red, and no clean result."""
+    _known(root, "one")
+    (root / "bad.py").write_text("def one(\n", encoding="utf-8")
+    with pytest.raises(checks.CheckError, match="vulture did not read each file"):
+        checks.check_unused()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "one.sh",
+        "one.jsonc",
+        "requirements.in",
+        "tools/hooks/x",
+        "src/varidex/rules/x.py",
+    ],
+)
+def test_license_line(root: Path, name: str) -> None:
+    """A file with no license line at its top is red."""
+    line = f"# {checks.LICENSE}\n"
+    settings = root / "pyproject.toml"
+    assert checks.check_license() == "2 files of code and settings"
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for text in ("", f"#!/bin/sh\n\n{line}"):
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(checks.CheckError, match=f"no license line in {name}$"):
+            checks.check_license()
+    path.write_text(f"#!/bin/sh\n{line}", encoding="utf-8")
+    assert checks.check_license() == "3 files of code and settings"
+    settings.write_text("", encoding="utf-8")
+    with pytest.raises(checks.CheckError, match=r"in pyproject\.toml$"):
+        checks.check_license()
+
+
+def test_rules_files_need_no_license_line(root: Path) -> None:
+    """A new line in a rules file would change the checksum in each result."""
+    rules = root / "src/varidex/rules"
+    rules.mkdir(parents=True)
+    (rules / "one.toml").write_text("one = 1\n", encoding="utf-8")
+    assert checks.check_license() == "2 files of code and settings"
+
+
 def test_unknown_check() -> None:
     """A wrong name is an error and not a green run of nothing."""
     with pytest.raises(SystemExit):

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Copy this file to a place outside the repository and change each path.
 # Name the copy with `varidex --config FILE` or with the variable VARIDEX_CONFIG.
 # Each path here is made up. A key that is not in this file is an error.

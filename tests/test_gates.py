@@ -206,6 +206,28 @@ GATES = {
         _change("src/varidex/page/static/page.js", "asked += 1;", "asked == 1;"),
         "RED page: biome has ",
     ),
+    "checks.py workflows": Gate(
+        _check("workflows"),
+        _change(
+            ".github/workflows/checks.yml", "  contents: read\n", "  contents: write\n"
+        ),
+        "RED workflows: zizmor ended with",
+    ),
+    "checks.py spelling": Gate(
+        _check("spelling"),
+        _file("plant.md", "A spel" + "ing fault.\n"),
+        "RED spelling: typos ended with",
+    ),
+    "checks.py unused": Gate(
+        _check("unused"),
+        _file("tools/plant.py", CODE.replace("one", "no_use_of_it")),
+        "tools/plant.py: nothing uses no_use_of_it",
+    ),
+    "checks.py license": Gate(
+        _check("license"),
+        _file("tools/plant.sh", "#!/bin/sh\n"),
+        "RED license: no license line in tools/plant.sh",
+    ),
     "checks.py tests": Gate(
         _check("tests"),
         _change("tests/test_one.py", "True", "False"),

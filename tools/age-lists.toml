@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # The genes that keep the rule of the age notice honest. `tools/age_check.py` reads them.
 # Three readers wrote the three adult lists by what is known about each disease, and not
 # from the result of the rule. In each list, each gene must give the notice.
