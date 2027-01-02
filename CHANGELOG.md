@@ -26,6 +26,7 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - `tools/build_package.py` builds the package. Each person gets the same bytes from the same commit.
 - CI runs the tests on the oldest Python too, and a nightly run uses the newest one.
 - The tests run in a new order each time and print its seed. Made-up odd input tries the reader, the judge and the settings.
+- The check `tests` runs two processes side by side, because one needed almost ten minutes on GitHub.
 - Tests in the browser read the keyboard, the contrast, the labels and the print view of each page.
 - A test shows that no finding stands in an address, a title, a log or the storage of the browser.
 

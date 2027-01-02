@@ -27,6 +27,8 @@ from varidex.page.book import Book
 from varidex.run_folder import RunFolder
 
 SEED = 7
+# The data of this run goes there. A program that a test starts must not write there.
+os.environ.pop("COVERAGE_FILE", None)
 Git = Callable[..., subprocess.CompletedProcess[str]]
 
 

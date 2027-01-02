@@ -29,6 +29,7 @@ from xml.etree import ElementTree as ET
 import build_package
 import code_texts
 import repeat_run
+import run_tests
 import words
 import workflow_steps
 
@@ -336,29 +337,12 @@ def check_license() -> str:
     return read
 
 
-def read_test_counts(report: Path) -> dict[str, int]:
-    """Read the counts of a JUnit report that pytest wrote in this run."""
-    root = ET.parse(report).getroot()  # noqa: S314 - our own file
-    suites = list(root.iter("testsuite"))
-    keys = ("tests", "failures", "errors", "skipped")
-    return {key: sum(int(suite.get(key, "0")) for suite in suites) for key in keys}
-
-
 def check_tests() -> str:
     """Each test passes. A test that was left out counts as red."""
-    report = ROOT / REPORT
-    report.unlink(missing_ok=True)
-    _module(
-        "pytest",
-        "-c",
-        SETTINGS,
-        "-q",
-        "--cov",
-        f"--cov-config={SETTINGS}",
-        "--cov-report=",
-        f"--junitxml={report}",
-    )
-    counts = read_test_counts(report)
+    try:
+        counts = run_tests.run(ROOT, SETTINGS, ROOT / REPORT)
+    except run_tests.TestRunError as error:
+        raise CheckError(str(error)) from error
     if counts["skipped"]:
         raise CheckError(f"{counts['skipped']} tests were left out")
     return _some(counts["tests"], "tests")

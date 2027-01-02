@@ -81,6 +81,7 @@ JUDGE_PATHS = (
     "tools/repeat_run.py",
     "tools/offline.py",
     "tools/rig_check.py",
+    "tools/run_tests.py",
     "tools/tool_compare.py",
     "tools/transcript_compare.py",
     "tools/walk.py",
