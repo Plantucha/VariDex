@@ -5,15 +5,16 @@ import json
 import re
 import signal
 import subprocess
+import time
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
-from made_genome import Genome
+from made_genome import LENGTHS, Genome
 
-from varidex import cli, quality, read_source, read_tables, reader
+from varidex import cli, quality, read_source, read_tables, reader, workers
 from varidex.config import Config
 from varidex.databases import DatabaseError
 from varidex.read_source import ReadError
@@ -122,6 +123,25 @@ def test_refusal(
     assert caught.value.__cause__ is None
     assert caught.value.__context__ is None or caught.value.__suppress_context__
     assert not re.search(r"(?<!\d)(?:400|500)(?!\d)", told)
+
+
+def test_fault_stops_the_jobs_that_wait(
+    rig: Config, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """After a fault in one chromosome, no other one starts."""
+    started = []
+
+    def fail(_config: Config, job: read_tables.Job, *_more: object) -> dict[str, int]:
+        started.append(job.chrom)
+        time.sleep(0.05)
+        raise ReadError("made up")
+
+    one = workers.Plan(1, "made up")
+    monkeypatch.setattr(workers, "plan", lambda *_words: one)
+    monkeypatch.setattr(reader, "_make_chromosome", fail)
+    with pytest.raises(ReadError, match=r"^made up$"):
+        reader.read_genome(rig, RunFolder(rig.results_folder, "stops"))
+    assert len(started) < len(LENGTHS)
 
 
 @pytest.mark.parametrize(

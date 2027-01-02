@@ -43,11 +43,12 @@ def test_header(tmp_path: Path) -> None:
         "##contig=<length=34,ID=chr2>\n"
         "##contig=<ID=chr3,length=x>\n"
         "##contig=<ID=chr4>\n"
+        "##contig=<length=56,ID=chrX>\n"
     )
     (tmp_path / "head").write_text(head, encoding="utf-8")
     program = _program(tmp_path, f"cat {tmp_path}/head")
     found = read_source.read_header(program, Path("x"))
-    contigs = {"chr1": 12, "chr2": 34, "chr3": None, "chr4": None}
+    contigs = {"chr1": 12, "chr2": 34, "chr3": None, "chr4": None, "chrX": 56}
     assert found == read_source.Header(contigs, 0)
 
 

@@ -81,6 +81,12 @@ def only(place: int, ref: str, alt: str, gene: str = GENE) -> Loss:
     return answer
 
 
+def test_words_of_the_kinds() -> None:
+    """A reason and a list of the tools show these words, so they stay."""
+    words = (model.SPLICE, model.UTR, model.OUTSIDE)
+    assert words == ("splice", "utr", "outside")
+
+
 def test_other_amino_acid() -> None:
     """Each amino acid that is another one has its number, the old and the new one."""
     found = only(START + 4, "C", "G")

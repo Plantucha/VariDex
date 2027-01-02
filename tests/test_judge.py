@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import duckdb
 import pytest
@@ -277,6 +278,8 @@ def test_gene_with_no_protein(
 ) -> None:
     """A transcript with no coding part: the rules of the protein cannot tell."""
     monkeypatch.setattr("varidex.transcripts.of_chromosome", lambda *_words: {})
+    keep = Mock(side_effect=judge_case.Tables)
+    monkeypatch.setattr(judge, "Tables", keep)
     job = judge.Job(
         chrom="chr21",
         given=judge._given(done)["chr21"],
@@ -286,6 +289,9 @@ def test_gene_with_no_protein(
         blind=False,
     )
     assert judge.make_chromosome(job)["cases"] == 9
+    # Each transcript of a proven gene has its own line, also with one start only.
+    names = ("ENST90000000001", "ENST90000000002")
+    assert keep.call_args.kwargs["starts"] == dict.fromkeys(names, (False, 0))
     with duckdb.connect() as connection:
         found = connection.read_parquet(str(job.parts["criteria"]))
         rows = found.filter("rule = 'PVS1'").project("state, reason").fetchall()

@@ -2,3 +2,458 @@
 # Each change of the program that no test finds, with the reason.
 # `tools/mutation.py` reads this list. It prints a new entry in the same form.
 # A reason says why the program does the same with the change, or what the change costs.
+
+[[change]]
+file = 'src/varidex/judge.py'
+unit = 'BLOCK'
+old = 'BLOCK = 20_000'
+new = 'BLOCK = 20001'
+reason = "Only the number of rows that one step fetches changes."
+
+[[change]]
+file = 'src/varidex/judge.py'
+unit = '_rows'
+old = 'yield dict(zip(names, row, strict=True))'
+new = 'yield dict(zip(names, row, strict=False))'
+reason = "Both sides have the same length for each input. The argument is a second guard."
+
+[[change]]
+file = 'src/varidex/judge.py'
+unit = 'JOB_GB, TABLE_MB, THREADS'
+old = 'JOB_GB, TABLE_MB, THREADS = 2.0, 1200, 2'
+new = 'JOB_GB, TABLE_MB, THREADS = 2.0, 1201, 2'
+reason = "Only the use of memory changes. The result is the same."
+
+[[change]]
+file = 'src/varidex/judge.py'
+unit = '_verdicts'
+old = 'if one is None or row["transcript"] != name:'
+new = 'if one is not None or row["transcript"] != name:'
+reason = "The facts of a gene are built again for more rows, with the same result."
+
+[[change]]
+file = 'src/varidex/judge.py'
+unit = '_check'
+old = 'zip(numbers[::2], numbers[1::2], strict=True),'
+new = 'zip(numbers[::2], numbers[1::2], strict=False),'
+reason = "Both sides have the same length for each input. The argument is a second guard."
+
+[[change]]
+file = 'src/varidex/judge.py'
+unit = '_check'
+old = 'strict=True,'
+new = 'strict=False,'
+reason = "Both sides have the same length for each input. The argument is a second guard."
+
+[[change]]
+file = 'src/varidex/judge.py'
+unit = '_check'
+old = '"changes": numbers[0],'
+new = '"changes": numbers[1],'
+reason = "The line before stops the step when these two numbers differ."
+
+[[change]]
+file = 'src/varidex/judge.py'
+unit = '_check'
+old = '"cases": numbers[2],'
+new = '"cases": numbers[3],'
+reason = "The line before stops the step when these two numbers differ."
+
+[[change]]
+file = 'src/varidex/judge.py'
+unit = 'make_chromosome'
+old = 'connection.execute("SET enable_progress_bar = false")'
+new = 'pass'
+reason = "Only the line that shows the progress in a terminal comes back."
+
+[[change]]
+file = 'src/varidex/judge_sql.py'
+unit = 'CASES_SQL'
+old = 'FROM (SELECT DISTINCT pos, ref, alt FROM inside)'
+new = 'FROM (SELECT  pos, ref, alt FROM inside)'
+reason = "A join by the same key removes the second row later."
+
+[[change]]
+file = 'src/varidex/judge_sql.py'
+unit = 'CASES_SQL'
+old = 'SELECT pos AS place, max(phylop) AS phylop FROM sites'
+new = 'SELECT pos AS place, min(phylop) AS phylop FROM sites'
+reason = "Each row of one place holds the same value."
+
+[[change]]
+file = 'src/varidex/read_sql.py'
+unit = 'FORMS_SQL'
+old = 'unnest(alt_kinds) AS alt_kind, unnest(range(1, len(alts) + 1)) AS allele_no'
+new = 'unnest(alt_kinds) AS alt_kind, unnest(range(1, len(alts) + 2)) AS allele_no'
+reason = "The extra form has no kind, and the next question drops it."
+
+[[change]]
+file = 'src/varidex/read_sql.py'
+unit = 'CHANGES_SQL'
+old = "WHEN len(others) = 1 AND others[1] <> '0'"
+new = "WHEN len(others) = 1 AND others[1] <> 'XX0'"
+reason = "The branch before has the reference, so the value is never 0 here."
+
+[[change]]
+file = 'src/varidex/read_sql.py'
+unit = 'CHANGES_SQL'
+old = 'SELECT *, unnest(range(first // 64, (last + 2) // 64 + 1)) AS cell FROM spans'
+new = 'SELECT *, unnest(range(first // 65, (last + 2) // 64 + 1)) AS cell FROM spans'
+reason = "One more cell is read, and the exact places decide after it."
+
+[[change]]
+file = 'src/varidex/read_sql.py'
+unit = 'CHANGES_SQL'
+old = 'SELECT *, unnest(range(first // 64, (last + 2) // 64 + 1)) AS cell FROM spans'
+new = 'SELECT *, unnest(range(first // 64, (last + 3) // 64 + 1)) AS cell FROM spans'
+reason = "One more cell is read, and the exact places decide after it."
+
+[[change]]
+file = 'src/varidex/read_sql.py'
+unit = 'CHANGES_SQL'
+old = 'SELECT *, unnest(range(first // 64, (last + 2) // 64 + 1)) AS cell FROM spans'
+new = 'SELECT *, unnest(range(first // 64, (last + 2) // 64 + 2)) AS cell FROM spans'
+reason = "One more cell is read, and the exact places decide after it."
+
+[[change]]
+file = 'src/varidex/read_sql.py'
+unit = 'OPEN_FORMS_SQL'
+old = "WHERE alt_kind = 'letters' AND ("
+new = "WHERE alt_kind = 'letters' OR ("
+reason = "More forms are read again, and each one keeps its letters."
+
+[[change]]
+file = 'src/varidex/read_sql.py'
+unit = 'OPEN_FORMS_SQL'
+old = 'IF x BETWEEN pos AND pos + length(ref) - 1]) > 0'
+new = 'IF x BETWEEN pos AND pos + length(ref) + 1]) > 0'
+reason = "More forms are read again, and each one keeps its letters."
+
+[[change]]
+file = 'src/varidex/read_sql.py'
+unit = 'OPEN_FORMS_SQL'
+old = 'IF x BETWEEN pos AND pos + length(ref) - 1]) > 0'
+new = 'IF x BETWEEN pos AND pos + length(ref) - 1]) >= 0'
+reason = "More forms are read again, and each one keeps its letters."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = 'FIELDS'
+old = '"chrom": ("%CHROM", "VARCHAR"),'
+new = '"chrom": ("XX%CHROM", "VARCHAR"),'
+reason = "The next question puts the usual name in the place of this value."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_load'
+old = 'parallel=False,'
+new = 'parallel=True,'
+reason = "The file is a pipe, and DuckDB reads a pipe in one line of work."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_read_rows'
+old = 'connection.execute("DROP TABLE raw")'
+new = 'pass'
+reason = "The table stays in memory for longer, and nobody reads it."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_place_forms'
+old = "\"SELECT $chrom, pos, src_row || '_' || allele_no, ref, alt, '.', '.', '.'\""
+new = "\"SELECT $chrom, pos, src_row || '_' || allele_no, ref, alt, 'XX.', '.', '.'\""
+reason = "Nobody reads the quality of these rows back."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_place_forms'
+old = 'while chunk := rows.read(1 << 20):'
+new = 'while chunk := rows.read(2 << 20):'
+reason = "Only the size of one block of the text changes."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_place_forms'
+old = 'while chunk := rows.read(1 << 20):'
+new = 'while chunk := rows.read(1 << 21):'
+reason = "Only the size of one block of the text changes."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_place_forms'
+old = 'body.unlink()'
+new = 'pass'
+reason = "The folder for the work goes away at the end of the step."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_place_forms'
+old = 'asked.unlink()'
+new = 'pass'
+reason = "The folder for the work goes away at the end of the step."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_one'
+old = 'return 0 if value is None else int(value)'
+new = 'return 1 if value is None else int(value)'
+reason = "Each question here gives a number, so this is never used."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_check_rows'
+old = '" coalesce(try_cast(x AS INTEGER), 1000000) > coalesce(len(alts), 0)]) > 0",'
+new = '" coalesce(try_cast(x AS INTEGER), 1000001) > coalesce(len(alts), 0)]) > 0",'
+reason = "Both numbers are far above the number of letters that one row can name."
+
+[[change]]
+file = 'src/varidex/read_tables.py'
+unit = '_account'
+old = 'bases = dict(zip(names, asked.fetchall()[0], strict=True))'
+new = 'bases = dict(zip(names, asked.fetchall()[0], strict=False))'
+reason = "Both sides have the same length for each input. The argument is a second guard."
+
+[[change]]
+file = 'src/varidex/reader.py'
+unit = 'JOB_GB, TABLE_MB'
+old = 'JOB_GB, TABLE_MB = 0.9, 600'
+new = 'JOB_GB, TABLE_MB = 0.9, 601'
+reason = "Only the use of memory changes. The result is the same."
+
+[[change]]
+file = 'src/varidex/reader.py'
+unit = '_make_chromosome'
+old = 'own.mkdir(mode=0o700)'
+new = 'own.mkdir(mode=449)'
+reason = "The folder above is open to its owner only."
+
+[[change]]
+file = 'src/varidex/reader.py'
+unit = '_make_chromosome'
+old = 'connection.execute("SET enable_progress_bar = false")'
+new = 'pass'
+reason = "Only the line that shows the progress in a terminal comes back."
+
+[[change]]
+file = 'src/varidex/reader.py'
+unit = '_jobs'
+old = 'index = work / "genome.csi"'
+new = 'index = work / "XXgenome.csi"'
+reason = "Only the name of a file in the folder for the work changes."
+
+[[change]]
+file = 'src/varidex/reader.py'
+unit = '_jobs'
+old = 'offset=offsets.get(name, 0),'
+new = 'offset=offsets.get(name, 1),'
+reason = "A name that is not in the table has no row, so nobody uses the number."
+
+[[change]]
+file = 'src/varidex/reader.py'
+unit = 'read_genome'
+old = 'TemporaryDirectory(prefix=".work-", dir=writer.folder) as name,'
+new = 'TemporaryDirectory(prefix="XX.work-", dir=writer.folder) as name,'
+reason = "Only the name of the folder for the work changes. It goes away at the end."
+
+[[change]]
+file = 'src/varidex/reader.py'
+unit = 'read_genome'
+old = 'key: sum(c[key] for c in counts.values()) for key in counts[jobs[0].chrom]'
+new = 'key: sum(c[key] for c in counts.values()) for key in counts[jobs[1].chrom]'
+reason = "Each chromosome has the same names of counts."
+
+[[change]]
+file = 'src/varidex/reference.py'
+unit = 'read_contigs'
+old = 'name, length, offset, bases, width = row.split("\t")[:5]'
+new = 'name, length, offset, bases, width = row.split("\t")[:6]'
+reason = "The index has five columns, so the cut changes nothing."
+
+[[change]]
+file = 'src/varidex/reference.py'
+unit = 'fit_forms'
+old = 'last = min(pos + len(ref) - 1, contig.length)'
+new = 'last = min(pos + len(ref) + 1, contig.length)'
+reason = "More letters are read, and the comparison ends with REF."
+
+[[change]]
+file = 'src/varidex/reference.py'
+unit = 'fit_forms'
+old = 'text = file.read(contig.byte(last) + 1 - contig.byte(pos))'
+new = 'text = file.read(contig.byte(last) + 1 + contig.byte(pos))'
+reason = "More letters are read, and the comparison ends with REF."
+
+[[change]]
+file = 'src/varidex/rules/age_notice.py'
+unit = 'WAYS'
+old = '"XL": "X",'
+new = '"XL": "XXX",'
+reason = "The word becomes a set of letters, so three times X is the same as one."
+
+[[change]]
+file = 'src/varidex/rules/age_notice.py'
+unit = 'WAYS'
+old = '"X-linked": "X",'
+new = '"X-linked": "XXX",'
+reason = "The word becomes a set of letters, so three times X is the same as one."
+
+[[change]]
+file = 'src/varidex/reference.py'
+unit = 'fit_forms'
+old = 'text = file.read(contig.byte(last) + 1 - contig.byte(pos))'
+new = 'text = file.read(contig.byte(last) + 2 - contig.byte(pos))'
+reason = "More letters are read, and the comparison ends with REF."
+
+[[change]]
+file = 'src/varidex/rules/age_notice.py'
+unit = 'WAYS'
+old = '"X-linked recessive": "X",'
+new = '"X-linked recessive": "XXX",'
+reason = "The word becomes a set of letters, so three times X is the same as one."
+
+[[change]]
+file = 'src/varidex/rules/age_notice.py'
+unit = 'WAYS'
+old = '"X-linked dominant": "X",'
+new = '"X-linked dominant": "XXX",'
+reason = "The word becomes a set of letters, so three times X is the same as one."
+
+[[change]]
+file = 'src/varidex/rules/criteria.py'
+unit = 'NOBODY_READ'
+old = 'NOBODY_READ = KnownChanges("not read", 0, 0, 0, 0)'
+new = 'NOBODY_READ = KnownChanges("not read", 1, 0, 0, 0)'
+reason = "No rule reads these numbers for such a change."
+
+[[change]]
+file = 'src/varidex/rules/criteria.py'
+unit = 'NOBODY_READ'
+old = 'NOBODY_READ = KnownChanges("not read", 0, 0, 0, 0)'
+new = 'NOBODY_READ = KnownChanges("not read", 0, 1, 0, 0)'
+reason = "No rule reads these numbers for such a change."
+
+[[change]]
+file = 'src/varidex/rules/criteria.py'
+unit = 'NOBODY_READ'
+old = 'NOBODY_READ = KnownChanges("not read", 0, 0, 0, 0)'
+new = 'NOBODY_READ = KnownChanges("not read", 0, 0, 1, 0)'
+reason = "No rule reads these numbers for such a change."
+
+[[change]]
+file = 'src/varidex/rules/criteria.py'
+unit = 'NOBODY_READ'
+old = 'NOBODY_READ = KnownChanges("not read", 0, 0, 0, 0)'
+new = 'NOBODY_READ = KnownChanges("not read", 0, 0, 0, 1)'
+reason = "No rule reads these numbers for such a change."
+
+[[change]]
+file = 'src/varidex/rules/protein.py'
+unit = '_steps_down'
+old = 'share = known.null / known.all if known.all else 0.0'
+new = 'share = known.null / known.all if known.all else 1.0'
+reason = "With no record the limit for the number of records already fails."
+
+[[change]]
+file = 'src/varidex/rules/protein.py'
+unit = 'pvs1'
+old = '_, reason, level = max(parts, key=lambda part: LEVELS.index(part[2] or LEVELS[0]))'
+new = '_, reason, level = max(parts, key=lambda part: LEVELS.index(part[2] or LEVELS[1]))'
+reason = "Each answer that is met has a level, so nobody uses the default."
+
+[[change]]
+file = 'src/varidex/rules/protein.py'
+unit = 'pvs1'
+old = 'place = LEVELS.index(level or LEVELS[0]) + down'
+new = 'place = LEVELS.index(level or LEVELS[1]) + down'
+reason = "Each answer that is met has a level, so nobody uses the default."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = 'AMINO_ACIDS'
+old = 'strict=True,'
+new = 'strict=False,'
+reason = "Both sides have the same length for each input. The argument is a second guard."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_Rna.stop'
+old = 'for place in range(self.start, len(text) - 2, 3):'
+new = 'for place in range(self.start, len(text) + 2, 3):'
+reason = "Less than three letters stand at the end, and they are never a stop."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_Rna.next_start'
+old = 'def next_start(self, after: int = 0) -> int | None:'
+new = 'def next_start(self, after: int = 1) -> int | None:'
+reason = "The first codon is out of the search for both numbers."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_Rna.next_start'
+old = 'first = self.start + max(3, after - after % 3)'
+new = 'first = self.start + max(3, after + after % 3)'
+reason = "The number is always a number of whole codons, so the rest is zero."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_Rna.next_start'
+old = 'for place in range(first, stop or len(text) - 2, 3):'
+new = 'for place in range(first, stop or len(text) + 2, 3):'
+reason = "Less than three letters stand at the end, and they are never ATG."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_Rna.next_start'
+old = 'for place in range(first, stop or len(text) - 2, 3):'
+new = 'for place in range(first, stop or len(text) - 3, 3):'
+reason = "The RNA of a transcript that is not changed has a stop, so nobody uses this."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_Rna.start_share'
+old = 'def start_share(self, after: int = 0) -> float | None:'
+new = 'def start_share(self, after: int = 1) -> float | None:'
+reason = "The first codon is out of the search for both numbers."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_beside'
+old = 'if last < low and high < first:'
+new = 'if last <= low and high < first:'
+reason = "A change at a letter of an exon gets its answer before this line."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_same_amino_acid'
+old = 'return old == new or AMINO_ACIDS.get(old, "?") == AMINO_ACIDS.get(new, "")'
+new = 'return old == new or AMINO_ACIDS.get(old, "XX?") == AMINO_ACIDS.get(new, "")'
+reason = "Each of the two words says that the codon is not known."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_beside'
+old = 'if last < low and high < first:'
+new = 'if last < low and high <= first:'
+reason = "A change at a letter of an exon gets its answer before this line."
+
+[[change]]
+file = 'src/varidex/rules/transcript.py'
+unit = '_one'
+old = 'sites.append((first - SITE, first - 1))'
+new = 'sites.append((first - SITE, first + 1))'
+reason = "The answer is the same for each of the two sites of one exon."
+
+[[change]]
+file = 'src/varidex/transcripts.py'
+unit = 'Reference.__init__'
+old = 'size, start, letters, width = (int(number) for number in numbers[:4])'
+new = 'size, start, letters, width = (int(number) for number in numbers[:5])'
+reason = "The index has four numbers after the name, so the cut changes nothing."
+
+[[change]]
+file = 'src/varidex/transcripts.py'
+unit = 'of_chromosome'
+old = 'name, strand == "+", tuple(zip(firsts, lasts, strict=True)), first, last'
+new = 'name, strand == "+", tuple(zip(firsts, lasts, strict=False)), first, last'
+reason = "Both sides have the same length for each input. The argument is a second guard."
