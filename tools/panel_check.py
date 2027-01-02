@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -24,6 +25,7 @@ import duckdb
 
 import panel_compare
 from panel_compare import FAILED, UNKNOWN, CompareError
+from run_list import write_list
 from varidex import annotate, config, databases, judge, reader
 from varidex.annotate import annotate_genome
 from varidex.config import Config
@@ -120,11 +122,16 @@ def without_reports(
     """
     other = RunFolder(run.folder.parent, name)
     _links(run.folder, other.folder, annotate.STEP, judge.STEP)
-    _links(run.folder / annotate.STEP, other.folder / annotate.STEP, REPORTS)
+    shutil.copytree(
+        run.folder / annotate.STEP,
+        other.folder / annotate.STEP,
+        ignore=shutil.ignore_patterns(REPORTS),
+    )
     for part in (run.folder / annotate.STEP / REPORTS).rglob("*.parquet"):
         new = other.folder / part.relative_to(run.folder)
         new.parent.mkdir(parents=True)
         _without(connection, part, new)
+    write_list(other.folder / annotate.STEP)
     return other
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from varidex import setup_check
 from varidex.config import Config
-from varidex.run_folder import checksum
+from varidex.step_files import checksum
 
 
 class DatabaseError(Exception):

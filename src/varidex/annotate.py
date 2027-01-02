@@ -28,8 +28,8 @@ from varidex.run_folder import (
     RunFolder,
     StepError,
     StepWriter,
-    checksum,
 )
+from varidex.step_files import checksum
 
 STEP = "annotate"
 SOURCES = (
@@ -301,18 +301,13 @@ def _make_chromosome(job: Job, work: Path, writer: StepWriter) -> dict[str, int]
 
 def _changes(run: RunFolder) -> dict[str, Path]:
     """Return the changes of each chromosome from the step `read`."""
-    facts = run.step_facts(reader.STEP)
-    if facts is None:
-        raise AnnotateError("the step read is not done")
+    facts = run.finished(reader.STEP)
     folder = run.folder / reader.STEP / "changes"
-    places = {
+    return {
         chrom: folder / f"chrom={chrom}" / PART_FILE
         for chrom in MAIN_CONTIGS
         if f"changes/{chrom}" in facts["rows"]
     }
-    if absent := [chrom for chrom, path in places.items() if not path.is_file()]:
-        raise AnnotateError(f"the step read lost its table for {', '.join(absent)}")
-    return places
 
 
 def annotate_genome(config: Config, run: RunFolder) -> bool:
@@ -327,6 +322,7 @@ def annotate_genome(config: Config, run: RunFolder) -> bool:
 
     Raises:
         AnnotateError: A table is not complete.
+        StepError: The step `read` is not done, or its files changed.
         DatabaseError: A database is absent or has another version.
     """
     changes = _changes(run)

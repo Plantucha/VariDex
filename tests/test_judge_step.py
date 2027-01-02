@@ -12,6 +12,7 @@ from typing import ClassVar, Self
 import duckdb
 import pytest
 
+from run_list import write_list
 from varidex import (
     __version__,
     annotate,
@@ -175,6 +176,7 @@ def test_lost_tables_have_a_comma(whole_rig: Config, again: RunFolder) -> None:
     """Each table that a step lost has its name in the text."""
     for name in ("effects", "clinvar"):
         (again.folder / annotate.STEP / name / "chrom=chr21" / "part.parquet").unlink()
+    write_list(again.folder / annotate.STEP)
     with pytest.raises(judge.JudgeError, match=r"its table effects, reports$"):
         judge.judge_genome(whole_rig, again)
 

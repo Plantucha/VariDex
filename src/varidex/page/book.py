@@ -64,16 +64,15 @@ def open_run(results: Path, name: str, texts: Texts) -> Run:
     """Open a run and refuse one that is not finished.
 
     Raises:
-        StepError: A step of the run is not done.
+        StepError: A step of the run is not done, another program made it, or its
+            files changed. The page would then show too little, or an old answer.
     """
     run = RunFolder(results, name)
-    facts = {step: run.step_facts(step) for step in STEPS}
-    for step, found in facts.items():
-        if found is None:
-            raise StepError(texts("server.not_ready", step=step))
-    return Run(
-        name, run.folder, {step: f["depends_on"] for step, f in facts.items() if f}
-    )
+    try:
+        facts = {step: run.finished(step)["depends_on"] for step in STEPS}
+    except StepError as error:
+        raise StepError(texts("server.not_ready", reason=str(error))) from None
+    return Run(name, run.folder, facts)
 
 
 def load(config: Config, name: str, texts: Texts) -> Book:

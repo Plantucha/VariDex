@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The step `rules` on the made-up person, and the command `explain`."""
 
+import json
 import shutil
 from collections.abc import Callable
 from dataclasses import replace
@@ -10,7 +11,7 @@ from unittest.mock import Mock
 
 import duckdb
 import pytest
-from judged import PART, rewrite, table
+from judged import PART, list_again, rewrite, table
 
 from varidex import (
     annotate,
@@ -26,7 +27,7 @@ from varidex import (
 from varidex.config import Config
 from varidex.judge import JudgeError, judge_genome
 from varidex.rules import rulebook
-from varidex.run_folder import RunFolder
+from varidex.run_folder import STEP_FILE, RunFolder, StepError
 
 Key = tuple[str, int, str, str]
 BOOK = rulebook.load()
@@ -213,6 +214,11 @@ def test_mitochondrion(whole_rig: Config, again: RunFolder) -> None:
     for step in ("read", "annotate"):
         for folder in (again.folder / step).glob("*/chrom=chr21"):
             shutil.copytree(folder, folder.with_name("chrom=chrM"), dirs_exist_ok=True)
+        place = again.folder / step / STEP_FILE
+        facts = json.loads(place.read_text("utf-8"))
+        facts["rows"]["evidence/chrM"] = 1
+        place.write_text(json.dumps(facts), "utf-8")
+        list_again(place)
     assert judge_genome(whole_rig, again)
     rows = [
         row
@@ -253,6 +259,7 @@ def test_own_numbers_of_clinvar(
         connection.sql(
             "SELECT old.* REPLACE (each.variation_id AS variation_id) FROM old, each"
         ).write_parquet(path)
+    list_again(Path(path))
     assert judge_genome(whole_rig, again)
     assert "met" not in {state for state, _ in states(again, "PM5")}
 
@@ -321,6 +328,7 @@ def test_a_chromosome_with_no_change(whole_rig: Config, again: RunFolder) -> Non
 def _lose(run: RunFolder) -> None:
     path = run.folder / "annotate" / "gene_facts" / PART
     path.rename(path.with_suffix(".old"))
+    list_again(path)
 
 
 def _double(run: RunFolder) -> None:
@@ -435,7 +443,7 @@ def test_explain_without_an_answer(whole_rig: Config, done: RunFolder) -> None:
     with pytest.raises(explain.ExplainError, match="write a change"):
         explain.explain(done, "chr99-1-A-G")
     new = RunFolder(whole_rig.results_folder, "never-judged")
-    with pytest.raises(explain.ExplainError, match="rules is not done"):
+    with pytest.raises(StepError, match="rules is not done"):
         explain.explain(new, "chr21-1-A-G")
 
 

@@ -2,10 +2,10 @@
 """The folder of one run: `<results>/<run-id>/<step>/<table>/chrom=<c>/part.parquet`.
 
 A step writes into a temporary folder. When the step ends, `step.json` goes in and the
-folder gets its real name. So a step is done when its `step.json` exists.
+folder gets its real name. `step.json` lists each file of the step. So a step is done
+when its `step.json` exists and the files are still the ones of the list.
 """
 
-import hashlib
 import json
 import os
 import re
@@ -21,6 +21,7 @@ from typing import Any
 
 import duckdb
 
+from varidex import program, step_files
 from varidex.places import git_tree_of
 
 FOLDER_MODE = 0o700
@@ -28,7 +29,8 @@ FILE_MODE = 0o600
 STEP_FILE = "step.json"
 PART_FILE = "part.parquet"
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
-CHUNK = 1 << 20
+# A message names so many files at most.
+NAMED = 3
 
 
 class RunFolderError(Exception):
@@ -64,21 +66,14 @@ class Fingerprint:
         tools: Version of each tool.
         databases: Version of each database.
         rules_version: Version of the rules file, or None for a step without rules.
+        program: SHA-256 over the files of this program that can change a result.
     """
 
     inputs: Mapping[str, str]
     tools: Mapping[str, str]
     databases: Mapping[str, str] = field(default_factory=dict)
     rules_version: str | None = None
-
-
-def checksum(path: Path) -> str:
-    """Return the SHA-256 of a file. It reads the file in small parts."""
-    total = hashlib.sha256()
-    with path.open("rb") as file:
-        while chunk := file.read(CHUNK):
-            total.update(chunk)
-    return total.hexdigest()
+    program: str = field(default_factory=program.checksum)
 
 
 def check_results_folder(folder: Path) -> Path:
@@ -187,7 +182,10 @@ class RunFolder:
         check_results_folder(self.folder)
 
     def step_facts(self, step: str) -> dict[str, Any] | None:
-        """Return `step.json` of a step, or None when the step is not done."""
+        """Return `step.json` of a step, or None when there is none.
+
+        It does not look at the files of the step. `finished` does that.
+        """
         try:
             text = (self.folder / _safe(step, "step") / STEP_FILE).read_text("utf-8")
             facts = json.loads(text)
@@ -196,9 +194,42 @@ class RunFolder:
         return facts if isinstance(facts, dict) else None
 
     def is_done(self, step: str, now: Fingerprint) -> bool:
-        """Tell if a step is done with the same inputs, tools, databases and rules."""
+        """Tell if a step is done for the same facts and still has each of its files."""
         facts = self.step_facts(step)
-        return facts is not None and facts.get("depends_on") == asdict(now)
+        return (
+            facts is not None
+            and facts.get("depends_on") == asdict(now)
+            and not self._changed(step, facts)
+        )
+
+    def _changed(self, step: str, facts: Mapping[str, Any]) -> list[str]:
+        """Name each file of a step that is not as `step.json` lists it."""
+        return step_files.differences(
+            self.folder / step, STEP_FILE, facts.get("files", {})
+        )
+
+    def finished(self, step: str) -> dict[str, Any]:
+        """Return `step.json` of a step whose result another step or a page can use.
+
+        Raises:
+            StepError: The step is not done, another program made it, or one of its
+                files is absent, new or changed.
+        """
+        facts = self.step_facts(step)
+        if facts is None:
+            raise StepError(f"the step {step} is not done")
+        if facts.get("depends_on", {}).get("program") != program.checksum():
+            raise StepError(
+                f"another version of this program did the step {step}. Do it again"
+            )
+        if changed := self._changed(step, facts):
+            names = ", ".join(changed[:NAMED])
+            more = ", and more" if len(changed) > NAMED else ""
+            raise StepError(
+                f"the step {step} has files that are absent, new or changed: {names}"
+                f"{more}. Do the step again"
+            )
+        return facts
 
     def _clean_up(self, step: str, target: Path) -> None:
         """Remove what a dead run left behind for this step."""
@@ -241,10 +272,12 @@ class RunFolder:
             counts = _count_rows(work)
             if not counts:
                 raise RunFolderError(f"the step {step} wrote no table")
+            _make_private(work)
             facts = {
                 "step": step,
                 "depends_on": asdict(now),
                 "facts": writer.facts,
+                "files": step_files.make_list(work, STEP_FILE),
                 "jobs": writer.jobs,
                 "rows": counts,
                 "rows_total": sum(counts.values()),
@@ -253,7 +286,7 @@ class RunFolder:
             }
             text = json.dumps(facts, indent=2, sort_keys=True) + "\n"
             (work / STEP_FILE).write_text(text, "utf-8")
-            _make_private(work)
+            (work / STEP_FILE).chmod(FILE_MODE)
             if target.exists():
                 target.rename(old)
             work.rename(target)

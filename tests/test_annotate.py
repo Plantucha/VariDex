@@ -10,12 +10,13 @@ from typing import Any
 
 import duckdb
 import pytest
+from judged import list_again
 
 from varidex import annotate, annotate_sql, cli, config, databases, fastvep, reader
 from varidex.annotate import AnnotateError, annotate_genome
 from varidex.config import Config
 from varidex.databases import DatabaseError
-from varidex.run_folder import RunFolder
+from varidex.run_folder import RunFolder, StepError
 
 Key = tuple[str, int, str, str]
 
@@ -180,6 +181,7 @@ def _rewrite(path: Path, columns: str, rows: str = "true") -> None:
         found = connection.read_parquet(str(path)).select(columns).filter(rows)
         found.to_table("copy")
         connection.table("copy").write_parquet(str(path))
+    list_again(path)
 
 
 @pytest.mark.parametrize(
@@ -324,11 +326,13 @@ def test_absent_database_and_absent_step(
     with pytest.raises(DatabaseError, match="database gencc: absent"):
         annotate_genome(settings, done)
     run = RunFolder(whole_rig.results_folder, "nothing")
-    with pytest.raises(AnnotateError, match="the step read is not done"):
+    with pytest.raises(StepError, match="the step read is not done"):
         annotate_genome(whole_rig, run)
     shutil.copytree(done.folder / "read", run.folder / "read")
     shutil.rmtree(run.folder / "read" / "changes" / "chrom=chrX")
-    with pytest.raises(AnnotateError, match="lost its table for chrX"):
+    with pytest.raises(
+        StepError, match=r"absent.*: changes/chrom=chrX/part\.parquet\. Do"
+    ):
         annotate_genome(whole_rig, run)
 
 
