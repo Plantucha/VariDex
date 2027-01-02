@@ -12,9 +12,10 @@ on:
 permissions:
   contents: read
 
+# No run stops another one. `tools/land.py` refuses a head with a stopped check.
 concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  group: checks-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   checks:

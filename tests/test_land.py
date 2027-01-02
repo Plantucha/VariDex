@@ -132,6 +132,17 @@ def test_green_head_merges(state: State, capsys: pytest.CaptureFixture[str]) -> 
     assert f"MERGED {HEAD}" in capsys.readouterr().out
 
 
+def test_another_head_does_not_merge(
+    state: State, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """With --head, only the commit that a reader saw can merge."""
+    github = FakeGitHub(state)
+    assert land.main(["5", "--head", OLD], github) == 1
+    assert f"the head commit is not {OLD}" in capsys.readouterr().out
+    assert github.merges == []
+    assert land.main(["5", "--head", HEAD], github) == 0
+
+
 def _pull(**changes: Any) -> Callable[[State], None]:  # noqa: ANN401
     return lambda state: state["pull"].update(changes)
 

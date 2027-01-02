@@ -88,6 +88,11 @@ file = "tests/test_genome_guard.py"
 names = ["clean_git"]
 
 [[group]]
+reason = "Pytest gives this to a test, which needs only what it prepares."
+file = "tests/test_walk.py"
+names = ["clean_git"]
+
+[[group]]
 reason = "Pytest runs this before each test."
 file = "tests/test_get_db.py"
 names = ["no_wait"]

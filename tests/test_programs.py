@@ -48,10 +48,19 @@ CALLS: dict[str, tuple[list[str], int, str]] = {
         2,
         "not compared: the folder of the run does not exist",
     ),
+    "reader_accept": (["1", "a" * 40], 2, "COULD NOT LOOK: GitHub refused "),
     "rig_check": (
         ["--config", "gone", "--public", "gone", "--out", "gone"],
         2,
         "a test could not look: |the working tree has changes: ",
+    ),
+    "walk": (
+        [
+            *("--clone", "gone", "--state", "empty/new", "--config", "gone"),
+            *("--public", "gone", "--tell", "gone"),
+        ],
+        1,
+        "NotADirectoryError",
     ),
 }
 

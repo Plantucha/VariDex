@@ -55,3 +55,6 @@ The text of ACGS 2024 v1.2 is not ours, so it is not in the repository. Get it f
 `tools/words.py` holds the writing rules that the check `words` uses.
 `tools/workflow_steps.py` reads the commands of the workflows for the check `gates`.
 `tools/known-names.toml` gives a reason for each name that no code uses. `typos.toml` holds the short forms.
+
+Vulture compares names over all files. So it does not see a function that only its own test uses, or one with a common name.
+Each tool gets its settings by name, so a second settings file changes nothing. `tests/test_gates.py` proves it.

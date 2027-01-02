@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Merge a pull request, only when each check of its exact head commit is green.
 
-    land.py PR [--check-only] [--rig-results DIR]
+    land.py PR [--check-only] [--head COMMIT] [--rig-results DIR]
 
-GitHub offers no required checks for a private repository on this plan, so this tool is
-the gate. Exit 0: merged, or ready with --check-only. Exit 1: refused. Exit 2: the tool
-could not look. Exit 3: merged, but the guard refuses the text of the merge commit.
+GitHub asks for green checks too. This tool also looks at the texts, at the author
+address and at the full-size tests, so it is the only way to merge. Exit 0: merged, or
+ready with --check-only. Exit 1: refused. Exit 2: the tool could not look. Exit 3:
+merged, but the guard refuses the text of the merge commit.
 """
 
 from __future__ import annotations
@@ -24,10 +25,12 @@ import guard_rules
 
 REQUIRED = ("checks",)
 BASE = "main"
+REPOSITORY = "Plantucha/VariDex"
 ACTIONS_APP = "github-actions"
 PAGE = 100
 RIG_VARIABLE = "VARIDEX_RIG_RESULTS"
 # A change below one of these starts needs the full-size tests on a large computer.
+RIG_ABSENT = "this change needs rig_check.py: no result for the head commit"
 RIG_PATHS = (
     "src/varidex/read",
     "src/varidex/annotat",
@@ -54,11 +57,14 @@ JUDGE_PATHS = (
     "tools/known-names.toml",
     "tools/land.py",
     "tools/measure.py",
+    "tools/reader_accept.py",
     "tools/reader_compare.py",
     "tools/repeat_run.py",
     "tools/rig_check.py",
     "tools/tool_compare.py",
     "tools/transcript_compare.py",
+    "tools/walk.py",
+    "tools/walk_git.py",
     "tools/words.py",
     "tools/workflow_steps.py",
     "typos.toml",
@@ -148,13 +154,13 @@ def rig_reasons(paths: list[str], head: str, folder: str | None) -> list[str]:
         text = (Path(folder) / f"{head}.json").read_text(encoding="utf-8")
         result = json.loads(text)
     except (OSError, ValueError):
-        return ["this change needs rig_check.py: no result for the head commit"]
+        return [RIG_ABSENT]
     if result.get("commit") != head or result.get("passed") is not True:
         return ["rig_check.py did not pass on the head commit"]
     return []
 
 
-def _all(api: Api, path: str, key: str | None) -> list[dict[str, Any]]:
+def all_pages(api: Api, path: str, key: str | None) -> list[dict[str, Any]]:
     """Read each page of a list."""
     found: list[dict[str, Any]] = []
     page = 1
@@ -191,14 +197,14 @@ def look(
     behind = api(f"{base}/compare/{BASE}...{head}")["behind_by"]
     if behind:
         reasons.append(f"the branch is {behind} commits behind {BASE}")
-    runs = _all(api, f"{base}/commits/{head}/check-runs", "check_runs")
+    runs = all_pages(api, f"{base}/commits/{head}/check-runs", "check_runs")
     reasons.extend(check_reasons(runs, head))
     commit = api(f"{base}/commits/{head}")
     reasons.extend(f"head commit: {rule}" for rule in guard_reasons(commit))
     status = api(f"{base}/commits/{head}/status")
     if status["total_count"] and status["state"] != "success":
         reasons.append(f"a commit status is {status['state']}")
-    files = _all(api, f"{base}/pulls/{number}/files", None)
+    files = all_pages(api, f"{base}/pulls/{number}/files", None)
     if len(files) != pull["changed_files"]:
         raise CannotLookError("the list of changed files is not complete")
     paths = [file["filename"] for file in files]
@@ -247,13 +253,16 @@ def main(argv: list[str] | None = None, api: Api = gh_api) -> int:
     parser = argparse.ArgumentParser(description="Merge a checked pull request.")
     parser.add_argument("number", type=int)
     parser.add_argument("--check-only", action="store_true")
-    parser.add_argument("--repository", default="Plantucha/VariDex")
+    parser.add_argument("--head", help="merge only while this is the head commit")
+    parser.add_argument("--repository", default=REPOSITORY)
     parser.add_argument("--rig-results", default=os.environ.get(RIG_VARIABLE))
     options = parser.parse_args(argv)
     try:
         head, reasons = look(
             api, options.repository, options.number, options.rig_results
         )
+        if options.head not in {None, head}:
+            reasons.append(f"the head commit is not {options.head}")
         for reason in reasons:
             print(f"REFUSED {head[:12]}: {reason}")
         if reasons:
