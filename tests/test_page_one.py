@@ -335,6 +335,19 @@ def test_clinvar_and_papers(book: Book) -> None:
     assert not only(bare, TEXTS("one.papers_note"))
 
 
+def test_why_two_classes_differ(book: Book) -> None:
+    """The page says why the classes differ, and that uncertain is not harmless."""
+    seen = set()
+    for row in rows(book):
+        said = parts(book, row)
+        kind = (bool(row["differs"]), row["class"] == "uncertain")
+        seen.add(kind)
+        words = (TEXTS("one.differ"), TEXTS("card.not_harmless"))
+        there = tuple(only(said, one) for one in words)
+        assert there == kind, row["change"]
+    assert {one for one, _ in seen} == {one for _, one in seen} == {True, False}
+
+
 def test_long_lists_stay_closed(book: Book, monkeypatch: pytest.MonkeyPatch) -> None:
     """The first entries stand on the page. The others stay behind one line."""
     monkeypatch.setattr(one, "ENTRIES", 1)
