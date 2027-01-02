@@ -187,7 +187,8 @@ def _clinvar(one: Change) -> Iterator[Html]:
     if one.row["clinvar"] is None:
         yield tag("p", texts("one.clinvar_none"))
         return
-    yield tag("p", texts("one.clinvar_own"), cls="soft")
+    stars = reasons.number(one.book.results.rulebook.limits["clinvar.stars"].value)
+    yield tag("p", texts("one.clinvar_own", clinvar_stars=stars), cls="soft")
     yield from _entries(one)
     yield from _papers(one)
 
