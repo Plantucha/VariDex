@@ -15,7 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # A change can make a loop that fills the memory.
 MEMORY_KB = 6_000_000
-START = f'ulimit -d {MEMORY_KB} && exec "$@"'
+# DuckDB starts five threads for each core, and each thread reserves a stack. With
+# 8 MB for each one, a computer with 24 cores came near the limit without a change.
+STACK_KB = 2_048
+START = f'ulimit -s {STACK_KB} && ulimit -d {MEMORY_KB} && exec "$@"'
 LATE_CODE = -1
 # Each copy has one commit, and its time is always the same. Git asks for a name.
 FIRST_DAY = "2027-01-01T00:00:00Z"
@@ -45,6 +48,9 @@ class Tree:
             "PYTHONPATH": os.pathsep.join(paths),
             "PYTHONPYCACHEPREFIX": str(self.folder / "bytecode"),
             "TMPDIR": str(place),
+            # The same made-up input each time, so each change gets the same test.
+            # This word also leaves out the search for the shortest input that fails.
+            "VARIDEX_TEST_ORDER": "fixed",
         }
         if data is not None:
             known["COVERAGE_FILE"] = str(data)

@@ -101,3 +101,8 @@ names = ["clean_git"]
 reason = "Pytest runs this before each test."
 file = "tests/test_get_db.py"
 names = ["no_wait"]
+
+[[group]]
+reason = "Pytest calls these by their names, before and after the tests."
+file = "tests/conftest.py"
+names = ["pytest_collection_modifyitems", "pytest_terminal_summary"]

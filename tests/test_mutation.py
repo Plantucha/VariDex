@@ -424,3 +424,16 @@ def test_copy_has_one_commit(project: Path, tmp_path: Path) -> None:
     }
     assert [line.split()[1][:10] for line in said] == ["2027-01-01"]
     assert (project / FILE).is_file()
+
+
+def test_limits_of_a_copy(tmp_path: Path) -> None:
+    """The tests of a copy have a small stack and a limit for the memory."""
+    tests = tmp_path / "files" / "tests"
+    tests.mkdir(parents=True)
+    (tests / "test_a.py").write_text(
+        "import resource as r\n\n\ndef test_a() -> None:\n"
+        f"    assert r.getrlimit(r.RLIMIT_STACK)[0] == {2 * 1024**2}\n"
+        f"    assert r.getrlimit(r.RLIMIT_DATA)[0] == {6_000_000 * 1024}\n",
+        encoding="utf-8",
+    )
+    assert Tree(tmp_path).run(["tests/test_a.py"], 60)[0] == 0

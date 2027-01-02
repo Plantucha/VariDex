@@ -64,6 +64,9 @@ def _path(found: Mapping[str, Any], key: str) -> Path:
     value = found[key]
     if not isinstance(value, str) or not Path(value).is_absolute():
         raise ConfigError(f"{key} must be a complete path that starts with /")
+    # TOML can hold this character, and no system accepts it in a name.
+    if "\0" in value:
+        raise ConfigError(f"{key} holds the character NUL")
     return Path(value)
 
 
@@ -81,7 +84,8 @@ def parse(text: str) -> Config:
     """
     try:
         found = tomllib.loads(text)
-    except tomllib.TOMLDecodeError as error:
+    # A number with too many digits is another ValueError, and deep lists are the last.
+    except (ValueError, RecursionError) as error:
         raise ConfigError("the file is not correct TOML") from error
     _check_keys(found, Config, "")
     tools = found["tools"]

@@ -18,6 +18,8 @@ class Gene:
 
     def __init__(self, *exons: str, start: int, stop: int) -> None:
         """Put the exons on a chromosome. `stop` is the last letter of the stop."""
+        words = ", ".join(map(repr, exons))
+        self._said = f"Gene({words}, start={start}, stop={stop})"
         self.text = PAD + INTRON.join(exons) + PAD
         self.exons, place = [], len(PAD) + 1
         for exon in exons:
@@ -29,6 +31,10 @@ class Gene:
         self.row = Transcript(
             "T1", True, tuple(self.exons), self.at(start), self.at(stop)
         )
+
+    def __repr__(self) -> str:
+        """Give the call that makes this gene, for the text of a red test."""
+        return self._said
 
     def at(self, place: int) -> int:
         """Give the place on the chromosome."""
@@ -52,6 +58,12 @@ class Gene:
 def plain(text: str = PLAIN, start: int = 5) -> Gene:
     """Give a gene with one exon. One letter stands after the stop."""
     return Gene(text, start=start, stop=len(text) - 2)
+
+
+def test_red_test_shows_the_gene() -> None:
+    """A person can make the same gene again from the text of a red test."""
+    gene = Gene("CCATG", "GCATAAC", start=2, stop=10)
+    assert repr(gene) == "Gene('CCATG', 'GCATAAC', start=2, stop=10)"
 
 
 def test_letters_before_the_start_in_two_exons() -> None:

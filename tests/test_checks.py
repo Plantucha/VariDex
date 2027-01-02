@@ -126,22 +126,9 @@ def test_tests_check(
     """A failed test, a test that was left out and no test at all are red."""
     monkeypatch.setattr(checks, "ROOT", tmp_path)
     test = f"import pytest\n\n\ndef test_a():\n{body}" if body else "import pytest\n"
-    (tmp_path / "test_a.py").write_text(test, encoding="utf-8")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_a.py").write_text(test, encoding="utf-8")
     (tmp_path / checks.SETTINGS).write_text("", encoding="utf-8")
-
-    def run(name: str, *args: str) -> None:
-        words = [word for word in args if not word.startswith("--cov")]
-        done = subprocess.run(
-            [sys.executable, "-m", name, *words, "-p", "no:cacheprovider", "test_a.py"],
-            cwd=tmp_path,
-            capture_output=True,
-            check=False,
-        )
-        if done.returncode:
-            raise checks.CheckError(f"exit code {done.returncode}")
-
-    monkeypatch.setattr(checks, "_module", run)
-    monkeypatch.setattr(checks, "ROOT", tmp_path)
     if word is None:
         assert checks.check_tests() == "1 tests"
     else:

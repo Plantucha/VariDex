@@ -5,6 +5,7 @@ The text that bcftools prints on an error can name a place or a letter of the ge
 So no error here repeats it.
 """
 
+import re
 import subprocess
 import tempfile
 from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -106,12 +107,13 @@ def read_header(bcftools: Path, genome: Path) -> Header:
     """Read the header of the genome file."""
     contigs: dict[str, int | None] = {}
     samples = 0
-    for line in _run([bcftools, "view", "-h", genome]).splitlines():
+    for line in _run([bcftools, "view", "-h", genome]).split("\n"):
         if line.startswith(CONTIG_START):
             pairs = line.removeprefix(CONTIG_START).rstrip(">").split(",")
             facts = dict(pair.partition("=")[::2] for pair in pairs)
             length = facts.get("length", "")
-            contigs[facts.get("ID", "")] = int(length) if length.isdigit() else None
+            usual = re.fullmatch("[0-9]{1,18}", length)
+            contigs[facts.get("ID", "")] = int(length) if usual else None
         elif line.startswith("#CHROM"):
             samples = len(line.split("\t")[SAMPLE_COLUMN:])
     return Header(contigs, samples)
@@ -192,7 +194,8 @@ def with_index(genome: Path, index: Path) -> str:
 def count_rows(bcftools: Path, genome: Path, index: Path) -> dict[str, int]:
     """Return the rows of each contig, in the order of the file, from the index."""
     text = _run([bcftools, "index", "--stats", with_index(genome, index)])
-    rows = (line.split("\t") for line in text.splitlines())
+    # A name can hold an odd character that `splitlines` would take as the line end.
+    rows = (line.split("\t") for line in text.split("\n") if line)
     return {row[0]: int(row[2]) for row in rows}
 
 

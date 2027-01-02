@@ -41,8 +41,23 @@ def test_example_is_correct() -> None:
         ("gb = 8.0", f"gb = {'9' * 400}", "memory_limit_gb must"),
         ('"/data/made-up/genome', '"data/made-up/genome', "genome_file must"),
         ('"/opt/made-up/bin/java"', "5", "java must"),
+        ('"/data/made-up/genome', r'"/data/made-up/\u0000genome', "genome_file holds"),
         ("workers = 4", "workers = ", "not correct TOML"),
+        ("workers = 4", f"workers = {'9' * 5000}", "not correct TOML"),
+        ("workers = 4", f"workers = {'[' * 3000}", "not correct TOML"),
+        # The oldest Python 3.13 reads such a deep name, and then the key is unknown.
+        ("workers = 4", f"{'a.' * 3000}a = 4", "not correct TOML|unknown key a$"),
         ("workers = 4", "workers = 4\nsex_chromosomes = 'X'", "sex_chromosomes must"),
+        (
+            "workers = 4",
+            "workers = 4\nsex_chromosomes = 'XXXX'",
+            "sex_chromosomes must",
+        ),
+        (
+            "workers = 4",
+            "workers = 4\nsex_chromosomes = 'XXXY'",
+            "sex_chromosomes must",
+        ),
     ],
 )
 def test_wrong_file(old: str, new: str, word: str) -> None:
