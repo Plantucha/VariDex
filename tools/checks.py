@@ -25,6 +25,7 @@ from xml.etree import ElementTree
 
 import repeat_run
 import words
+import workflow_steps
 
 ROOT = Path(__file__).resolve().parents[1]
 CODE_LINES = 500
@@ -38,8 +39,7 @@ COVERED = ("src/varidex/*.py", "tools/*.py")
 LEFT_OUT_LINES = 0
 # The last test run writes its report here. The check of the gates reads it.
 REPORT = "build/tests.xml"
-WORKFLOWS = ".github/workflows/*.yml"
-GATE = re.compile(r"python3? tools/(\w+\.py) (\w+)")
+WORKFLOWS = (".github/workflows/*.yml", ".github/workflows/*.yaml")
 # The test that plants a fault for each gate. The name of the gate is its parameter.
 PROOF = re.compile(r"test_gate_finds_its_fault\[(.+)\]")
 PAGE = "src/varidex/page"
@@ -209,8 +209,12 @@ def check_tests() -> str:
 
 def gates() -> set[str]:
     """Name each gate: what CI starts, each check here, each hook and the merge."""
-    texts = [(ROOT / name).read_text(encoding="utf-8") for name in files(WORKFLOWS)]
-    in_ci = {" ".join(found) for text in texts for found in GATE.findall(text)}
+    names = files(*WORKFLOWS)
+    texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in names}
+    try:
+        in_ci = workflow_steps.read_gates(texts)
+    except workflow_steps.WorkflowError as error:
+        raise CheckError(str(error)) from error
     checks = {f"checks.py {name}" for name in CHECKS}
     if left := sorted(checks - in_ci):
         raise CheckError(f"CI does not run {', '.join(left)}")

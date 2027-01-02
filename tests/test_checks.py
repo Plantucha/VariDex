@@ -10,6 +10,7 @@ from conftest import Git
 
 import checks
 import repeat_run
+import workflow_steps
 
 GOOD = '"""Made up."""\n\n\ndef one() -> int:\n    """Return one."""\n    return 1\n'
 PLANTS = {
@@ -135,9 +136,11 @@ def _proof(name: str, inside: str = "") -> str:
 def test_gates(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A gate with no proof is red: a check, a step of CI, a hook, or the merge."""
     monkeypatch.setattr(checks, "CHECKS", {"format": checks.check_format})
+    monkeypatch.setattr(workflow_steps, "SETUP", ())
+    start = "on:\n  pull_request:\njobs:\n  one:\n    steps:\n      - run: "
     for name, text in (
-        (".github/workflows/a.yml", "- run: python tools/checks.py format\n"),
-        (".github/workflows/b.yml", "    python3 tools/new.py look x\n"),
+        (".github/workflows/a.yml", f"{start}python tools/checks.py format\n"),
+        (".github/workflows/b.yaml", f"{start}python3 tools/new.py look\n"),
         ("tools/hooks/pre-commit", "exit 0\n"),
     ):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
@@ -158,8 +161,11 @@ def test_gates(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         checks.check_gates()
 
 
-def test_each_check_runs_in_ci(root: Path) -> None:
-    """A check that no workflow starts is red."""
+def test_each_check_runs_in_ci(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A check that no workflow starts is red, and so is a command with no list."""
+    with pytest.raises(checks.CheckError, match="no workflow uses the set-up"):
+        checks.gates()
+    monkeypatch.setattr(workflow_steps, "SETUP", ())
     with pytest.raises(checks.CheckError, match=r"CI does not run checks\.py coverage"):
         checks.gates()
 
