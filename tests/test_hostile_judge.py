@@ -86,6 +86,8 @@ def cases(draw: st.DrawFn) -> Case:
     codons = draw(st.lists(CODONS, min_size=4, max_size=60))
     front = draw(st.text("ACGT", min_size=1, max_size=9))
     back = draw(st.text("ACGT", min_size=1, max_size=9))
+    # A second stop near the first one gives a shorter protein after a lost stop.
+    back = draw(st.sampled_from(["", *sorted(STOPS)])) + back
     text = f"{front}ATG{''.join(codons)}{draw(st.sampled_from(sorted(STOPS)))}{back}"
     edges = draw(st.sets(st.integers(1, len(text) - 1), max_size=3))
     ends = [0, *sorted(edges), len(text)]
@@ -127,9 +129,10 @@ def coding(case: Case, *, changed: bool) -> str:
 
 
 def inside(case: Case) -> bool:
-    """Say whether the change lies in one exon, between the start and the stop."""
+    """Say whether the change lies in one exon, after the start, up to the stop."""
     near = any(a < case.first and case.last < b for a, b in case.gene.exons)
-    return near and case.start_ends < case.first and case.last < case.stop_begins
+    behind = case.stop_begins + 3
+    return near and case.start_ends < case.first < behind and case.last < behind
 
 
 @tries(500)
@@ -174,12 +177,17 @@ def test_protein(case: Case) -> None:
     loss = plus[0]
     if loss.kind == model.NOT_CLEAR:
         return
-    assert (loss.kind == model.SYNONYMOUS) == (old == new)
+    # A letter that equals its neighbour can also come in behind the stop.
+    assert (loss.kind in {model.SYNONYMOUS, model.UTR}) == (old == new)
     if loss.kind == model.MISSENSE:
         pairs = enumerate(zip(old, new, strict=True), 1)
         assert loss.amino_acids == tuple((n, a, b) for n, (a, b) in pairs if a != b)
     if loss.kind == model.IN_FRAME:
         assert loss.length_change == len(new) - len(old)
+    if loss.kind == model.STOP_LOST:
+        assert len(new) > len(old) or new[-1] != "*"
+    if loss.kind == model.STOP_GAINED:
+        assert len(new) < len(old) or loss.decays
     if loss.kind in {model.STOP_GAINED, model.FRAMESHIFT}:
         assert loss.stops is not False or new[-1] != "*"
         assert loss.new_stop in {None, len(new)}
