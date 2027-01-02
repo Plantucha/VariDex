@@ -59,6 +59,17 @@ MAGIC = (
     (257, b"ustar", "tar"),
 )
 
+# A file of Git LFS holds only the address of its content. The content goes out with a
+# push, and no check of this repository reads it.
+POINTER = re.compile(
+    r"^[^\w\n]*version[ \t]+\S{0,99}(?:git-lfs|git-media|hawser)\S{0,99}/spec/"
+    r"|^[^\w\n]*oid[ \t]+sha256:[0-9a-f]{64}\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+# The line of a `.gitattributes` file that lets a program change what git stores.
+ATTRIBUTES = ".gitattributes"
+FILTER = re.compile(r"(?<!\S)filter(?==|\s|$)", re.MULTILINE)
+
 VCF_HEADER = re.compile(
     r"#{2}fileformat\s*=\s*VCF|#CHROM[\s,;]+POS[\s,;]+ID[\s,;]+REF", re.IGNORECASE
 )
@@ -252,6 +263,16 @@ def check_text(text: str) -> list[str]:
     return rules
 
 
+def check_pointer(path: str, text: str) -> list[str]:
+    """Refuse a file that stands for content outside of git, and what makes one."""
+    rules = []
+    if POINTER.search(text):
+        rules.append("pointer: the content of this file stands outside of git")
+    if path.lower().endswith(ATTRIBUTES) and FILTER.search(text):
+        rules.append("pointer: a filter can store another content than the file has")
+    return rules
+
+
 def check_personal(text: str) -> list[str]:
     """Return the rules on paths, e-mail addresses and board numbers."""
     rules = []
@@ -329,6 +350,7 @@ def check_file(path: str, data: bytes, terms: Iterable[str]) -> list[Finding]:
         rules.append(binary_rule or "content: no text")
         return [Finding(where, rule) for rule in rules]
     rules.extend(check_text(text))
+    rules.extend(check_pointer(path, text))
     rules.extend(check_personal(text))
     rules.extend(check_terms(text, terms))
     return [Finding(where, rule) for rule in rules]
