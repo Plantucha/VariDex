@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The step `annotate` gives each carried change its answers, or it stops."""
 
+import hashlib
 import json
 import shutil
 from collections.abc import Callable
@@ -12,11 +13,23 @@ import duckdb
 import pytest
 from judged import list_again
 
-from varidex import annotate, annotate_sql, cli, config, databases, fastvep, reader
+from varidex import (
+    __version__,
+    annotate,
+    annotate_sql,
+    cli,
+    config,
+    databases,
+    fastvep,
+    program,
+    reader,
+    setup_check,
+)
 from varidex.annotate import AnnotateError, annotate_genome
 from varidex.config import Config
 from varidex.databases import DatabaseError
 from varidex.run_folder import RunFolder, StepError
+from varidex.step_files import checksum
 
 Key = tuple[str, int, str, str]
 
@@ -442,6 +455,28 @@ def test_a_chromosome_with_no_change(
             assert not empty.fetchall()
             assert full.fetchall()
             assert (empty.columns, empty.types) == (full.columns, full.types)
+
+
+def test_what_the_step_depends_on(whole_rig: Config, done: RunFolder) -> None:
+    """It names the tables of `read`, each program and each database."""
+    facts = done.step_facts("annotate")
+    assert facts is not None
+    total = hashlib.sha256()
+    for chrom in ("chr21", "chr22", "chrX"):
+        part = done.folder / "read" / "changes" / f"chrom={chrom}" / "part.parquet"
+        total.update(checksum(part).encode())
+    assert facts["depends_on"] == {
+        "inputs": {"changes": total.hexdigest()},
+        "tools": {
+            "varidex": __version__,
+            "fastvep": setup_check.FASTVEP_VERSION,
+            "fastvep_program": checksum(whole_rig.tools.fastvep),
+            "duckdb": setup_check.DUCKDB_VERSION,
+        },
+        "databases": databases.find(whole_rig, annotate.SOURCES).versions,
+        "rules_version": None,
+        "program": program.checksum(),
+    }
 
 
 def test_command(

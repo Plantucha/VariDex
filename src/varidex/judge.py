@@ -354,7 +354,6 @@ def judge_genome(config: Config, run: RunFolder, *, blind: bool = False) -> bool
     Raises:
         JudgeError: A table is not complete, or a database is not the one of the
             step before.
-        StepError: A step before is not done, or its files changed.
         DatabaseError: A database is absent or has another version.
     """
     given = _given(run)

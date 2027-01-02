@@ -322,7 +322,6 @@ def annotate_genome(config: Config, run: RunFolder) -> bool:
 
     Raises:
         AnnotateError: A table is not complete.
-        StepError: The step `read` is not done, or its files changed.
         DatabaseError: A database is absent or has another version.
     """
     changes = _changes(run)
