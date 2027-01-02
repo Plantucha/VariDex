@@ -221,7 +221,7 @@ def test_text_about_a_pointer_passes(text: str) -> None:
 
 @pytest.mark.parametrize("name", [".gitattributes", "docs/.GitAttributes"])
 def test_filter_of_git(name: str) -> None:
-    """A filter is refused in each folder. Other attributes pass, also `-filter`."""
+    """The guard refuses a filter in each folder. Other attributes pass, also `-filter`."""
     for line in ("*.txt filter=lfs -text", "[attr]big filter=x", "* text filter"):
         found = rules(name, f"* text\n{line}\n*.css text\n".encode())
         assert found == [
