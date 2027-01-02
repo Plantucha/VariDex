@@ -201,6 +201,31 @@ def test_blocks(genome: Genome) -> None:
     ]
 
 
+def test_block_without_a_depth(genome: Genome) -> None:
+    """Only a block that gives its depth is read. The other one keeps an empty depth."""
+    block = {"alt": ".", "gt": "0/0"}
+    run = genome.read(
+        genome.row("chr21", 1, **block, info="END=100", cells=".:50:."),
+        genome.row("chr21", 101, **block, info="END=200;MIN_DP=5", cells=".:50:."),
+        genome.row("chr21", 201, **block, mark="FAIL", info="END=300", cells=".:50:."),
+        genome.row("chr21", 301, **block, info="END=12000", cells="7:50:."),
+    )
+    found = [
+        (row["start"], row["state"], row["min_depth"])
+        for row in table(run, "coverage")
+        if row["chrom"] == "chr21"
+    ]
+    assert found == [
+        (1, "not_read", None),
+        (101, "read_pass", 5),
+        (201, "not_read", None),
+        (301, "read_pass", 7),
+    ]
+    total = counts(run)["total"]
+    assert total["bases_without_reads_pass"] == 100
+    assert total["bases_without_reads_fail"] == 100
+
+
 def test_kinds_and_neighbours(genome: Genome) -> None:
     """Long forms have their kind. A neighbour counts up to 2 bases and not at 3."""
     ref = genome.letters["chr21"][499:503]

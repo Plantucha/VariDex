@@ -121,7 +121,8 @@ FROM judged LEFT JOIN near n USING (src_row, allele_no)
 """
 
 # A row with a named form has no row here, also when its genotype is open. Its state is
-# in the table `changes`. So a question about one place asks both tables.
+# in the table `changes`. So a question about one place asks both tables. A block that
+# gives no depth does not show that the machine read it.
 COVERAGE_SQL = """
 CREATE TABLE coverage AS
 WITH covered AS (
@@ -138,7 +139,8 @@ WITH covered AS (
     SELECT s.pos AS first, k.last,
         coalesce(s.min_dp, s.dp) AS min_depth, s.gq AS min_gq,
         CASE
-            WHEN list_contains(s.copies, '.') OR min_depth = 0 THEN 'not_read'
+            WHEN list_contains(s.copies, '.') OR coalesce(min_depth, 0) = 0
+                THEN 'not_read'
             WHEN s.filter = 'PASS' THEN 'read_pass'
             ELSE 'read_fail'
         END AS state,
@@ -159,7 +161,7 @@ WITH rows AS (
     SELECT k.kind = 'reference' AS in_table, k.last - k.pos + 1 AS size,
         list_contains(s.copies, '.') AS open,
         coalesce(s.filter = 'PASS', false) AS pass,
-        coalesce(s.min_dp, s.dp) = 0 AS empty
+        coalesce(s.min_dp, s.dp, 0) = 0 AS empty
     FROM kinds k JOIN source s USING (src_row) WHERE k.kind <> 'change'
 )
 SELECT

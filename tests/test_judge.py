@@ -403,6 +403,20 @@ def test_command(
     assert "write a change as chr1-12345-A-G" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    ("answer", "text"),
+    [
+        (True, "het"),
+        (False, "het, the reader marks this row as not sure"),
+        (None, "het, the file does not say if the reader is sure of this row"),
+    ],
+)
+def test_explain_how_sure_the_reader_is(answer: bool | None, text: str) -> None:
+    """A row with no FILTER word gets its own sentence."""
+    call = {"zygosity": "het", "zygosity_reason": None, "filter_pass": answer}
+    assert explain._calls([call]) == text
+
+
 def test_explain_without_an_answer(whole_rig: Config, done: RunFolder) -> None:
     """A change that the person does not carry, and a step that is not done."""
     for change in ("chr21-1-A-G", "chr1-1-A-G"):
