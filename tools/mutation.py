@@ -194,11 +194,12 @@ def read_tests(trees: queue.Queue[Tree], processes: int) -> list[KnownTest]:
                 [name], 600, f"--cov={SOURCE}", "--cov-report=", data=data
             )
             seconds = time.monotonic() - start
-            if code != 0:
-                raise CannotLookError(f"{name} fails with no change:\n{text[-3000:]}")
-            return KnownTest(name, seconds, _read_lines(data, tree.folder / "files"))
+            lines = _read_lines(data, tree.folder / "files") if code == 0 else {}
         finally:
             trees.put(tree)
+        if code != 0:
+            raise CannotLookError(f"{name} fails with no change:\n{text[-3000:]}")
+        return KnownTest(name, seconds, lines)
 
     names = sorted(
         str(path.relative_to(ROOT))

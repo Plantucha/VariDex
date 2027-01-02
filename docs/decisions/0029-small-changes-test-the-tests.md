@@ -16,7 +16,7 @@ entry again. It is red when a test finds the change now, or when the program has
 
 **It is never green without a look:**
 - It first changes `quality.py` in a known way, and a test must find this change. It does the same with no change, and
-  each test must pass. Both are repeated at the end.
+  each test must pass. It does both again at the end.
 - A change that it had no time to test makes it red. So does a test file that fails before a change.
 - A change that makes the tests too slow counts as found, and the output counts it apart.
 
