@@ -25,7 +25,7 @@ import duckdb
 
 from database_folder import BuildError, new_folder, write_source
 from varidex.reference import OPEN_LETTERS
-from varidex.run_folder import checksum
+from varidex.step_files import checksum
 
 # GIAB stratifications: our word for the region, and the end of the file name.
 REGION_FILES = {

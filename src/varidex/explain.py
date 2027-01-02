@@ -122,13 +122,12 @@ def explain(run: RunFolder, name: str) -> str:
 
     Raises:
         ExplainError: The name is not a change, or the run does not have it.
+        StepError: The step `rules` is not done, or its files changed.
     """
     match = CHANGE.fullmatch(name)
     if match is None or match[1] not in MAIN_CONTIGS:
         raise ExplainError("write a change as chr1-12345-A-G")
-    facts = run.step_facts(judge.STEP)
-    if facts is None:
-        raise ExplainError("the step rules is not done")
+    facts = run.finished(judge.STEP)
     parts = {
         table: run.folder / judge.STEP / table / f"chrom={match[1]}" / PART_FILE
         for table in judge.ORDER

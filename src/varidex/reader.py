@@ -12,7 +12,8 @@ from varidex.config import Config
 from varidex.read_source import MAIN_CONTIGS, ReadError
 from varidex.read_tables import Job, make_tables
 from varidex.reference import read_contigs
-from varidex.run_folder import Fingerprint, RunFolder, StepWriter, checksum
+from varidex.run_folder import Fingerprint, RunFolder, StepWriter
+from varidex.step_files import checksum
 
 STEP = "read"
 TABLES = ("changes", "coverage", "quality")

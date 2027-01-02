@@ -457,3 +457,17 @@ unit = 'of_chromosome'
 old = 'name, strand == "+", tuple(zip(firsts, lasts, strict=True)), first, last'
 new = 'name, strand == "+", tuple(zip(firsts, lasts, strict=False)), first, last'
 reason = "Both sides have the same length for each input. The argument is a second guard."
+
+[[change]]
+file = 'src/varidex/step_files.py'
+unit = 'CHUNK'
+old = 'CHUNK = 1 << 20'
+new = 'CHUNK = 1 << 21'
+reason = "The checksum is the same for each size of the part that it reads."
+
+[[change]]
+file = 'src/varidex/step_files.py'
+unit = 'CHUNK'
+old = 'CHUNK = 1 << 20'
+new = 'CHUNK = 2 << 20'
+reason = "The checksum is the same for each size of the part that it reads."

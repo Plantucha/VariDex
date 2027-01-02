@@ -5,7 +5,8 @@ Scope: one person's whole genome, GRCh38, on one computer.
 ## Flow
 `1 read -> 2 annotate -> 3 filter and rules -> 4 page`, then `6 medicines`, `7 options`. No stage has the number 5.
 
-Each step writes Parquet files per chromosome into a run folder. A step is done when its `step.json` exists.
+Each step writes Parquet files per chromosome into a run folder. A step is done when its `step.json` exists
+and each file is still as that file lists it.
 When a check of counts stops a step, the screen names the check, and `<step>.faults.json` of the run has the numbers.
 A run that stops goes on from the last finished step. A changed input, tool or rules file makes it run again.
 

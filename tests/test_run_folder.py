@@ -10,7 +10,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from varidex import run_folder
+from varidex import run_folder, step_files
 from varidex.run_folder import Fingerprint, RunFolder, RunFolderError
 
 NOW = Fingerprint({"genome": "a1"}, {"bcftools": "1.25"}, {"clinvar": "1"}, "3")
@@ -203,5 +203,5 @@ def test_checksum(tmp_path: Path) -> None:
     done = subprocess.run(
         ["sha256sum", str(path)], capture_output=True, text=True, check=True
     )
-    assert run_folder.checksum(path) == done.stdout.split()[0]
+    assert step_files.checksum(path) == done.stdout.split()[0]
     assert json.dumps(dataclasses.asdict(NOW))

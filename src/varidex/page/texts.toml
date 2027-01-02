@@ -16,7 +16,7 @@ foot = "This page is on your computer only. It sends nothing out. It gives no me
 [server]
 fault = "page: a request stopped with {kind}"
 open = "page: open this address in a browser on this computer. Press Ctrl+C to stop."
-not_ready = "page: the step `{step}` of this run is not done"
+not_ready = "page: this run is not ready: {reason}"
 other_database = "page: the run used another version of the database {name}. Do the step again that reads it"
 other_rules = "page: another rules file made this run. Do the step `rules` again"
 
