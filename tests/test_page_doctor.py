@@ -146,7 +146,7 @@ def test_sheet_does_not_tell_of_a_hidden_result(book: Book) -> None:
     closed = sheet(book, number)
     assert "hide" not in closed
     assert HIDDEN not in closed
-    book.results.open(True)
+    book.results.open(on=True)
     assert sheet(book, number) == closed
 
 
@@ -167,7 +167,7 @@ def test_no_finding(book: Book, monkeypatch: pytest.MonkeyPatch) -> None:
     page = doctor.view(book, {})
     assert TEXTS("doctor.none_hidden") in Shown(page).parts
     assert "<form" not in page
-    book.results.open(True)
+    book.results.open(on=True)
     assert TEXTS("doctor.none") in Shown(doctor.view(book, {})).parts
 
 

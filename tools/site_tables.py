@@ -63,7 +63,7 @@ def allele_numbers(
     connection: duckdb.DuckDBPyConnection,
     files: list[Path],
     folder: Path,
-    version: str,
+    _version: str,
     chromosomes: Collection[str] = WITH_MITOCHONDRION,
 ) -> int:
     """Write how many alleles gnomAD read at each position, and the highest numbers.
@@ -133,7 +133,7 @@ def revel(
     connection: duckdb.DuckDBPyConnection,
     files: list[Path],
     folder: Path,
-    version: str,
+    _version: str,
     chromosomes: Collection[str] = CHROMOSOMES,
 ) -> int:
     """Write the REVEL scores. One change can have several, each for its transcripts.
@@ -168,7 +168,7 @@ def alphamissense(
     connection: duckdb.DuckDBPyConnection,
     files: list[Path],
     folder: Path,
-    version: str,
+    _version: str,
     chromosomes: Collection[str] = CHROMOSOMES,
 ) -> int:
     """Write the AlphaMissense scores, for show only."""
@@ -198,7 +198,7 @@ def repeats(
     connection: duckdb.DuckDBPyConnection,
     files: list[Path],
     folder: Path,
-    version: str,
+    _version: str,
     chromosomes: Collection[str] = CHROMOSOMES,
 ) -> int:
     """Write the repeats of the chromosomes. The file of UCSC has no line with names."""

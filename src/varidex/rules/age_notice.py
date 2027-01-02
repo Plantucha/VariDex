@@ -93,7 +93,7 @@ def notice(
         inherited.setdefault(link.disease_id, set()).update(ways([link.inheritance]))
     # Without this line, a gene with no proven disease has "each disease is young".
     if not inherited:
-        return Notice(True, "no_proven_disease")
+        return Notice(needed=True, reason="no_proven_disease")
     rows = list(orphanet)
     related = False
     for disease, mine in inherited.items():
@@ -103,7 +103,7 @@ def notice(
             found = [row for row in rows if mine and mine <= row.ways]
             related = True
         if not any(row.ages for row in found):
-            return Notice(True, "age_not_known")
+            return Notice(needed=True, reason="age_not_known")
         if not all(_young(row) for row in found):
-            return Notice(True, "adult_life_or_one_age_not_known")
-    return Notice(False, "before_adult_life", related)
+            return Notice(needed=True, reason="adult_life_or_one_age_not_known")
+    return Notice(needed=False, reason="before_adult_life", related=related)

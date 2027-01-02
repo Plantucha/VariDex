@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The tables that only the page reads hold what the public files say."""
 
-import datetime
+import datetime as dt
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,7 @@ def test_submissions(made: Path, truth: dict[str, Any]) -> None:
     assert len(found) == 2 * len(entries)
     assert found == sorted(found, key=lambda row: (row[0], row[3]))
     first = [row for row in found if row[3] == "Made-up Laboratory 1"]
-    assert {row[4] for row in first} == {datetime.date(2025, 3, 4)}
+    assert {row[4] for row in first} == {dt.date(2025, 3, 4)}
     assert {row[4] for row in found if row not in first} == {None}
     assert {row[2] for row in found} == {"criteria provided, single submitter"}
     split = {row[0] for row in found if row[1] == "Uncertain significance"}

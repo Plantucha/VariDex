@@ -110,13 +110,13 @@ def check_reasons(runs: list[dict[str, Any]], head: str) -> list[str]:
         runs: Each check result that GitHub holds for the head commit.
         head: The head commit.
     """
-    reasons = []
     mine = [run for run in runs if run["head_sha"] == head]
-    for name in REQUIRED:
-        if not any(
-            run["name"] == name and run["app"]["slug"] == ACTIONS_APP for run in mine
-        ):
-            reasons.append(f"check {name}: absent on the head commit")
+    ours = {run["name"] for run in mine if run["app"]["slug"] == ACTIONS_APP}
+    reasons = [
+        f"check {name}: absent on the head commit"
+        for name in REQUIRED
+        if name not in ours
+    ]
     if len(mine) != len(runs):
         reasons.append("a check result belongs to another commit")
     for run in mine:

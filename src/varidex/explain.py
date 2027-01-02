@@ -41,7 +41,7 @@ def _read(path: Path, change: tuple[str, ...], order: str) -> list[dict[str, Any
     return sorted(rows, key=lambda row: str(row[order]))
 
 
-def _sure(answer: bool | None) -> str:
+def _sure(*, answer: bool | None) -> str:
     """Say what the file says about the quality of the row."""
     if answer is None:
         return ", the file does not say if the reader is sure of this row"
@@ -53,7 +53,7 @@ def _calls(calls: list[Row] | None) -> str:
     words = [
         f"{call['zygosity'] or 'not known'}"
         + (f" ({call['zygosity_reason']})" if call["zygosity_reason"] else "")
-        + _sure(call["filter_pass"])
+        + _sure(answer=call["filter_pass"])
         for call in calls or []
     ]
     return "; ".join(words) or "not known"

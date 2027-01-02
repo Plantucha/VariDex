@@ -210,7 +210,7 @@ def part(book: Book, state: State) -> Html:
     return later(name, book)
 
 
-def view(book: Book, state: State) -> Html:
+def view(book: Book, _state: State) -> Html:
     """Show what the file did not read, and what nobody looked at."""
     texts = book.texts
     heads = [texts(f"unread.kinds.{word}") for word in ("what", "why")]

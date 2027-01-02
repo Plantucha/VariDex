@@ -45,7 +45,7 @@ class Change:
 def _head(one: Change) -> Iterator[Html]:
     """Name the change, its diseases and its two badges."""
     texts, row = one.texts, one.row
-    held = Finding(row, one.gene, copies(row["calls"]), "", False)
+    held = Finding(row, one.gene, copies(row["calls"]), "", first=False)
     gene = row["gene"] or texts("card.no_gene")
     short, long = cards.effect(row, texts)
     yield tag("h1", texts("one.title", gene=gene, effect=short), tabindex="-1")

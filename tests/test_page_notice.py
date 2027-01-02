@@ -70,7 +70,7 @@ def test_switch(book: Book) -> None:
     assert 'data-view="notice" data-back="serious"' in off
     assert 'aria-pressed="false"' in off
     assert "data-hidden" not in off
-    book.results.open(True)
+    book.results.open(on=True)
     on = notice.box(book, "serious")
     assert 'data-view="serious" data-hidden="hide"' in on
     assert 'aria-pressed="true"' in on

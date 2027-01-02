@@ -63,7 +63,7 @@ def read(public: Path, orphanet: Path) -> Facts:
     with path.open(encoding="utf-8", newline="") as file:
         for cells in csv.reader(file):
             # The head of the file has other lines.
-            if len(cells) > 6 and cells[1].startswith("HGNC:"):
+            if cells[6:] and cells[1].startswith("HGNC:"):
                 link = Link(cells[3], cells[4], cells[6], cells[2], "clingen")
                 genes[cells[1]].clingen.append(link)
                 numbers[cells[0]] = cells[1]

@@ -10,7 +10,7 @@ download goes to its own folder `DIR/<day>/<source>/`, and no older one changes.
 """
 
 import argparse
-import datetime
+import datetime as dt
 import json
 import re
 import shutil
@@ -87,7 +87,7 @@ def _is_day(version: str) -> bool:
 
 
 def _today() -> str:
-    return datetime.datetime.now(datetime.UTC).date().isoformat()
+    return dt.datetime.now(dt.UTC).date().isoformat()
 
 
 def newest(source: Source) -> str:
@@ -103,12 +103,12 @@ def newest(source: Source) -> str:
         # A source with no date makes its file at each question.
         date = fetch.head(where["date_of"]).date or _today()
         form = where.get("form", "%Y-%m-%d")
-        return datetime.date.fromisoformat(date).strftime(form)
+        return dt.date.fromisoformat(date).strftime(form)
     found: set[str] = set(re.findall(where["pattern"], fetch.page(where["page"])))
     # A version can have only some of the files: gnomAD 4.1.2 has no exomes.
-    for version in sorted(found, key=_order, reverse=True):
-        if re.fullmatch(r"\d{8}", version):
-            version = f"{version[:4]}-{version[4:6]}-{version[6:]}"
+    for name in sorted(found, key=_order, reverse=True):
+        is_date = re.fullmatch(r"\d{8}", name)
+        version = f"{name[:4]}-{name[4:6]}-{name[6:]}" if is_date else name
         if fetch.is_there(next(files(source, version)).address):
             return version
     raise FetchError(f"{source.name}: the page names no version: {where['page']}")
@@ -267,12 +267,12 @@ class Age:
     state: str
 
 
-def _day_of(folder: Path, version: str) -> datetime.date:
+def _day_of(folder: Path, version: str) -> dt.date:
     """Give the day of a version. A version with no day has the one of our build."""
     if _is_day(version):
-        return datetime.date.fromisoformat(version)
+        return dt.date.fromisoformat(version)
     seconds = (folder / "SOURCE.json").stat().st_mtime
-    return datetime.datetime.fromtimestamp(seconds, datetime.UTC).date()
+    return dt.datetime.fromtimestamp(seconds, dt.UTC).date()
 
 
 def ages(source: Source, databases: Path) -> Iterator[Age]:
@@ -291,7 +291,7 @@ def ages(source: Source, databases: Path) -> Iterator[Age]:
             yield Age(name, "", None, there, ABSENT)
             continue
         ours = max(ready, key=_order)
-        today = datetime.date.fromisoformat(_today())
+        today = dt.date.fromisoformat(_today())
         days = (today - _day_of(databases / f"{name}-{ours}", ours)).days
         # Our day can be later than the one of the source: the day of the download.
         state = CURRENT if _order(ours) >= _order(there) else OLD

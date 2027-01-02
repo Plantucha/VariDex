@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from pathlib import Path
-from xml.etree import ElementTree
+from xml.etree import ElementTree as ET
 
 import duckdb
 
@@ -38,9 +38,9 @@ SUBMISSIONS = {
 PAPERS = ("VariationID", "citation_source", "citation_id")
 
 
-def _disorders(path: Path) -> Iterator[ElementTree.Element]:
+def _disorders(path: Path) -> Iterator[ET.Element]:
     """Give each disease of an Orphanet file."""
-    root = ElementTree.parse(path).getroot()  # noqa: S314 - a whole public file
+    root = ET.parse(path).getroot()  # noqa: S314 - a whole public file
     yield from root.iterfind("DisorderList/Disorder")
 
 
@@ -104,7 +104,10 @@ def orphanet(
 
 
 def gencc_orphanet(
-    connection: duckdb.DuckDBPyConnection, files: list[Path], folder: Path, version: str
+    connection: duckdb.DuckDBPyConnection,
+    files: list[Path],
+    folder: Path,
+    _version: str,
 ) -> int:
     """Write the number at Orphanet of a disease of GenCC, where Orphanet sent it."""
     wanted = ("disease_curie", "submitted_as_disease_id", "submitter_title")
@@ -125,7 +128,10 @@ def gencc_orphanet(
 
 
 def submissions(
-    connection: duckdb.DuckDBPyConnection, files: list[Path], folder: Path, version: str
+    connection: duckdb.DuckDBPyConnection,
+    files: list[Path],
+    folder: Path,
+    _version: str,
 ) -> int:
     """Write who sent each entry of ClinVar, and the papers of each entry.
 

@@ -86,6 +86,7 @@ def _single(
     depth: int = 30,
     quality: int | None = 99,
     counts: tuple[int, int] = (15, 15),
+    *,
     passed: bool = True,
 ) -> Row:
     """Return a row with one changed letter. `letters` is as `C>T`."""
@@ -114,6 +115,7 @@ def _in_gene(
     effect: str,
     genotype: str = "0/1",
     depth: int = 30,
+    *,
     passed: bool = True,
 ) -> Row:
     """Return a row with one changed letter, given in the direction of the gene."""

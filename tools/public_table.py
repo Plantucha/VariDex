@@ -53,12 +53,11 @@ def head(path: Path, start: str) -> list[str]:
         BuildError: No such line is near the start of the file.
     """
     lines: list[str] = []
-    opened = (
+    with (
         gzip.open(path, "rt", encoding="utf-8")
         if is_packed(path)
         else path.open(encoding="utf-8")
-    )
-    with opened as file:
+    ) as file:
         for line in file:
             lines.append(line.rstrip("\r\n"))
             if line.startswith(start):

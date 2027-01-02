@@ -40,7 +40,9 @@ class Builder:
         """Change the text of a file and give it a new checksum."""
         path = self.public / name
         packed = is_packed(path)
-        old = gzip.open(path, "rt").read() if packed else path.read_text()
+        old = (
+            gzip.decompress(path.read_bytes()).decode() if packed else path.read_text()
+        )
         new = change(old)
         assert new != old
         path.write_bytes(gzip.compress(new.encode()) if packed else new.encode())

@@ -35,8 +35,8 @@ def amino_acid(model: Transcript, place: int) -> int | None:
     if not model.coding_first <= place <= model.coding_last:
         return None
     before, inside = 0, False
-    for first, last in model.exons:
-        first, last = max(first, model.coding_first), min(last, model.coding_last)
+    for start, end in model.exons:
+        first, last = max(start, model.coding_first), min(end, model.coding_last)
         inside = inside or first <= place <= last
         if model.plus:
             before += max(0, min(last, place - 1) - first + 1)

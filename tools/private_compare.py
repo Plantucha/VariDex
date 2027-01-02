@@ -200,7 +200,7 @@ def main(arguments: list[str] | None = None) -> int:
     asked = parser.parse_args(arguments)
     try:
         if not asked.run.is_dir():
-            raise CompareError("the folder of the run does not exist")
+            raise CompareError("the folder of the run does not exist")  # noqa: TRY301
         run = RunFolder(asked.run.parent, asked.run.name)
         if asked.kind == "counts":
             lines, code = compare_counts(run, asked.expected)
@@ -208,7 +208,7 @@ def main(arguments: list[str] | None = None) -> int:
             lines, code = compare_chip(run, asked.chip, asked.chain)
     except CompareError as error:
         lines, code = [f"not compared: {error}"], 2
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         # The text of any other error, or its trace, can repeat a path or a row.
         lines, code = [f"not compared: stopped with {type(error).__name__}"], 2
     print("\n".join(lines))

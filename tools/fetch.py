@@ -36,6 +36,7 @@ WAIT = 10
 SMALL_PAGE = 4 << 20
 HERE = "127.0.0.1"
 PART_OF_FILE, ABSENT, WRONG_PART = 206, 404, 416
+SERVER_FAULT = 500  # the lowest number of a fault of the server
 # How a source shows that a file is whole. With neither, a cut file looks whole.
 LENGTH, CHUNKS = "length", "chunks"
 CHUNKED = "chunked"
@@ -206,7 +207,7 @@ def file(
             reason = str(error)
             if error.code == WRONG_PART:
                 part.unlink(missing_ok=True)
-            elif error.code < 500:
+            elif error.code < SERVER_FAULT:
                 break
             continue
         except NO_ANSWER as error:

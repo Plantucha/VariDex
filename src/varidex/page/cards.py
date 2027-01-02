@@ -10,6 +10,8 @@ from varidex.page.results import Finding, Row
 from varidex.page.texts import Texts
 from varidex.rules.disease import Link
 
+SHOWN = 2  # the number of diseases that a card names
+
 
 def head(name: str, texts: Texts) -> Html:
     """Make the head of a view and its first sentence."""
@@ -67,10 +69,10 @@ def named(links: Iterable[Link], texts: Texts) -> str:
     names = list(dict.fromkeys(link.name for link in links))
     if not names:
         return texts("card.no_disease")
-    shown = ", ".join(names[:2])
-    if len(names) <= 2:
+    shown = ", ".join(names[:SHOWN])
+    if len(names) <= SHOWN:
         return shown
-    return texts("card.more_diseases", names=shown, more=len(names) - 2)
+    return texts("card.more_diseases", names=shown, more=len(names) - SHOWN)
 
 
 def name(row: Row) -> str:

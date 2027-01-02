@@ -111,8 +111,8 @@ def test_refused(ask: Ask, local: server.PageServer, heads: dict[str, str]) -> N
     """Another host, another web page and a wrong key get no result."""
     values = {"X_VariDex_Key": "KEY"} | heads
     for name, value in values.items():
-        value = value.replace("KEY", local.key)
-        values[name] = value.replace("PORT", str(local.server_port))
+        text = value.replace("KEY", local.key)
+        values[name] = text.replace("PORT", str(local.server_port))
     got, body = ask("POST", "/view", "{}", **values)
     assert (got.status, body) == (403, b"")
     if "X_VariDex_Key" not in heads:

@@ -203,7 +203,9 @@ def _check_hits(total: dict[str, int]) -> None:
         raise AnnotateError(f"no hit in the whole genome: {', '.join(silent)}")
 
 
-def sites(connection: duckdb.DuckDBPyConnection, folder: Path, has_sites: bool) -> None:
+def sites(
+    connection: duckdb.DuckDBPyConnection, folder: Path, *, has_sites: bool
+) -> None:
     """Make the view `sites` of gnomAD. It is empty for a chromosome without sites.
 
     Args:
@@ -264,7 +266,7 @@ def make_tables(
     )
     connection.execute("DROP TABLE said")
     has_sites = some and job.chrom != MITOCHONDRION
-    sites(connection, job.sites, has_sites)
+    sites(connection, job.sites, has_sites=has_sites)
     make(annotate_sql.EVIDENCE_SQL, has_sites=has_sites)
     make(annotate_sql.CLINVAR_SQL)
     make(annotate_sql.GENE_FACTS_SQL)

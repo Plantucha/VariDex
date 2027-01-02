@@ -16,15 +16,23 @@ from dataclasses import dataclass, field
 GATE = re.compile(r"python3? tools/(\w+\.py \w+)(?: HEAD)?")
 # These commands make the machine ready. They judge nothing, so they need no test.
 SETUP = (
-    "python -m pip install --quiet --require-hashes --only-binary :all:"
-    " -r requirements.lock",
+    (
+        "python -m pip install --quiet --require-hashes --only-binary :all:"
+        " -r requirements.lock"
+    ),
     "python -m pip install --quiet --no-deps --no-build-isolation .",
-    "dpkg --status zlib1g-dev > /dev/null 2>&1"
-    " || sudo apt-get install --quiet --yes zlib1g-dev",
-    'echo "VARIDEX_BCFTOOLS=$(tools/get_bcftools.sh "$RUNNER_TEMP/bcftools")"'
-    ' >> "$GITHUB_ENV"',
-    'echo "VARIDEX_FASTVEP=$(tools/get_fastvep.sh "$RUNNER_TEMP/fastvep")"'
-    ' >> "$GITHUB_ENV"',
+    (
+        "dpkg --status zlib1g-dev > /dev/null 2>&1"
+        " || sudo apt-get install --quiet --yes zlib1g-dev"
+    ),
+    (
+        'echo "VARIDEX_BCFTOOLS=$(tools/get_bcftools.sh "$RUNNER_TEMP/bcftools")"'
+        ' >> "$GITHUB_ENV"'
+    ),
+    (
+        'echo "VARIDEX_FASTVEP=$(tools/get_fastvep.sh "$RUNNER_TEMP/fastvep")"'
+        ' >> "$GITHUB_ENV"'
+    ),
     'echo "VARIDEX_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"',
 )
 # A step runs after a red one. It is left out only when the tools are not there, and

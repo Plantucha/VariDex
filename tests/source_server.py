@@ -98,7 +98,7 @@ def serve() -> Iterator[MadeSource]:
                 stop = made.cut.pop(0) if made.cut else len(rest)
                 self.wfile.write(rest[:stop])
 
-        def log_message(self, format: str, *args: object) -> None:
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002
             """Write nothing."""
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Answer)

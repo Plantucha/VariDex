@@ -47,7 +47,7 @@ def _facts(book: Book) -> Html:
     return tag("div", *shown, cls="facts")
 
 
-def view(book: Book, state: State) -> Html:
+def view(book: Book, _state: State) -> Html:
     """Show the findings to look at first, near the top how many stay hidden."""
     texts, found = book.texts, book.results.findings()
     serious = [one for one in found if one.place == "serious"]

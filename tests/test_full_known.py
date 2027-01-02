@@ -80,8 +80,9 @@ def test_ps1() -> None:
     weaker = replace(SAME, record=6, classes=LIKELY, stars=2)
     assert _ps1(TESTED, weaker, SAME) == _ps1(TESTED, SAME, weaker) == strong
     text = _row("A5G", 6, "Likely_pathogenic")
-    assert _ps1(TESTED, weaker) == f"PS1 met same_amino_acid moderate | {OPEN}" + (
-        f"{text}{splice}"
+    assert (
+        _ps1(TESTED, weaker)
+        == f"PS1 met same_amino_acid moderate | {OPEN}{text}{splice}"
     )
     # Two records are equally good: the lower number stands there.
     later = replace(SAME, record=9)

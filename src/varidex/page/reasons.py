@@ -42,7 +42,7 @@ FACT = re.compile(r"(\w+)=([^,;]+)")
 NOT_USED = "not_used"
 
 
-def number(value: float, share: bool = False) -> str:
+def number(value: float, *, share: bool = False) -> str:
     """Write a number with three digits that count, and a share in percent."""
     shown = value * 100 if share else value
     if shown == int(shown):
@@ -56,7 +56,7 @@ def _value(name: str, text: str) -> str:
     """Write a value of the evidence. The facts of a ClinVar entry stay as they are."""
     if name.startswith("clinvar."):
         return text
-    return number(float(text), name.endswith(SHARES))
+    return number(float(text), share=name.endswith(SHARES))
 
 
 def values(rulebook: Rulebook, evidence: Iterable[Mapping[str, str]]) -> dict[str, str]:
@@ -65,7 +65,7 @@ def values(rulebook: Rulebook, evidence: Iterable[Mapping[str, str]]) -> dict[st
     A value that is absent is not among them. So no text can show it as a number.
     """
     found = {
-        name.replace(".", "_"): number(limit.value, name.endswith(SHARES))
+        name.replace(".", "_"): number(limit.value, share=name.endswith(SHARES))
         for name, limit in rulebook.limits.items()
     }
     for fact in evidence:

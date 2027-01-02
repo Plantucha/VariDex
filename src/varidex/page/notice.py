@@ -17,7 +17,7 @@ def choose(book: Book, state: State) -> None:
     """Open or hide the results when the person pressed one of the buttons."""
     choice = state.get("hidden")
     if isinstance(choice, str) and choice in CHOICES:
-        book.results.open(CHOICES[choice])
+        book.results.open(on=CHOICES[choice])
 
 
 def box(book: Book, view: str) -> Html:

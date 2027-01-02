@@ -139,7 +139,7 @@ def test_saved_table_leaves_the_hidden_change_out(book: Book) -> None:
     """The file holds the hidden change only after the person opened the notice."""
     assert HIDDEN not in str(save(book))
     assert HIDDEN not in str(save(book, genes="on"))
-    book.results.open(True)
+    book.results.open(on=True)
     assert HIDDEN in str(save(book))
     assert HIDDEN in str(save(book, genes="on"))
 

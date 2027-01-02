@@ -50,8 +50,8 @@ def publish(truth: dict[str, Any], tmp_path: Path) -> Publish:
             facts = f"GENEINFO={gene}:1;MC=SO:0000001|{word};ORIGIN=1"
             row = (chrom, pos, str(number), ref, alt, ".", ".", facts)
             reports += "\t".join(row) + "\n"
-            name = (names or {}).get(name, name)
-            named = (str(number), "GRCh38", pos, ref, alt, name)
+            title = (names or {}).get(name, name)
+            named = (str(number), "GRCh38", pos, ref, alt, title)
             summary += "\t".join(named) + "\n"
         folder = tmp_path / "public" / "clinvar"
         folder.mkdir(parents=True, exist_ok=True)
