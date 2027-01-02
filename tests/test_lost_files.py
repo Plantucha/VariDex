@@ -11,7 +11,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from varidex import annotate, explain, judge, program, reader, run_folder, step_files
+from varidex import annotate, explain, judge, program, reader, step_files
 from varidex.config import Config
 from varidex.page import texts
 from varidex.page.book import STEPS, open_run
@@ -103,7 +103,7 @@ def test_the_list(run: RunFolder) -> None:
 def test_the_step_file(run: RunFolder, monkeypatch: pytest.MonkeyPatch) -> None:
     """A person can read it. It names the step and rounds the time."""
     moments = iter((1.0, 3.1234567))
-    monkeypatch.setattr(run_folder.time, "monotonic", lambda: next(moments))
+    monkeypatch.setattr("varidex.run_folder.time.monotonic", lambda: next(moments))
     with run.write_step("read", NOW) as step, duckdb.connect() as connection:
         numbers = connection.table_function("range", [9])
         numbers.write_parquet(str(step.part("chr21", "changes")))
