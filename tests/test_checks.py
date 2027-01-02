@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from conftest import Git
 
+import build_package
 import checks
 import repeat_run
 import workflow_steps
@@ -317,6 +318,17 @@ def test_repeat_when_a_run_does_not_work(
     monkeypatch.setattr(repeat_run, "_start", plant)
     with pytest.raises(repeat_run.DifferentError):
         repeat_run.run_twice()
+
+
+def test_package(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Two builds with the same bytes are green. A build with an error is red."""
+    assert checks.main(["package"]) == 0
+    assert "GREEN package: SHA-256 " in capsys.readouterr().out
+    monkeypatch.setattr(build_package, "BUILD", "raise SystemExit('no build')")
+    assert checks.main(["package"]) == 1
+    assert "RED package: " in capsys.readouterr().out
 
 
 def test_each_run_gets_its_own_hash_seed() -> None:

@@ -33,8 +33,9 @@ def made() -> Iterator[MadeSource]:
 
 @pytest.fixture(autouse=True)
 def no_wait(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Do not wait between two attempts."""
+    """Do not wait between two attempts, and ask for no free room on this disk."""
     monkeypatch.setattr(fetch, "WAIT", 0)
+    monkeypatch.setattr(get_db, "FREE_BYTES", 0)
 
 
 def md5(text: bytes) -> str:

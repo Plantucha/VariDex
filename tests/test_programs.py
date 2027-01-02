@@ -24,6 +24,7 @@ CALLS: dict[str, tuple[list[str], int, str]] = {
     ),
     "build_db": (["regions", *BUILD], 1, "regions: "),
     "checks": (["coverage"], 1, "RED coverage: "),
+    "build_package": (["gone"], 2, "error: the folder "),
     "clinvar_protein": (
         [
             word

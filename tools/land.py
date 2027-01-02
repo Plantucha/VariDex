@@ -59,6 +59,7 @@ JUDGE_PATHS = (
     "requirements",
     "tests/mutation-list.toml",
     "tools/advisories.py",
+    "tools/build_package.py",
     "tools/checks.py",
     "tools/code_texts.py",
     "tools/csq_compare.py",

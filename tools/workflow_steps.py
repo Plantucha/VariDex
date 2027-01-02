@@ -74,6 +74,7 @@ SHAPES = re.compile(
             rf"{STEP}/(name|id|run|with/python-version) = .+",
             rf"{STEP}/with/ref = {re.escape(HEAD)}",
             rf"{STEP}/with/(fetch-depth = 0|persist-credentials = false)",
+            rf"{STEP}/with/check-latest = true",
             rf"{STEP}/with/(fail-on-severity = low|fail-on-scopes = {SCOPES})",
             rf"{STEP}/(with|env) = ",
             rf"{STEP}/env/GH_TOKEN = {re.escape(RUN_KEY)}",
@@ -82,6 +83,7 @@ SHAPES = re.compile(
         )
     )
 )
+PULL_REQUEST = "\n  pull_request:\n"
 LINE = re.compile(r"(?P<space> *)(?P<dash>- )?(?P<key>[\w-]+):(?: (?P<value>\S.*))?")
 BLOCK = " " * 10
 NEW_STEP = " " * 6 + "- "
@@ -150,17 +152,9 @@ def read_steps(text: str) -> list[Step]:
             in_block = value == "|"
             if not in_block:
                 steps[-1].commands.append((number, value))
-    if "on/pull_request" not in places and not (
-        "on/schedule" in places and _gates(steps) <= TIMED
-    ):
+    if not places & {"on/pull_request", "on/schedule"}:
         raise WorkflowError("it does not run for a pull request")
     return steps
-
-
-def _gates(steps: list[Step]) -> set[str]:
-    """Return each gate of some steps."""
-    lines = [GATE.fullmatch(line) for step in steps for _, line in step.commands]
-    return {line[1] for line in lines if line}
 
 
 def _sort(text: str) -> tuple[set[str], set[str]]:
@@ -193,16 +187,22 @@ def read_gates(workflows: Mapping[str, str]) -> set[str]:
 
     Raises:
         WorkflowError: A command is no gate and no set-up command, or a step waits for
-        tools that no step installs. Or no workflow uses a command of our list.
+        tools that no step installs. Or no workflow uses a command of our list, or a
+        gate runs by time only.
     """
-    gates, used = set(), set()
+    gates, used, timed = set(), set(), set()
     for name, text in workflows.items():
         try:
             in_file = _sort(text)
         except WorkflowError as error:
             raise WorkflowError(f"{name}: {error}") from error
-        gates |= in_file[0]
+        if PULL_REQUEST in text:
+            gates |= in_file[0]
+        else:
+            timed |= in_file[0]
         used |= in_file[1]
     if left := [command for command in SETUP if command not in used]:
         raise WorkflowError(f"no workflow uses the set-up command: {left[0]}")
-    return gates
+    if late := sorted(timed - gates - TIMED):
+        raise WorkflowError(f"no pull request runs this gate: {late[0]}")
+    return gates | timed
