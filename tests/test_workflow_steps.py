@@ -129,6 +129,27 @@ def test_key_of_a_step() -> None:
         workflow_steps.read_gates(both)
 
 
+@pytest.mark.parametrize(
+    ("old", "new", "says"),
+    [
+        ("[1, 2, 3, 4]", "[1]", r"part: \[1\]"),
+        ("}}/4", "}}/5", "MUTATION_PART: "),
+        ("fail-fast: false", "fail-fast: true", "fail-fast: "),
+        ("  schedule:\n    - cron", "  workflow_run:\n    - cron", "workflow_run:"),
+        ('  schedule:\n    - cron: "17 3 * * 6"\n', "", "for a pull request"),
+        ("mutation.py all", "checks.py tests", "for a pull request"),
+    ],
+)
+def test_run_by_time(old: str, new: str, says: str) -> None:
+    """One long gate runs each week. Each other one runs for a pull request."""
+    name = ".github/workflows/weekly.yml"
+    text = (checks.ROOT / name).read_text(encoding="utf-8")
+    assert "mutation.py all" in workflow_steps.read_gates({NAME: REAL, name: text})
+    assert text.count(old) == 1
+    with pytest.raises(workflow_steps.WorkflowError, match=says):
+        workflow_steps.read_gates({NAME: REAL, name: text.replace(old, new)})
+
+
 def test_real_workflow() -> None:
     """The real file holds each check and the two runs of the guard."""
     found = workflow_steps.read_gates({NAME: REAL})

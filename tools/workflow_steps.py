@@ -50,16 +50,27 @@ HEAD = "${{ github.event.pull_request.head.sha || github.sha }}"
 RUN_KEY = "${{ github.token }}"
 # The review of new packages looks at each kind. By itself it reads `runtime` only.
 SCOPES = "runtime, development, unknown"
+# The parts of the mutation run. Each number here is one check that a merge needs.
+PARTS = (1, 2, 3, 4)
+PART = "${{ matrix.part }}"
+# These gates take hours, so they run by time and not for each pull request.
+TIMED = {"mutation.py all"}
 # Each line that is not a command: its place in the file and its possible values.
 SHAPES = re.compile(
     "|".join(
         (
             r"(name|concurrency/(group|cancel-in-progress)) = .+",
             r"(on|on/push|on/pull_request|permissions|concurrency|jobs) = ",
+            r"(on/schedule|on/workflow_dispatch) = ",
+            r'on/schedule/-/cron = "[\d* ]+"',
             r"permissions/contents = read",
             r"permissions/pull-requests = read \# .+",
             r"jobs/[\w-]+(/steps)? = ",
             r"jobs/[\w-]+/(name|runs-on|timeout-minutes) = .+",
+            r"jobs/[\w-]+/strategy(/matrix)? = ",
+            r"jobs/[\w-]+/strategy/fail-fast = false",
+            rf"jobs/[\w-]+/strategy/matrix/part = {re.escape(str([*PARTS]))}",
+            rf"{STEP}/env/MUTATION_PART = {re.escape(PART)}/{len(PARTS)}",
             rf"{STEP}/(name|id|run|with/python-version) = .+",
             rf"{STEP}/with/ref = {re.escape(HEAD)}",
             rf"{STEP}/with/(fetch-depth = 0|persist-credentials = false)",
@@ -133,15 +144,23 @@ def read_steps(text: str) -> list[Step]:
         places.add(where)
         if line.startswith(NEW_STEP):
             steps.append(Step(place[1]))
-        if "-" in place:
+        if "-" in place and steps:
             steps[-1].keys["/".join(place[4:])] = value
         if place[-1] == "run":
             in_block = value == "|"
             if not in_block:
                 steps[-1].commands.append((number, value))
-    if "on/pull_request" not in places:
+    if "on/pull_request" not in places and not (
+        "on/schedule" in places and _gates(steps) <= TIMED
+    ):
         raise WorkflowError("it does not run for a pull request")
     return steps
+
+
+def _gates(steps: list[Step]) -> set[str]:
+    """Return each gate of some steps."""
+    lines = [GATE.fullmatch(line) for step in steps for _, line in step.commands]
+    return {line[1] for line in lines if line}
 
 
 def _sort(text: str) -> tuple[set[str], set[str]]:

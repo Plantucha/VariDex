@@ -103,6 +103,28 @@ def test_json_of_the_step(done: RunFolder) -> None:
         "giab-stratifications",
     }
     assert facts["depends_on"]["rules_version"].startswith("quality 1 ")
+    inputs, tools = facts["depends_on"]["inputs"], facts["depends_on"]["tools"]
+    assert set(inputs) == {"genome", "sex_chromosomes"}
+    assert set(tools) == {"varidex", "duckdb", "bcftools"}
+
+
+def test_the_sex_of_the_settings(genome: Genome) -> None:
+    """The step file says what the settings name, or that they name nothing."""
+    for sex, said in ((None, "not named"), ("XX", "XX")):
+        run = genome.read(genome.row("chr21", 500), sex_chromosomes=sex)
+        facts = json.loads((run.folder / "read" / "step.json").read_text())
+        assert facts["depends_on"]["inputs"]["sex_chromosomes"] == said
+
+
+def test_settings_of_duckdb(tmp_path: Path) -> None:
+    """DuckDB may fetch nothing from another machine, and its files stay with us."""
+    assert reader.settings(600, 2, tmp_path) == {
+        "memory_limit": "600MB",
+        "threads": 2,
+        "temp_directory": str(tmp_path),
+        "autoinstall_known_extensions": False,
+        "autoload_known_extensions": False,
+    }
 
 
 @pytest.mark.parametrize(

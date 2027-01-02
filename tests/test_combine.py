@@ -55,6 +55,7 @@ def verdict(met: str, gene: combine.Gene = LINKED, source: str = "") -> combine.
         ("BA1", 0, "benign", "one_rule_that_stands_alone"),
         ("BA1 BP4", -1, "benign", "one_rule_that_stands_alone"),
         ("BA1 BS2 PVS1", 4, "benign", "one_rule_that_stands_alone"),
+        ("PVS1 BS1", 4, "uncertain", "conflicting_evidence"),
     ],
 )
 def test_classes(met: str, points: int, name: str, reason: str) -> None:
