@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 import database_folder
-from varidex import cli, setup_check
+from varidex import __version__, cli, setup_check
 
 LINES = {
     "bcftools": "bcftools 1.25",
@@ -315,3 +315,22 @@ def test_write_the_first_list(setup: Path, capsys: pytest.CaptureFixture[str]) -
     assert database_folder.main([str(folder)]) == 1
     assert "a link is no file of a database: other.parquet" in capsys.readouterr().err
     assert not place.exists()
+
+
+@pytest.mark.parametrize("words", [["explain", "chr1-1-A-G"], ["page"]])
+def test_name_of_the_run(words: list[str]) -> None:
+    """Without `--run` a command reads the usual folder."""
+    assert cli._parser().parse_args(words).run == "genome"
+
+
+@pytest.mark.parametrize(
+    ("word", "says"), [("--version", __version__), ("--help", "usage: varidex ")]
+)
+def test_name_and_version(
+    word: str, says: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The program tells its name and its version."""
+    with pytest.raises(SystemExit) as caught:
+        cli.main([word])
+    assert caught.value.code == 0
+    assert capsys.readouterr().out.startswith(says)
