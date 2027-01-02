@@ -11,7 +11,7 @@ from varidex.rules import transcript
 from varidex.rules.answer import CANNOT_TELL, MET, NOT_MET, Answer, Evidence, Versions
 from varidex.rules.protein import NULL_KINDS
 from varidex.rules.rulebook import Rulebook
-from varidex.rules.scores import WEAK
+from varidex.rules.scores import WEAK, one_amino_acid
 from varidex.rules.transcript import Loss
 
 PATHOGENIC = "Pathogenic"
@@ -124,16 +124,11 @@ def _substitution(name: str) -> bool:
 
 
 def _amino_acid(rule: str, losses: tuple[Loss, ...]) -> tuple[int, str, str] | Answer:
-    """Give the one amino acid that is another one, or the answer without it."""
-    kind, reason = transcript.one_kind(list(losses))
-    if kind == transcript.NOT_CLEAR:
-        return Answer(rule, CANNOT_TELL, reason)
-    if kind != transcript.MISSENSE:
-        return Answer(rule, NOT_MET, "no_other_amino_acid")
-    loss, *more = losses
-    if more or len(loss.amino_acids) != 1:
-        return Answer(rule, NOT_MET, "more_than_one_amino_acid")
-    return loss.amino_acids[0]
+    """Give the one other amino acid of a change that has one place."""
+    found = one_amino_acid(rule, losses)
+    if isinstance(found, tuple) and len(losses) > 1:
+        return Answer(rule, NOT_MET, "two_places_possible")
+    return found
 
 
 def ps1(

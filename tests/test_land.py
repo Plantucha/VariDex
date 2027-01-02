@@ -4,6 +4,7 @@
 import ast
 import copy
 import json
+import re
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -348,3 +349,18 @@ def test_each_part_of_a_judge_is_on_the_list() -> None:
     ]
     assert len(judges) > 5
     assert left == []
+
+
+def test_required_jobs() -> None:
+    """A merge waits for each job that runs for a pull request, and for no other one."""
+    names = set()
+    for file in (Path(land.__file__).parents[1] / ".github/workflows").glob("*.yml"):
+        text = file.read_text(encoding="utf-8")
+        if not re.search(r"^  pull_request:", text, re.MULTILINE):
+            continue
+        parts = re.search(r"^        part: \[(.+)\]$", text, re.MULTILINE)
+        for name in re.findall(r"^    name: (.+)$", text, re.MULTILINE):
+            one, matrix, _ = name.partition("${{ matrix.part }}")
+            each = parts[1].split(", ") if matrix and parts else [""]
+            names |= {one + part for part in each}
+    assert names == set(land.REQUIRED)

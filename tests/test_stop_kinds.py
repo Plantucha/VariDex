@@ -163,6 +163,8 @@ def test_equal_letters_keep_bp7() -> None:
     [
         ("PS1", ("not_met", "more_than_one_amino_acid")),
         ("PM5", ("not_met", "more_than_one_amino_acid")),
+        ("PP2", ("not_met", "more_than_one_amino_acid")),
+        ("BP1", ("not_met", "more_than_one_amino_acid")),
         ("PP3", ("cannot_tell", "no_revel")),
         ("BP4", ("cannot_tell", "no_revel")),
     ],
