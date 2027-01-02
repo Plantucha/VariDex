@@ -13,6 +13,9 @@ status and green checks. Only `tools/land.py` merges, as before. Its option `--h
 accepted commit. It compares what the pull request changed then with what it changes now: each file, its mode and its
 hash before and after. Of `CHANGELOG.md` it compares the new and the old lines only. Any other byte needs a new read.
 
+**Another target:** The ACCEPT names the base that the reader saw. When a person changes the target by hand, the base
+is another one. So the same comparison decides, also for the same commit.
+
 **A stack:** GitHub squashes the parent, so the child holds commits that `main` does not know. The tool finds the merge
 commit with the same files. It joins that one first and keeps the files of the branch. It never forces a push.
 

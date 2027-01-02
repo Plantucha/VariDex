@@ -154,7 +154,10 @@ class Walker:
         for _ in range(walk_git.MAX_JOINS):
             word = reader_accept.read(self.api, self.repository, commit)
             if word:
-                return word.good and (commit == pull.head or self._carry(pull, word))
+                # A person can change the target by hand. Then the head is the same,
+                # but the pull request holds changes that the reader did not see.
+                same = commit == pull.head and word.base == self.clone.base(commit)
+                return word.good and (same or self._carry(pull, word))
             before = self.clone.before_join(commit)
             if before is None:
                 return False
@@ -162,14 +165,15 @@ class Walker:
         return False
 
     def _carry(self, pull: Pull, old: reader_accept.Accept) -> bool:
-        """Set the status again when only a join came after it."""
+        """Set the status again when the change still has the same bytes."""
         base = self.clone.base(pull.head)
         seen = self.clone.difference(old.base, old.head)
         if seen != self.clone.difference(base, pull.head):
             self.tell(
                 pull,
-                f"The ACCEPT of {old.head} does not count here. After the join with "
-                f"{land.BASE}, the pull request changes other bytes. Read it again.",
+                f"The ACCEPT of {old.head} does not count here. A join or another "
+                "target came after it, and now the pull request changes other bytes. "
+                "Read it again.",
             )
             return False
         new = reader_accept.Accept(base, pull.head)
