@@ -11,11 +11,17 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from varidex import annotate, explain, judge, program, reader, step_files
+from varidex import annotate, explain, judge, program, reader, run_folder, step_files
 from varidex.config import Config
 from varidex.page import texts
 from varidex.page.book import STEPS, open_run
-from varidex.run_folder import STEP_FILE, Fingerprint, RunFolder, StepError
+from varidex.run_folder import (
+    STEP_FILE,
+    Fingerprint,
+    RunFolder,
+    RunFolderError,
+    StepError,
+)
 
 NOW = Fingerprint({"genome": "a1"}, {})
 PART = "changes/chrom=chr21/part.parquet"
@@ -92,6 +98,29 @@ def test_the_list(run: RunFolder) -> None:
         for path in (run.folder / "read").rglob("*.parquet")
     }
     assert len(facts["files"]) == 3
+
+
+def test_the_step_file(run: RunFolder, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A person can read it. It names the step and rounds the time."""
+    moments = iter((1.0, 3.1234567))
+    monkeypatch.setattr(run_folder.time, "monotonic", lambda: next(moments))
+    with run.write_step("read", NOW) as step, duckdb.connect() as connection:
+        numbers = connection.table_function("range", [9])
+        numbers.write_parquet(str(step.part("chr21", "changes")))
+    text = (run.folder / "read" / STEP_FILE).read_text("utf-8")
+    facts = json.loads(text)
+    assert text == json.dumps(facts, indent=2, sort_keys=True) + "\n"
+    assert facts["step"] == "read"
+    assert facts["seconds"] == 2.123
+
+
+def test_a_step_with_a_bad_name(run: RunFolder) -> None:
+    """The text says what is wrong, and it does not repeat the name."""
+    said = "^the step has a character that is not allowed$"
+    with pytest.raises(RunFolderError, match=said):
+        run.step_facts("../read")
+    with pytest.raises(RunFolderError, match=said), run.write_step("../read", NOW):
+        pass
 
 
 def test_many_changes(run: RunFolder) -> None:
