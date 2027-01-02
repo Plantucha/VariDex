@@ -117,6 +117,18 @@ def test_review_of_new_packages() -> None:
             workflow_steps.read_gates(both)
 
 
+def test_key_of_a_step() -> None:
+    """A step gets the key that GitHub makes for one run, and no other secret."""
+    name = ".github/workflows/texts.yml"
+    text = (checks.ROOT / name).read_text(encoding="utf-8")
+    both = {NAME: REAL, name: text}
+    assert "message_check.py pull" in workflow_steps.read_gates(both)
+    assert text.count(workflow_steps.RUN_KEY) == 1
+    both[name] = text.replace(workflow_steps.RUN_KEY, "${{ secrets.OTHER }}")
+    with pytest.raises(workflow_steps.WorkflowError, match="GH_TOKEN: "):
+        workflow_steps.read_gates(both)
+
+
 def test_real_workflow() -> None:
     """The real file holds each check and the two runs of the guard."""
     found = workflow_steps.read_gates({NAME: REAL})

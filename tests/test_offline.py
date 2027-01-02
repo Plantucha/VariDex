@@ -127,7 +127,7 @@ def test_start(monkeypatch: pytest.MonkeyPatch, found: str | None, first: str) -
     """The tool starts itself again in the new place, and gives its exit code."""
     started: list[list[str]] = []
 
-    def start(command: list[str], **_more: object) -> Any:  # noqa: ANN401
+    def start(command: list[str], **_more: object) -> subprocess.CompletedProcess[str]:
         started.append(command)
         return subprocess.CompletedProcess(command, 5)
 

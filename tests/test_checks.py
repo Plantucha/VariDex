@@ -411,6 +411,14 @@ def test_words_of_the_page(root: Path) -> None:
             checks.check_words()
 
 
+def test_code_with_no_text(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A reader that finds no text in the code is red, and not clean."""
+    assert checks.check_words()
+    monkeypatch.setattr("code_texts.file_texts", lambda _name, _text: [])
+    with pytest.raises(checks.CheckError, match="texts in the files of code"):
+        checks.check_words()
+
+
 def test_words_that_wait(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A file waits with its exact number of findings, and the result names it."""
     monkeypatch.setattr(checks, "WAITING", {"old.md": 1})
