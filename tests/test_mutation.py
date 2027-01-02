@@ -424,3 +424,23 @@ def test_copy_has_one_commit(project: Path, tmp_path: Path) -> None:
     }
     assert [line.split()[1][:10] for line in said] == ["2027-01-01"]
     assert (project / FILE).is_file()
+
+
+@pytest.mark.parametrize(
+    ("body", "code"),
+    [
+        ("os._exit(127)", LATE_CODE),
+        ("pytest.exit('MemoryError', returncode=3)", LATE_CODE),
+        ("pytest.exit('another fault', returncode=3)", 3),
+        ("raise MemoryError", 1),
+    ],
+)
+def test_program_that_fills_the_memory(tmp_path: Path, body: str, code: int) -> None:
+    """A loop that fills the memory can break pytest itself. It has no end."""
+    tests = tmp_path / "files" / "tests"
+    tests.mkdir(parents=True)
+    (tests / "test_a.py").write_text(
+        f"import os\nimport pytest\n\n\ndef test_a() -> None:\n    {body}\n",
+        encoding="utf-8",
+    )
+    assert Tree(tmp_path).run(["tests/test_a.py"], 60)[0] == code

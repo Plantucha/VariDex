@@ -14,6 +14,7 @@
 
 **One seed for a run:** It chooses the order of the tests and the made-up input. The last lines of a run print it.
 `VARIDEX_TEST_ORDER` gives the same run again. `VARIDEX_TEST_TIMES` makes more input, for a long run.
+The mutation check uses the word `fixed` as its seed. It does not look for the shortest input that fails.
 
 **An input that broke the program becomes a fixed test.** So the test run keeps no file with old failures.
 

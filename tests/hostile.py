@@ -9,11 +9,15 @@ import os
 import secrets
 from collections.abc import Callable
 
-from hypothesis import HealthCheck, seed, settings
+from hypothesis import HealthCheck, Phase, seed, settings
 
 ORDER = os.environ.get("VARIDEX_TEST_ORDER") or secrets.token_hex(4)
 # A long run makes this many times more input of each kind.
 TIMES = int(os.environ.get("VARIDEX_TEST_TIMES") or 1)
+# The mutation check asks only if a test fails. To look for the shortest input that
+# fails takes minutes, and the check would call that a loop with no end.
+SHORT = (Phase.explicit, Phase.generate)
+STEPS = SHORT if ORDER == "fixed" else tuple(Phase)
 Test = Callable[..., None]
 
 
@@ -35,6 +39,7 @@ def tries(count: int) -> Callable[[Test], Test]:
             max_examples=count * TIMES,
             deadline=None,
             database=None,
+            phases=STEPS,
             suppress_health_check=[HealthCheck.too_slow],
         )(named)
 
