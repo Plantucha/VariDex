@@ -14,11 +14,11 @@
 
 **One seed for a run:** It chooses the order of the tests and the made-up input. The last lines of a run print it.
 `VARIDEX_TEST_ORDER` gives the same run again. `VARIDEX_TEST_TIMES` makes more input, for a long run.
-The mutation check uses the word `fixed` as its seed. It does not look for the shortest input that fails.
 
 **An input that broke the program becomes a fixed test.** So the test run keeps no file with old failures.
 
 **The mutation check uses one fixed seed.** Each small change of the program then gets the same tests.
+It does not look for the shortest input that fails, because that takes minutes.
 
 **Two packages, for tests only:** Hypothesis has the license MPL-2.0, and its helper Sorted Containers has Apache-2.0.
 We do not change them and do not give them on. The program itself still needs DuckDB only.

@@ -426,21 +426,14 @@ def test_copy_has_one_commit(project: Path, tmp_path: Path) -> None:
     assert (project / FILE).is_file()
 
 
-@pytest.mark.parametrize(
-    ("body", "code"),
-    [
-        ("os._exit(127)", LATE_CODE),
-        ("pytest.exit('MemoryError', returncode=3)", LATE_CODE),
-        ("pytest.exit('another fault', returncode=3)", 3),
-        ("raise MemoryError", 1),
-    ],
-)
-def test_program_that_fills_the_memory(tmp_path: Path, body: str, code: int) -> None:
-    """A loop that fills the memory can break pytest itself. It has no end."""
+def test_limits_of_a_copy(tmp_path: Path) -> None:
+    """The tests of a copy have a small stack and a limit for the memory."""
     tests = tmp_path / "files" / "tests"
     tests.mkdir(parents=True)
     (tests / "test_a.py").write_text(
-        f"import os\nimport pytest\n\n\ndef test_a() -> None:\n    {body}\n",
+        "import resource as r\n\n\ndef test_a() -> None:\n"
+        f"    assert r.getrlimit(r.RLIMIT_STACK)[0] == {2 * 1024**2}\n"
+        f"    assert r.getrlimit(r.RLIMIT_DATA)[0] == {6_000_000 * 1024}\n",
         encoding="utf-8",
     )
-    assert Tree(tmp_path).run(["tests/test_a.py"], 60)[0] == code
+    assert Tree(tmp_path).run(["tests/test_a.py"], 60)[0] == 0

@@ -15,11 +15,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # A change can make a loop that fills the memory.
 MEMORY_KB = 6_000_000
-START = f'ulimit -d {MEMORY_KB} && exec "$@"'
+# DuckDB starts five threads for each core, and each thread reserves a stack. With
+# 8 MB for each one, a computer with 24 cores came near the limit without a change.
+STACK_KB = 2_048
+START = f'ulimit -s {STACK_KB} && ulimit -d {MEMORY_KB} && exec "$@"'
 LATE_CODE = -1
-# The system library ends a program with this code when a thread gets no memory.
-NO_MEMORY_CODE = 127
-PYTEST_BROKE = 3
 # Each copy has one commit, and its time is always the same. Git asks for a name.
 FIRST_DAY = "2027-01-01T00:00:00Z"
 MADE_UP = ("user.name=made-up", "user.email=none", "commit.gpgsign=false")
@@ -38,7 +38,7 @@ class Tree:
     def run(
         self, tests: list[str], seconds: float, *more: str, data: Path | None = None
     ) -> tuple[int, str]:
-        """Start the named test files here. LATE_CODE stands for no end."""
+        """Start the named test files here. LATE_CODE stands for a late end."""
         files = self.folder / "files"
         place = self.folder / "tmp"
         shutil.rmtree(place, ignore_errors=True)
@@ -75,12 +75,7 @@ class Tree:
             finally:
                 _stop(process)
             log.seek(0)
-            text = log.read()
-        # A loop that fills the memory has no end, too. Pytest then stops halfway.
-        full = code == NO_MEMORY_CODE or (
-            code == PYTEST_BROKE and "MemoryError" in text
-        )
-        return (LATE_CODE if full else code), text
+            return code, log.read()
 
     def write(self, file: str, text: str) -> None:
         """Write one file of the program, and forget its old bytecode."""

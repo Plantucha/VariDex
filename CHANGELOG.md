@@ -33,7 +33,7 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - The tests of `tools/get_db.py` no longer need 10 GB of free room on the disk.
 - The mutation check also tests a function whose last lines went away. Before, it did not see that function.
 - The mutation check can test a program again when a test asks git for its last commit.
-- The mutation check goes on after a change that fills the memory. Before, it stopped there without an answer.
+- The mutation check gives each thread a small stack. With many cores the tests filled its memory limit, also without a fault.
 - A printed page has no buttons. The name of each change stays there as plain text.
 - The tables of the About page name their rows for a screen reader. The title lines leave out no level.
 - Ctrl+C ends the page without an error, also when it comes together with the address.
