@@ -77,12 +77,16 @@ class Genome:
         self.letters[new] = self.letters.pop(old)
         self.contigs[new] = self.contigs.pop(old)
 
-    def small_letters(self) -> None:
-        """Write the reference in small letters, in databases of this test alone."""
+    def own_databases(self) -> Path:
+        """Copy the databases, so that this test alone can change them."""
         databases = self.folder / "db"
         shutil.copytree(self.rig.database_folder, databases)
         self.rig = replace(self.rig, database_folder=databases)
-        path = databases / "reference-grch38-made-up" / "reference.fa"
+        return databases
+
+    def small_letters(self) -> None:
+        """Write the reference in small letters, in databases of this test alone."""
+        path = self.own_databases() / "reference-grch38-made-up" / "reference.fa"
         lines = path.read_text().splitlines(keepends=True)
         path.write_text("".join(x if x[0] == ">" else x.lower() for x in lines))
 

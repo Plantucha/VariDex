@@ -96,7 +96,7 @@ class Job:
     found: databases.Databases
     parts: dict[str, Path]
     work: Path
-    blind: bool = False
+    blind: bool
 
     def version(self, source: str) -> str:
         """Give the short version of a source."""
@@ -275,7 +275,6 @@ def make_tables(connection: duckdb.DuckDBPyConnection, job: Job) -> dict[str, An
         "rules_version": book.version,
         "rules_checksum": book.checksum,
         "judged": str(job.work / f"{job.chrom}.ndjson"),
-        "columns": judge_sql.JUDGED_COLUMNS,
         **{name: str(path) for name, path in job.given.items()},
     }
     annotate.ask(connection, judge_sql.CASES_SQL, values)

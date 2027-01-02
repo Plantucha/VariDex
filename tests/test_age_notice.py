@@ -37,6 +37,7 @@ def test_no_proven_disease() -> None:
         ({"Neonatal"}, OPEN),
         ({"Infancy"}, OPEN),
         ({"Childhood", "Adolescent"}, OPEN),
+        ({"Antenatal", "Neonatal", "Infancy", "Childhood", "Adolescent"}, OPEN),
         ({"Adolescent"}, ADULT),
         ({"Childhood", "Adult"}, ADULT),
         ({"Childhood", "Elderly"}, ADULT),

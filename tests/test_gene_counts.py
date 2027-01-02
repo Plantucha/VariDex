@@ -55,6 +55,8 @@ def test_places() -> None:
     assert gene_counts.first_place("chr1-40-ACG-TG") == 40
     for place, exon in ((1, 0), (22, 0), (25, 0), (26, 1), (50, 1), (59, 2), (80, 2)):
         assert gene_counts.nearest_exon(PLUS, place) == exon
+    beside = replace(PLUS, exons=((1, 10), (11, 20)))
+    assert gene_counts.nearest_exon(beside, 11) == 1
 
 
 def test_null() -> None:
@@ -143,5 +145,28 @@ def test_classes_of_a_record() -> None:
     """One word against harm takes the whole record away."""
     assert reports.harmful_classes("Pathogenic/Likely_pathogenic") == SURE | LIKELY
     assert reports.harmful_classes("Pathogenic") == SURE
-    for text in ("Benign", "Uncertain_significance", "", "Likely_benign/Pathogenic"):
-        assert reports.harmful_classes(text) == frozenset()
+    assert reports.harmful_classes("") == frozenset()
+
+
+@pytest.mark.parametrize("word", reports.CLASSES)
+def test_each_class_of_harm(word: str) -> None:
+    """ClinVar has four such classes. A low penetrance is a part of the name."""
+    kinds = ("Pathogenic", "Likely_pathogenic")
+    names = {f"{kind}{end}" for kind in kinds for end in ("", ",_low_penetrance")}
+    assert word in names
+    assert reports.harmful_classes(f"{word}|drug_response") == {word}
+    assert len(names) == len(reports.CLASSES)
+
+
+@pytest.mark.parametrize(
+    "word",
+    [
+        "Benign",
+        "Likely_benign",
+        "Uncertain_significance",
+        "Conflicting_classifications_of_pathogenicity",
+    ],
+)
+def test_each_word_against_harm(word: str) -> None:
+    """One such word is enough, also beside a class of harm."""
+    assert reports.harmful_classes(f"{word}/Pathogenic") == frozenset()

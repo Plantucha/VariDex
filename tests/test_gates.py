@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+import made_program
 import pytest
 from coverage import CoverageData
 from coverage.parser import PythonParser
@@ -106,6 +107,18 @@ def _all_reached(copy: Path) -> None:
         parser.parse_source()
         data.add_arcs({str(path): parser.arcs()})
     data.write()
+
+
+def _small_program(copy: Path) -> None:
+    """Leave only a very small program, and change one function of it."""
+    for name in ("src", "tests"):
+        shutil.rmtree(copy / name)
+    made_program.write(copy)
+    _git(copy, "add", "--all")
+    _git(copy, "commit", "-q", "-m", "One")
+    _git(copy, "update-ref", "refs/remotes/origin/main", "HEAD")
+    _file(made_program.FILE, made_program.GOOD)(copy)
+    _git(copy, "commit", "-q", "-a", "-m", "Two")
 
 
 def _report(copy: Path) -> None:
@@ -314,6 +327,18 @@ GATES = {
             '    __import__("subprocess").run(["curl", "-s", "http://192.0.2.1"])\n',
         ),
         "RED tools/checks.py repeat: 2 tries to reach another computer",
+    ),
+    "mutation.py changed": Gate(
+        [sys.executable, "tools/mutation.py", "changed"],
+        _file(made_program.TEST, made_program.WEAK),
+        "OPEN src/varidex/judge.py:6: no test finds this change",
+        _small_program,
+    ),
+    "mutation.py all": Gate(
+        [sys.executable, "tools/mutation.py", "all"],
+        _file(made_program.TEST, made_program.WEAK),
+        "OPEN src/varidex/judge.py:1: no test finds this change",
+        _small_program,
     ),
     "genome_guard.py tree": Gate(_guard("tree", "HEAD"), _committed, "table.txt"),
     "genome_guard.py history": Gate(_guard("history", "HEAD"), _removed, "table.txt"),

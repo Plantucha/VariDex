@@ -81,6 +81,12 @@ def only(place: int, ref: str, alt: str, gene: str = GENE) -> Loss:
     return answer
 
 
+def test_words_of_the_kinds() -> None:
+    """A reason and a list of the tools show these words, so they stay."""
+    words = (model.SPLICE, model.UTR, model.OUTSIDE)
+    assert words == ("splice", "utr", "outside")
+
+
 def test_other_amino_acid() -> None:
     """Each amino acid that is another one has its number, the old and the new one."""
     found = only(START + 4, "C", "G")
@@ -157,6 +163,13 @@ def test_early_stop() -> None:
     assert answer.next_start == 66
     assert answer.start_share == pytest.approx(65 * 3 / USUAL)
     assert answer.early_stop is None
+
+
+def test_start_before_the_early_stop() -> None:
+    """Only an ATG behind the stop can start the protein again."""
+    gene = GENE[: START + 5] + "ATG" + GENE[START + 8 :]
+    answer = only(START + 12, "GCA", "TAA", gene)
+    assert (answer.new_stop, answer.next_start) == (5, 66)
 
 
 def test_place_in_the_first_exon() -> None:
