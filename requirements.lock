@@ -8,8 +8,8 @@
 # Write the name, the version and the sha256 of each part from it.
 ast_serialize==0.13.1 \
     --hash=sha256:9f99786e0d62082a5b121b3437f3167562133711df22128de1e9886f57f0b226
-black==26.10.1 \
-    --hash=sha256:03c0ddd93bb392e71209903a691767eb366fe1a76deb9509ccbaae9e1f14bb52
+black==26.12.0 \
+    --hash=sha256:d9eda03d9168a71ce1dec9a84f7aa68b0b806138a2395aaf6137793434847b7c
 click==8.5.1 \
     --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37
 coverage==7.18.1 \
