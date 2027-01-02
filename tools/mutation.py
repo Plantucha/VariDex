@@ -41,7 +41,14 @@ ALL = re.compile(
     rf"{SOURCE}/(?:rules/\w+|judge\w*|read\w*|reference|quality|transcripts)\.py"
 )
 # These test the other tools and start the long checks. They say nothing of the program.
-TOOL_TESTS = {"test_checks", "test_gates", "test_genome_guard", "test_walk"}
+TOOL_TESTS = {
+    "test_checks",
+    "test_gates",
+    "test_genome_guard",
+    "test_mutants",
+    "test_mutation",
+    "test_walk",
+}
 CONTROL = (f"{SOURCE}/quality.py", "tests/test_quality.py")
 # A change can make a loop with no end. A late run is ten times as long as it was.
 SLOWEST = 10

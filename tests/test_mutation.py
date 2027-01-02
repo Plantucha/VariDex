@@ -38,6 +38,8 @@ def _git(root: Path, *words: str) -> None:
 @pytest.fixture
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, clean_git: None) -> Path:
     """Return a small repository with one function and one test file."""
+    # A job of CI sets its own part.
+    monkeypatch.delenv("MUTATION_PART", raising=False)
     made_program.write(tmp_path)
     _git(tmp_path, "init", "-q", "-b", "main")
     _git(tmp_path, "add", "--all")
