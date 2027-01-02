@@ -36,6 +36,7 @@ from database_folder import (
     known_checksum,
     new_folder,
     run_tool,
+    write_list,
     write_source,
 )
 from public_table import check_key
@@ -307,6 +308,7 @@ def finish(out: Path, chromosomes: tuple[str, ...] = CHROMOSOMES) -> int:
         tools.pop(),
         rows,
     )
+    write_list(whole)
     return rows
 
 

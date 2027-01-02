@@ -7,7 +7,7 @@ from pathlib import Path
 
 from varidex import setup_check
 from varidex.config import Config
-from varidex.run_folder import checksum
+from varidex.step_files import checksum
 
 
 class DatabaseError(Exception):
@@ -37,5 +37,5 @@ def find(config: Config, sources: Collection[str]) -> Databases:
         version = state.detail.partition(",")[0]
         folder = config.database_folder / f"{source}-{version}"
         folders[source] = folder
-        versions[source] = f"{version} {checksum(folder / 'SOURCE.json')}"
+        versions[source] = f"{version} {checksum(folder / setup_check.FILES)}"
     return Databases(folders, versions)

@@ -34,6 +34,7 @@ CALLS: dict[str, tuple[list[str], int, str]] = {
         1,
         "clinvar-protein: ",
     ),
+    "database_folder": (["gone"], 1, "gone: no SOURCE.json"),
     "genome_guard": (["message", "gone"], 2, "COULD NOT LOOK"),
     "get_db": (["--out", "gone", "clinvar"], 2, "clinvar: STOPPED: "),
     "gnomad_db": (["finish", "--out", "gone"], 1, "gnomad: "),

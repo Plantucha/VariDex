@@ -5,12 +5,14 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from importlib import metadata
 from pathlib import Path
 
 import pytest
 
-from varidex import cli, setup_check
+import database_folder
+from varidex import __version__, cli, setup_check
 
 LINES = {
     "bcftools": "bcftools 1.25",
@@ -46,6 +48,8 @@ def setup(tmp_path: Path) -> Path:
         folder = tmp_path / "db" / f"{source}-{version or '2027-01-01'}"
         folder.mkdir(parents=True)
         (folder / "SOURCE.json").write_text(json.dumps(PROOF), encoding="utf-8")
+        (folder / "table.parquet").write_bytes(b"made up")
+        database_folder.write_list(folder)
     lines = [f'{name} = "{tmp_path}/{name}"' for name in LINES]
     text = (
         f'genome_file = "{tmp_path}/none"\nresults_folder = "{tmp_path}"\n'
@@ -213,3 +217,120 @@ def test_command_without_config(
     assert "no config file" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         cli.main([])
+
+
+def _longer(folder: Path) -> None:
+    (folder / "table.parquet").write_bytes(b"made up, and longer")
+
+
+def _lost(folder: Path) -> None:
+    (folder / "table.parquet").unlink()
+
+
+def _new(folder: Path) -> None:
+    (folder / "other.parquet").write_bytes(b"")
+
+
+def _link(folder: Path) -> None:
+    (folder / "other.parquet").symlink_to(folder / "table.parquet")
+
+
+def _no_list(folder: Path) -> None:
+    (folder / setup_check.FILES).unlink()
+
+
+@pytest.mark.parametrize(
+    ("fault", "says"),
+    [
+        (_longer, "absent, new or changed: table.parquet"),
+        (_lost, "absent, new or changed: table.parquet"),
+        (_new, "absent, new or changed: other.parquet"),
+        (_link, "absent, new or changed: other.parquet"),
+        (_no_list, "no FILES.json. Write it with tools/database_folder.py"),
+    ],
+)
+@pytest.mark.parametrize("read", [False, True])
+def test_wrong_files(
+    setup: Path, fault: Callable[[Path], None], says: str, *, read: bool
+) -> None:
+    """A database whose files differ from its list is not ready."""
+    fault(setup / "db" / "gnomad-exomes-4.1")
+    state = setup_check.check_database(setup / "db", "gnomad-exomes", "4.1", read=read)
+    assert (state.word, state.detail) == (setup_check.WRONG_FILES, f"4.1: {says}")
+
+
+@pytest.mark.parametrize(
+    "text", ["{", "[1]", '{"a": 1}', '{"a": {}}', '{"a": [1]}', "\udcff"]
+)
+def test_list_not_readable(setup: Path, text: str) -> None:
+    """A list that is no list of files is a fault, not a crash."""
+    path = setup / "db" / "gnomad-exomes-4.1" / setup_check.FILES
+    path.write_bytes(text.encode("utf-8", "surrogateescape"))
+    state = setup_check.check_database(setup / "db", "gnomad-exomes", "4.1")
+    assert state.detail == "4.1: FILES.json is not readable"
+
+
+def test_a_line_names_three_files(setup: Path) -> None:
+    """Three names stand in the line. With a fourth file it says that there are more."""
+    folder = setup / "db" / "gnomad-exomes-4.1"
+    for name in "abc":
+        (folder / name).write_bytes(b"")
+    state = setup_check.check_database(setup / "db", "gnomad-exomes", "4.1")
+    assert state.detail == "4.1: absent, new or changed: a, b, c"
+    (folder / "d").write_bytes(b"")
+    state = setup_check.check_database(setup / "db", "gnomad-exomes", "4.1")
+    assert state.detail == "4.1: absent, new or changed: a, b, c, and more"
+
+
+def test_same_size_needs_the_full_check(
+    setup: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Other content of the same size shows only with `--read-files`."""
+    (setup / "db" / "gnomad-exomes-4.1" / "table.parquet").write_bytes(b"made UP")
+    assert look(setup, capsys)[0] == 0
+    words = ["--config", str(setup / "config.toml"), "check-setup", "--read-files"]
+    assert cli.main(words) == 1
+    line = next(x for x in capsys.readouterr().out.splitlines() if "wrong files" in x)
+    assert line.endswith("4.1: absent, new or changed: table.parquet")
+
+
+def test_write_the_first_list(setup: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """The tool writes a list one time. It makes no list again and lists no link."""
+    folder = setup / "db" / "gnomad-exomes-4.1"
+    place = folder / setup_check.FILES
+    first = place.read_text("utf-8")
+    assert database_folder.main([str(folder)]) == 1
+    assert "FILES.json is there already" in capsys.readouterr().err
+    place.unlink()
+    assert database_folder.main([str(setup / "gone"), str(folder)]) == 1
+    told = capsys.readouterr()
+    assert told.err == "gone: no SOURCE.json\n"
+    assert told.out == "gnomad-exomes-4.1: has its list now\n"
+    assert place.read_text("utf-8") == first
+    assert set(json.loads(first)) == {"SOURCE.json", "table.parquet"}
+    place.unlink()
+    assert database_folder.main([str(folder)]) == 0
+    place.unlink()
+    _link(folder)
+    assert database_folder.main([str(folder)]) == 1
+    assert "a link is no file of a database: other.parquet" in capsys.readouterr().err
+    assert not place.exists()
+
+
+@pytest.mark.parametrize("words", [["explain", "chr1-1-A-G"], ["page"]])
+def test_name_of_the_run(words: list[str]) -> None:
+    """Without `--run` a command reads the usual folder."""
+    assert cli._parser().parse_args(words).run == "genome"
+
+
+@pytest.mark.parametrize(
+    ("word", "says"), [("--version", __version__), ("--help", "usage: varidex ")]
+)
+def test_name_and_version(
+    word: str, says: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The program tells its name and its version."""
+    with pytest.raises(SystemExit) as caught:
+        cli.main([word])
+    assert caught.value.code == 0
+    assert capsys.readouterr().out.startswith(says)

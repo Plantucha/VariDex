@@ -185,7 +185,7 @@ def test_absent_text(name: str) -> None:
 
 def test_run_that_is_not_done(whole_rig: config.Config) -> None:
     """The page opens a finished run only."""
-    with pytest.raises(StepError, match="the step `read` of this run is not done"):
+    with pytest.raises(StepError, match="not ready: the step read is not done"):
         open_run(whole_rig.results_folder, "empty-run", TEXTS)
 
 

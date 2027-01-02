@@ -271,7 +271,7 @@ def test_coverage_check(
 
 def test_repeat(monkeypatch: pytest.MonkeyPatch) -> None:
     """The run is equal twice. Made-up data that follow the program start are red."""
-    assert checks.check_repeat().startswith("117 files")
+    assert checks.check_repeat().startswith("137 files")
     real = repeat_run._start
 
     def plant(command: list[str], seed: str) -> subprocess.CompletedProcess[str]:

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -22,8 +23,10 @@ from typing import Any
 
 import duckdb
 
+import database_folder
 import panel_compare
 from panel_compare import FAILED, UNKNOWN, CompareError
+from run_list import name_databases, write_list
 from varidex import annotate, config, databases, judge, reader
 from varidex.annotate import annotate_genome
 from varidex.config import Config
@@ -106,8 +109,10 @@ def without_databases(
     """Make a database folder where ClinVar does not have the records of the sample."""
     clinvar = databases.find(settings, ["clinvar"]).folders["clinvar"]
     _links(settings.database_folder, target, clinvar.name)
-    _links(clinvar, target / clinvar.name, TABLE)
-    _without(connection, clinvar / TABLE, target / clinvar.name / TABLE)
+    ours = target / clinvar.name
+    shutil.copytree(clinvar, ours, ignore=shutil.ignore_patterns(TABLE))
+    _without(connection, clinvar / TABLE, ours / TABLE)
+    database_folder.write_list(ours)
     return replace(settings, database_folder=target)
 
 
@@ -120,11 +125,16 @@ def without_reports(
     """
     other = RunFolder(run.folder.parent, name)
     _links(run.folder, other.folder, annotate.STEP, judge.STEP)
-    _links(run.folder / annotate.STEP, other.folder / annotate.STEP, REPORTS)
+    shutil.copytree(
+        run.folder / annotate.STEP,
+        other.folder / annotate.STEP,
+        ignore=shutil.ignore_patterns(REPORTS),
+    )
     for part in (run.folder / annotate.STEP / REPORTS).rglob("*.parquet"):
         new = other.folder / part.relative_to(run.folder)
         new.parent.mkdir(parents=True)
         _without(connection, part, new)
+    write_list(other.folder / annotate.STEP)
     return other
 
 
@@ -188,6 +198,8 @@ def check(settings: Config, out: Path) -> dict[str, Any]:
             connection.execute(SAMPLE_SQL, {"cuts": cuts})
             other = without_reports(connection, full, f"without-{group}")
             less = without_databases(connection, mine, out / f"databases-{group}")
+            versions = databases.find(less, ["clinvar"]).versions
+            name_databases(other.folder / annotate.STEP, versions)
             judge.judge_genome(less, other)
             wrong = differences(connection, rules, other.folder / judge.STEP)
             if any(wrong.values()):

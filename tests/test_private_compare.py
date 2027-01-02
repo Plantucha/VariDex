@@ -14,7 +14,8 @@ from made_genome import LENGTHS, Genome, watch_databases
 import private_compare
 from varidex import reader
 from varidex.config import Config
-from varidex.run_folder import RunFolder, checksum
+from varidex.run_folder import RunFolder
+from varidex.step_files import checksum
 
 NAMES = """rows_in_the_file rows_on_other_contigs rows_on_main_contigs
 rows_with_no_named_form rows_with_a_named_form rows_with_two_or_more_named_forms

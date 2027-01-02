@@ -27,7 +27,7 @@ from varidex import annotate, fastvep, reader
 from varidex.fastvep import FastvepError
 from varidex.read_source import MAIN_CONTIGS
 from varidex.rules.reports import AGAINST, CLASSES
-from varidex.run_folder import checksum
+from varidex.step_files import checksum
 
 CHOSEN_SQL = """
 CREATE TABLE chosen AS

@@ -44,8 +44,8 @@ from varidex.run_folder import (
     Fingerprint,
     RunFolder,
     StepError,
-    checksum,
 )
+from varidex.step_files import checksum
 
 STEP = "rules"
 SOURCES = (
@@ -318,17 +318,20 @@ def make_chromosome(job: Job) -> dict[str, Any]:
 
 
 def _given(run: RunFolder) -> dict[str, dict[str, Path]]:
-    """Return the tables of the two steps before, for each chromosome."""
-    for step in (reader.STEP, annotate.STEP):
-        if run.step_facts(step) is None:
-            raise JudgeError(f"the step {step} is not done")
+    """Return the tables of the two steps before, for each chromosome.
+
+    The list of the step `annotate` names the chromosomes, and not its folders. So a
+    lost folder stops the step.
+    """
+    run.finished(reader.STEP)
+    rows = run.finished(annotate.STEP)["rows"]
     found = {
         chrom: {
             name: run.folder / step / table / f"chrom={chrom}" / PART_FILE
             for name, (step, table) in GIVEN.items()
         }
         for chrom in MAIN_CONTIGS
-        if (run.folder / annotate.STEP / "evidence" / f"chrom={chrom}").is_dir()
+        if f"evidence/{chrom}" in rows
     }
     for chrom, paths in found.items():
         if absent := [name for name, path in paths.items() if not path.is_file()]:
