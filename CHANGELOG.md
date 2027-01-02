@@ -21,8 +21,12 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - A second reader accepts one exact commit with `tools/reader_accept.py`. A timer can merge it with `tools/walk.py`.
 - The tests reach each line and each branch of the program and its tools. Before, the limit was 90 %.
 - The About page tells which record gives the class and the stars of the Evidence badge.
+- Tests in the browser read the keyboard, the contrast, the labels and the print view of each page.
+- A test shows that no finding stands in an address, a title, a log or the storage of the browser.
 
 ### Fixed
+- A printed page has no buttons. The name of each change stays there as plain text.
+- The tables of the About page name their rows for a screen reader. The title lines leave out no level.
 - The pages say that the program leaves out large changes. Before, they said that the file holds none.
 - Two pages are right now for a count of chromosome Y only. Before, they said that the file does not name the places it read.
 - Two runs of the checks for one commit no longer stop each other. A stopped check held a green pull request.

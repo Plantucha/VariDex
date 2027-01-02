@@ -72,7 +72,7 @@ def _classes(one: Change) -> Iterator[Html]:
         *(
             tag(
                 "div",
-                tag("h3", texts(f"card.{name}")),
+                tag("h2", texts(f"card.{name}"), cls="low"),
                 tag("strong", word),
                 tag("div", note, cls="small soft"),
                 cls="card",
