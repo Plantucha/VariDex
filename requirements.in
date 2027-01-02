@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Python packages of the checks. The file requirements.lock pins each one with its hash.
-black==26.10.1
+black==26.12.0
 coverage==7.18.1
 duckdb==2.0.1
 hypothesis==6.179.0

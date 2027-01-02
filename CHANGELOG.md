@@ -43,7 +43,7 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - Two runs of the checks for one commit no longer stop each other. A stopped check held a green pull request.
 - A memory limit of a million gigabytes or more gives a clear message. A number of 400 digits stopped the program before.
 - The server takes the path of a page file from a fixed table, and not from the address.
-- Black has version 26.10.1. Version 26.5.1 has a known fault in its GitHub Action, which VariDex does not use.
+- Black has version 26.12.0. Version 26.5.1 has a known fault in its GitHub Action, which VariDex does not use.
 - The gnomAD tool closes its pipe when bcftools stops early.
 - The page of one change says when our rules read the ClinVar entry of the change itself. The text denied it before.
 - The text about hidden results no longer says that we know a disease. It gives the same reasons for each hidden result.
