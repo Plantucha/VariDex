@@ -43,6 +43,7 @@ def answers(
     command: list[str | Path] = [fastvep, "annotate", "-i", folder / "ask.vcf"]
     command += ["-o", folder / "said", "--output-format", "json"]
     command += ["--gff3", made / "db" / "genes-ensembl-116" / "genes.gff3"]
+    command += ["--transcript-cache", folder / "genes.cache"]
     command += ["--fasta", person / "reference.fa", "--sa-dir", databases, "--symbol"]
     subprocess.run(command, check=True, capture_output=True)
     said = {row["id"]: row for row in json.loads((folder / "said").read_text())}

@@ -26,7 +26,7 @@ import duckdb
 import database_folder
 import panel_compare
 from panel_compare import FAILED, UNKNOWN, CompareError
-from run_list import write_list
+from run_list import name_databases, write_list
 from varidex import annotate, config, databases, judge, reader
 from varidex.annotate import annotate_genome
 from varidex.config import Config
@@ -198,6 +198,8 @@ def check(settings: Config, out: Path) -> dict[str, Any]:
             connection.execute(SAMPLE_SQL, {"cuts": cuts})
             other = without_reports(connection, full, f"without-{group}")
             less = without_databases(connection, mine, out / f"databases-{group}")
+            versions = databases.find(less, ["clinvar"]).versions
+            name_databases(other.folder / annotate.STEP, versions)
             judge.judge_genome(less, other)
             wrong = differences(connection, rules, other.folder / judge.STEP)
             if any(wrong.values()):

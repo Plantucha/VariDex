@@ -10,6 +10,7 @@ import duckdb
 import pytest
 
 import reader_compare
+from database_folder import write_list
 from person import bgzf
 from varidex import reader
 from varidex.config import Config
@@ -135,6 +136,9 @@ class Genome:
         names = "CHROM POS ID REF ALT QUAL FILTER INFO FORMAT".split()
         lines += ["#" + "\t".join(names + self.samples), *rows]
         text = ("\n".join(lines) + "\n").encode()
+        # A test can change its own copies of the databases.
+        for copy in (self.folder / "db").glob("*"):
+            write_list(copy)
         path = self.folder / "genome.vcf.gz"
         path.write_bytes(bgzf.pack(text) if packed else text)
         return replace(

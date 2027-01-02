@@ -147,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{folder.name}: {error}", file=sys.stderr)
             code = 1
         else:
-            print(f"{folder.name}: the list is written")
+            print(f"{folder.name}: has its list now")
     return code
 
 

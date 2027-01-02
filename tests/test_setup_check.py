@@ -305,7 +305,7 @@ def test_write_the_first_list(setup: Path, capsys: pytest.CaptureFixture[str]) -
     assert database_folder.main([str(setup / "gone"), str(folder)]) == 1
     told = capsys.readouterr()
     assert told.err == "gone: no SOURCE.json\n"
-    assert told.out == "gnomad-exomes-4.1: the list is written\n"
+    assert told.out == "gnomad-exomes-4.1: has its list now\n"
     assert place.read_text("utf-8") == first
     assert set(json.loads(first)) == {"SOURCE.json", "table.parquet"}
     place.unlink()

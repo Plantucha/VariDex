@@ -9,6 +9,7 @@ import pytest
 from judged import rewrite, table
 from page_reader import Shown
 
+from database_folder import write_list
 from varidex import reader
 from varidex.annotate import annotate_genome
 from varidex.config import Config
@@ -49,6 +50,7 @@ def _frequent(rig: Config, place: Path, stars: int) -> tuple[str, list[str]]:
                 folder / source.name / "clinvar.parquet",
                 HARMFUL.replace("$stars", str(stars)),
             )
+            write_list(folder / source.name)
         else:
             (folder / source.name).symlink_to(source)
     results = place / "results"
