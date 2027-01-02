@@ -40,7 +40,7 @@ def hiding(book: Book, findings: int, more: int, *found: Finding) -> Book:
 
 
 def test_no_view_tells_the_hidden_gene(book: Book) -> None:
-    """Each view tells that one result is hidden, and never which one."""
+    """Each view tells that the page hides one result, and never which one."""
     answer = views.Views(book)
     for name in set(views.VIEWS) - {"one"}:
         assert not [

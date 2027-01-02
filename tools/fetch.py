@@ -269,7 +269,7 @@ class Sums:
 
 
 def sums(path: Path) -> Sums:
-    """Read a file once and give both checksums."""
+    """Read a file once. Give both checksums."""
     sha256, md5 = hashlib.sha256(), hashlib.md5(usedforsecurity=False)
     with path.open("rb") as text:
         while chunk := text.read(CHUNK):

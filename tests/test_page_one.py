@@ -228,7 +228,7 @@ def test_scale(points: int, zone: str, said: str) -> None:
 
 
 def test_rules_stand_in_three_parts() -> None:
-    """A rule counts, does not count or has no answer. One that is dropped says why."""
+    """A rule counts, does not count or has no answer. One that is out says why."""
     row = {"points": 3, "reason": "sum_of_points", "class": "uncertain"}
     answers = [
         criterion("PP3", "revel_is_high", evidence=[fact("revel", "0.81")]),

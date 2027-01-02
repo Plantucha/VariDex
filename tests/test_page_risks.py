@@ -72,7 +72,7 @@ class Fixed(Results):
     opened = False
 
     def __init__(self, *found: Finding) -> None:
-        """Keep the findings and open no file."""
+        """Keep the findings. Open no file."""
         self._found = list(found)
 
     def findings(self) -> list[Finding]:

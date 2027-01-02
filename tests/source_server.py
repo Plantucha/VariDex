@@ -60,7 +60,7 @@ def google(text: bytes) -> str:
 
 @contextmanager
 def serve() -> Iterator[MadeSource]:
-    """Start the server on a free port, and stop it at the end."""
+    """Start the server on a free port. Stop it at the end."""
 
     class Answer(BaseHTTPRequestHandler):
         def do_HEAD(self) -> None:

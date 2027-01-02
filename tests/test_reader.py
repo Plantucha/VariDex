@@ -144,7 +144,7 @@ def test_shared_region_of_x(genome: Genome, monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_forms_that_are_no_letters(genome: Genome) -> None:
-    """A form that is no letter is counted by its kind, and its row is not lost."""
+    """A form that is no letter counts by its kind, and its row stays."""
     other = genome.other("chr21", 700)
     run = genome.read(
         genome.row("chr21", 500, "<*>", "0/0", cells="9:50:9,0"),
@@ -284,7 +284,7 @@ def test_share_limits(genome: Genome, gt: str, counts_text: str, word: str) -> N
 
 
 def test_rows_on_other_contigs(genome: Genome) -> None:
-    """Rows outside the main contigs are counted by name."""
+    """Rows outside the main contigs count by name."""
     genome.contigs = {"chrUn_made_up": 900, **LENGTHS}
     lost = "\t".join(
         ("chrUn_made_up", "5", ".", "A", "C", ".", "PASS", ".", "GT", "0/1")

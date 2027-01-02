@@ -71,7 +71,7 @@ def test_rules_of_ruff(
 
 
 def test_length_limits(root: Path) -> None:
-    """Each kind of file has its limit, and the limit itself is allowed."""
+    """Each kind of file has its limit, and a file can have exactly that size."""
     (root / "ok.md").write_text("x\n" * 200, encoding="utf-8")
     (root / "ok.sh").write_text("x\n" * 500, encoding="utf-8")
     (root / "free.txt").write_text("x\n" * 900, encoding="utf-8")
@@ -354,6 +354,7 @@ def test_compare() -> None:
 
 
 PAGE = "src/varidex/page"
+PAGE_RESULT = "1 Markdown files, 4 texts of the page, 16 in code"
 PASSIVE = "The file is opened by the tool.\n"
 
 
@@ -394,7 +395,7 @@ def test_words_of_the_page(root: Path) -> None:
     with pytest.raises(checks.CheckError, match=r"change-texts\.toml: one\.title: pas"):
         checks.check_words()
     more.write_text('[one]\ntitle = "Good."\n', encoding="utf-8")
-    assert checks.check_words() == "1 Markdown files, 4 texts of the page"
+    assert checks.check_words() == PAGE_RESULT
     texts.write_text('[start]\nnote = ["Good.", "It is opened."]\n', encoding="utf-8")
     with pytest.raises(checks.CheckError, match=r"start\.note\.2: passive"):
         checks.check_words()
@@ -408,6 +409,14 @@ def test_words_of_the_page(root: Path) -> None:
         texts.write_text(f'title = "{text}"\n', encoding="utf-8")
         with pytest.raises(checks.CheckError, match="title: passive"):
             checks.check_words()
+
+
+def test_code_with_no_text(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A reader that finds no text in the code is red, and not clean."""
+    assert checks.check_words()
+    monkeypatch.setattr("code_texts.file_texts", lambda _name, _text: [])
+    with pytest.raises(checks.CheckError, match="texts in the files of code"):
+        checks.check_words()
 
 
 def test_words_that_wait(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -538,7 +547,7 @@ def test_spelling(root: Path, capfd: pytest.CaptureFixture[str]) -> None:
 
 
 def _known(root: Path, *names: str) -> None:
-    """Write the list of names with a reason, and use `one` in the good file."""
+    """Write the list of names with a reason. Use `one` in the good file."""
     shown = ", ".join(f'"{name}"' for name in names)
     text = f'[[group]]\nreason = "x"\nfile = "good.py"\nnames = [{shown}]\n'
     (root / "tools").mkdir(exist_ok=True)

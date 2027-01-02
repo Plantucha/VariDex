@@ -5,10 +5,10 @@
     private_compare.py counts --run DIR --expected FILE
     private_compare.py chip --run DIR --chip FILE --chain FILE
 
-`counts` prints `equal`, or the names that differ or that are not compared. `chip`
-prints one percentage. No count, no position and no genotype is printed, also not in an
-error text.
-The counts of `chip` go into the private folder of the run, file `compare-chip.json`.
+`counts` prints `equal`, or the names that differ or that the tool left out. `chip`
+prints one percentage. The tool prints no count, no position and no genotype, also not
+in an error text. The counts of `chip` go into the private folder of the run, file
+`compare-chip.json`.
 
 Exit codes: 0 equal or at the limit, 1 different or below the limit, 2 not compared.
 """
@@ -61,7 +61,7 @@ BASES_SQL = """
 SELECT state, sum("end" - start + 1)::BIGINT FROM read_parquet($path) GROUP BY state
 """
 # How each state of the table `coverage` becomes a count of bases by the words of the
-# file: the count of the step, and its sign.
+# file. Each entry has the count of the step and its sign.
 BASES = {
     "bases_read_pass": (
         "read_pass",

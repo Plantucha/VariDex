@@ -84,7 +84,7 @@ def test_stemplat() -> None:
 def test_load(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The option wins over the variable, and without both there is an error."""
     monkeypatch.delenv(config.CONFIG_VARIABLE, raising=False)
-    with pytest.raises(config.ConfigError, match="no file is named"):
+    with pytest.raises(config.ConfigError, match="no config file"):
         config.load(None)
     path = tmp_path / "config.toml"
     with pytest.raises(config.ConfigError, match="not readable"):
@@ -97,7 +97,7 @@ def test_load(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_file_in_a_git_tree(tmp_path: Path) -> None:
-    """A file in a repository is refused, also through a link and in a worktree."""
+    """It refuses a file in a repository, also through a link and in a worktree."""
     tree = tmp_path / "tree"
     (tree / "deep").mkdir(parents=True)
     (tree / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")

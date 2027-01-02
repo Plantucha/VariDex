@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The number of jobs: each limit counts, and the reason is printed."""
+"""The number of jobs: each limit counts, and the program prints the reason."""
 
 from pathlib import Path
 from types import ModuleType

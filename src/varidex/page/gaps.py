@@ -65,7 +65,7 @@ def _open(genes: Iterable[Gap], book: Book) -> list[Gap]:
 
 
 def _closed_note(book: Book) -> list[Html]:
-    """Tell of the rule while a result is hidden, also when it left out no gene."""
+    """Tell of the rule while the page hides a result, also when it left out no gene."""
     if book.results.opened or not book.results.hidden()["lines"]:
         return []
     return [tag("p", book.texts("unread.genes.hidden"), cls="small soft")]

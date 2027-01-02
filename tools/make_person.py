@@ -68,7 +68,7 @@ def write(seed: int, out: Path) -> int:
         The number of files.
 
     Raises:
-        FileExistsError: The folder holds something. No file is replaced.
+        FileExistsError: The folder holds something. The tool replaces no file.
     """
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):

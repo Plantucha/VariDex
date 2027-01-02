@@ -37,7 +37,7 @@ class Texts:
         return found
 
     def __call__(self, name: str, /, **values: object) -> str:
-        """Give one text and put the values in its places."""
+        """Give one text. Put the values in its places."""
         found = self._find(name)
         if not isinstance(found, str):
             raise KeyError(name)

@@ -152,7 +152,7 @@ def test_main_transcript(
     reason: str | None,
     stronger: set[str],
 ) -> None:
-    """One transcript is the main one, and a stronger effect of another is marked."""
+    """One transcript is the main one. A mark tells of a stronger one."""
     found = questions.effects(*rows)
     (main,) = (row for row in found if row[1])
     assert main[0] == name
@@ -164,7 +164,7 @@ def test_main_transcript(
 
 
 def test_new_word_and_unknown_transcript(questions: Questions) -> None:
-    """A word that the order does not have is counted, and so is a new transcript."""
+    """The step counts a word that the order does not have, and a new transcript too."""
     questions.effects((SELECT, "missense_variant&new_word", "MODERATE", None))
     assert questions.rows("effects", "new_terms, in_ensembl, terms") == [
         (1, True, ["missense_variant", "new_word"])

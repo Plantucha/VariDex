@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+name: texts
+
+# The text of each new commit and of the pull request. The second step asks GitHub for
+# the text of this moment. After a repair of the text, start the same run again.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read # for the text of the pull request
+
+# No run stops another one. `tools/land.py` refuses a head with a stopped check.
+concurrency:
+  group: texts-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  texts:
+    name: texts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: The text of each new commit
+        run: python3 tools/message_check.py commits
+
+      - name: The title and the text of the pull request
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/message_check.py pull

@@ -101,7 +101,7 @@ def read_genome(config: Config, run: RunFolder) -> bool:
         True when the step ran, False when it was done before with the same inputs.
 
     Raises:
-        ReadError: The file cannot be read, or a row is not accounted for.
+        ReadError: The file cannot be read, or a row has no place.
     """
     found = databases.find(config, (REFERENCE, REGIONS))
     rules = quality.load()

@@ -183,7 +183,7 @@ def test_absent_exon_leaves_no_stop() -> None:
 
 
 def test_insertion_between_the_letters_of_a_site() -> None:
-    """The site is broken on each side of the exon."""
+    """The change breaks the site on each side of the exon."""
     gene = Gene("CCATGGCA", "GCA" * 13, "GCA" * 5 + "TAACC", start=2, stop=64)
     first, last = gene.exons[1]
     for place in (first - 1, last + 2):

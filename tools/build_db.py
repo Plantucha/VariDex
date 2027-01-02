@@ -141,7 +141,7 @@ def build_regions(source: Path, folder: Path) -> int:
 def build(
     name: str, version: str, source: Path, out: Path, make: Callable[[Path], int]
 ) -> Path:
-    """Build one database in a new folder and give it its name at the end.
+    """Build one database in a new folder. Give it its name at the end.
 
     Args:
         name: Name of the source in `setup_check.DATABASES`.

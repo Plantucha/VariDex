@@ -6,8 +6,8 @@
     reader_accept.py NUMBER COMMIT --refuse   take an earlier ACCEPT back
 
 It writes the commit status `reader-accept`. A status stands on one commit, so a new
-commit has none. The status names the base too: the reader saw the difference between
-the base and the commit, and `walk.py` compares it after a join with the target.
+commit has none. The status names the base too, because the reader saw the difference
+between the two. After a join with the target, `walk.py` compares that difference.
 
 Each person with the right to write can set it. So it is a word between readers, and it
 proves no name. Exit 0: written. Exit 1: refused. Exit 2: the tool could not look.

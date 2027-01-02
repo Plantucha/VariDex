@@ -178,7 +178,7 @@ def test_wrong_file(
 def test_cut_or_changed_file(
     tmp_path: Path, bcftools: Path, fastvep: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A file that is not the public file is refused, also when it can be read."""
+    """The tool refuses a file that is not the public file, also a readable one."""
     path = write_sites(tmp_path, SITES)
     whole_text = path.read_bytes()
     path.write_bytes(

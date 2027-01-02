@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Run a program and measure its time and the largest memory of all its processes."""
+"""Run a program. Measure its time and the largest memory of all its processes."""
 
 from __future__ import annotations
 

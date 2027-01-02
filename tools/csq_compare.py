@@ -3,7 +3,7 @@
 
 The two programs share no code. For a single letter both must name the same effect in a
 coding transcript. For an insertion or a deletion they use other words in rare
-cases, so those are counted and listed, and are no fault.
+cases, so the test counts and lists those, and they are no fault.
 """
 
 from __future__ import annotations
@@ -46,8 +46,9 @@ ORDER BY chrom, pos, ref, alt
 """
 
 # A star before the word tells that a stop comes earlier in the same transcript.
-# bcftools says nothing for a codon that is not complete, where fastVEP says only
-# "coding sequence", and nothing for a splice site of a transcript with no protein.
+# bcftools says nothing for a codon that is not complete. There fastVEP says only
+# "coding sequence". It also says nothing for a splice site of a transcript with no
+# protein.
 BOTH_SQL = """
 CREATE TABLE both_programs AS
 WITH meaning AS (
@@ -104,7 +105,7 @@ class Kind:
 def too_many(kinds: list[Kind]) -> tuple[int, int]:
     """Count the single letters: how many there are, and how many differ.
 
-    The second number is 0 when the share is allowed.
+    The second number is 0 when the share keeps the limit.
     """
     single = [kind for kind in kinds if kind.single]
     examined = sum(kind.number for kind in single)

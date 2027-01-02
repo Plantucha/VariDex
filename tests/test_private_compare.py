@@ -188,7 +188,7 @@ def test_wrong_count_file(
     changes: dict[str, object],
     text: str,
 ) -> None:
-    """A count file of another form or genome stops, and no number of it is printed."""
+    """A count file of another form or genome stops, and the text shows no number."""
     run = genome.read(genome.row("chr21", 500))
     expected = write_expected(genome.folder, genome.folder / "genome.vcf.gz", **changes)
     code, (line,) = run_tool(capsys, run, expected)

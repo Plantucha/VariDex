@@ -1,15 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 # The public files that the databases come from, one row for each source.
 #
-# version: the version that the program is built for, or "newest".
-# newest:  where the source says what its newest version is. `page` and `pattern` read a
-#          small public page, and a version counts when it has our first file.
-#          `date_of` reads only the date of a file.
-# check:   the checksum that the source gives. An address of a list, "google" or
-#          "content-md5" for a line in the head of the answer, or "none".
+# - `version` is the version that the program is built for, or "newest".
+# - `newest` tells where the source says what its newest version is. `page` and `pattern`
+#   read a small public page. A version counts when it has our first file. `date_of` reads
+#   only the date of a file.
+# - `check` is the checksum that the source gives. It is the address of a list, or "none".
+#   For a line in the head of the answer it is "google" or "content-md5".
+#
 # A file name with the sign "at" has `%40` in its address, as the genome guard takes
 # the sign itself for an e-mail address.
-# {version} and {chrom} stand for the version and for each chromosome.
+# The words {version} and {chrom} stand for the version and for each chromosome.
 
 [clinvar]
 databases = ["clinvar", "clinvar-protein", "clinvar-submissions"]

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """The questions of the step `rules`, for one chromosome."""
 
-# A change counts for a gene when it stands inside a main transcript of the gene: MANE
-# Select, MANE Plus Clinical, or the canonical one of a gene with no MANE Select. In any
-# other transcript a "very strong" can come from RNA that no tissue needs. A change can
-# stand in two genes, and then it has two cases. It can stand in both MANE transcripts
-# of a gene. Then the one with the stronger effect counts, and MANE Select when both are
-# equal: an exon that only MANE Plus Clinical has is no intron.
+# A change counts for a gene when it stands inside a main transcript of the gene. This
+# is MANE Select, MANE Plus Clinical, or the canonical one of a gene with no MANE
+# Select. In any other transcript a "very strong" can come from RNA that no tissue
+# needs. A change can stand in two genes, and then it has two cases. If it stands in
+# both MANE transcripts of a gene, the one with the stronger effect counts, and MANE
+# Select when both are equal. So an exon that only MANE Plus Clinical has is no intron.
 CASES_SQL = """
 CREATE TABLE cases AS
 WITH inside AS (

@@ -67,7 +67,7 @@ CREATE OR REPLACE TABLE regions AS
 SELECT chrom AS name, first, last FROM genes WHERE chrom = $chrom
 """
 # A place under a row with a named form stands in `changes` and not in `coverage`. A row
-# with no FILTER word gets the answer of a block with no FILTER word, and a row with no
+# with no FILTER word gets the answer of a block with no FILTER word. A row with no
 # depth gets the answer of a block with no depth.
 BAD_SQL = """
 CREATE OR REPLACE TABLE bad AS

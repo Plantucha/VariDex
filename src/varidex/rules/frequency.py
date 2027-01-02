@@ -28,7 +28,7 @@ class Frequency:
         frequency: Share of the changed form in all people.
         group_frequency: Share in the ancestry group where it is highest.
         group_alleles: Number of copies that gnomAD read in that group.
-        lowest_frequency: The share that is exceeded with 95 % certainty (faf95).
+        lowest_frequency: The true share is above this one with 95 % certainty (faf95).
         homozygotes: People with two changed copies.
         hemizygotes: People with one X chromosome, and the change on it.
         repeat_classes: Classes of the repeats at the place.

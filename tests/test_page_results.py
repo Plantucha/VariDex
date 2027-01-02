@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The reading of a finished run: the words, the page of a finding, the hidden ones."""
+"""A finished run on the page: the words, the page of a finding, the hidden ones."""
 
 from dataclasses import replace
 from pathlib import Path

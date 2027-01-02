@@ -74,7 +74,8 @@ class World:
             "title": f"Change {number}",
             "draft": False,
             "labels": [],
-            "user": {"type": "User"},
+            "user": {"type": "User", "login": "made-up"},
+            "body": "Rule 0: made-up words → `a.txt`\n\nFleet-Session: Made-Up\n",
             "merged": False,
             "merged_at": None,
             "target": start,
@@ -322,7 +323,7 @@ def test_a_red_check_stops_and_tells_one_time(world: World) -> None:
     "change",
     [
         {"owner": "other/reader"},
-        {"user": {"type": "Bot"}},
+        {"user": {"type": "Bot", "login": "made-up"}},
         {"draft": True},
         {"labels": [{"name": "do-not-merge"}]},
     ],

@@ -51,7 +51,7 @@ class Pool:
         """Do nothing: no process is open."""
 
     def submit(self, work: Work, job: judge.Job) -> "Future[dict[str, object]]":
-        """Keep the job and write two small tables in its place."""
+        """Keep the job. Write two small tables in its place."""
         assert work is judge.make_chromosome
         self.jobs.append(job)
         self.rights.append(job.work.parent.stat().st_mode & 0o077)

@@ -123,7 +123,7 @@ def _hooks(copy: Path) -> None:
 def _with_text(copy: Path) -> None:
     """Turn on the hooks, and write a clean text for a commit."""
     _hooks(copy)
-    _file("text.txt", "One\n")(copy)
+    _file("text.txt", MESSAGE)(copy)
 
 
 def _with_target(copy: Path) -> None:
@@ -161,6 +161,21 @@ def _github(copy: Path) -> None:
     gh.chmod(0o700)
 
 
+def _pull_event(copy: Path) -> None:
+    """Make a pull request with one good commit, as GitHub gives it to a run."""
+    _github(copy)
+    found = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=copy, capture_output=True, check=True
+    )
+    base = {
+        "sha": found.stdout.decode().strip(),
+        "repo": {"full_name": "Plantucha/VariDex"},
+    }
+    event = json.dumps({"pull_request": {"number": 1, "base": base}})
+    _file("event.json", event)(copy)
+    _git(copy, *COMMIT[1:], MESSAGE)
+
+
 def _check(name: str) -> list[str]:
     return [sys.executable, "tools/checks.py", name]
 
@@ -169,6 +184,7 @@ def _guard(*words: str) -> list[str]:
     return [sys.executable, "tools/genome_guard.py", *words]
 
 
+MESSAGE = "One\n\nFleet-Session: Made-Up\n"
 COMMIT = ["git", "commit", "-q", "--allow-empty", "-m"]
 GATES = {
     "checks.py format": Gate(
@@ -255,7 +271,19 @@ GATES = {
     ),
     "genome_guard.py tree": Gate(_guard("tree", "HEAD"), _committed, "table.txt"),
     "genome_guard.py history": Gate(_guard("history", "HEAD"), _removed, "table.txt"),
-    "hook pre-commit": Gate([*COMMIT, "one"], _staged, "table.txt", _hooks),
+    "message_check.py commits": Gate(
+        [sys.executable, "tools/message_check.py", "commits"],
+        lambda copy: _git(copy, *COMMIT[1:], "One"),
+        "no line `Fleet-Session: NAME`",
+        _pull_event,
+    ),
+    "message_check.py pull": Gate(
+        [sys.executable, "tools/message_check.py", "pull"],
+        _change("state.json", '"Rule 0: ', '"Rule: '),
+        "the first line is no `Rule 0: ",
+        _pull_event,
+    ),
+    "hook pre-commit": Gate([*COMMIT, MESSAGE], _staged, "table.txt", _hooks),
     "hook commit-msg": Gate(
         ["git", "commit", "-q", "--allow-empty", "-F", "text.txt"],
         _file("text.txt", TABLE),
@@ -270,11 +298,22 @@ GATES = {
     ),
     "land.py": Gate(
         [sys.executable, "tools/land.py", "1", "--check-only"],
-        _change("state.json", '"conclusion": "success"', '"conclusion": "failure"'),
-        "check checks: failure",
+        _change(
+            "state.json",
+            f'"checks", "head_sha": "{HEAD}", "status": "completed"',
+            f'"checks", "head_sha": "{HEAD}", "status": "queued"',
+        ),
+        "check checks: pending (queued)",
         _github,
     ),
 }
+
+HOOK_WORDS = Gate(
+    ["git", "commit", "-q", "--allow-empty", "-F", "text.txt"],
+    _file("text.txt", MESSAGE.replace("One", "The file was opened")),
+    "passive",
+    _with_text,
+)
 
 
 @pytest.fixture
@@ -293,6 +332,7 @@ def copied(tmp_path: Path, clean_git: None) -> Path:
 def _prove(gate: Gate, copied: Path, second: Callable[[Path], object]) -> None:
     """Show that a gate is green for the copy, and red after one planted fault."""
     env = {key: text for key, text in os.environ.items() if "COVERAGE" not in key}
+    env["GITHUB_EVENT_PATH"] = str(copied / "event.json")
     env["PATH"] = os.pathsep.join((str(copied / "bin"), env["PATH"]))
 
     def run() -> tuple[int, str]:
@@ -322,6 +362,11 @@ def _prove(gate: Gate, copied: Path, second: Callable[[Path], object]) -> None:
 def test_gate_finds_its_fault(name: str, copied: Path) -> None:
     """The gate is green for the copy, and red after one planted fault."""
     _prove(GATES[name], copied, Path.exists)
+
+
+def test_the_hook_reads_the_writing_rules(copied: Path) -> None:
+    """The same hook has the guard first, and then the rules for a text."""
+    _prove(HOOK_WORDS, copied, Path.exists)
 
 
 # A second settings file that a tool looks for by itself. Each one turns the tool off.

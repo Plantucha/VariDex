@@ -42,6 +42,7 @@ CALLS: dict[str, tuple[list[str], int, str]] = {
         "NotADirectoryError",
     ),
     "make_person": (["--seed", "1", "--out", "empty"], 1, "File exists: 'empty'"),
+    "message_check": (["commits"], 2, "no pull request started this run"),
     "panel_check": (["--config", "gone", "--out", "new"], 2, "could not look: "),
     "private_compare": (
         ["counts", "--run", "gone", "--expected", "gone"],
@@ -66,7 +67,7 @@ CALLS: dict[str, tuple[list[str], int, str]] = {
 
 
 def _start(words: list[str], folder: Path) -> tuple[int, str]:
-    """Run Python in a folder with one empty file. No tool can reach GitHub."""
+    """Run Python in a folder with one empty file. No tool sees GitHub."""
     (folder / "empty").touch()
     gh = folder / "bin" / "gh"
     gh.parent.mkdir()
@@ -78,6 +79,7 @@ def _start(words: list[str], folder: Path) -> tuple[int, str]:
         env={
             **os.environ,
             "COVERAGE_FILE": "gone",
+            "GITHUB_EVENT_PATH": "gone",
             "PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}",
             "PYTHONPATH": str(ROOT / "src"),
         },

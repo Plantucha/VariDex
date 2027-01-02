@@ -84,7 +84,7 @@ def test_hand_faults(
     columns: str,
     faults: int,
 ) -> None:
-    """Plain bcftools agrees with the reader, and a wrong place or copy is seen."""
+    """Plain bcftools agrees with the reader, and a wrong place or copy is red."""
     other = spoil(step, tmp_path / "x", "changes", columns)
     reference = databases.find(rig, [reader.REFERENCE]).folders[reader.REFERENCE]
     reference /= "reference.fa"

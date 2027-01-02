@@ -205,7 +205,7 @@ def test_start_lost() -> None:
 def test_stop_lost() -> None:
     """The protein goes on to the next stop, or to the end of the RNA."""
     assert only(STOP, "T", "C") == Loss(model.STOP_LOST, length_change=2)
-    # The stop itself is deleted: one amino acid and then the later stop.
+    # The change removes the stop itself: one amino acid and then the later stop.
     assert only(STOP, "TAA", "") == Loss(model.STOP_LOST, length_change=1)
     gene = GENE.replace("TAAGCATGAG", "TAAGCACGAG")
     assert only(STOP, "T", "C", gene) == Loss(model.STOP_LOST, stops=False)

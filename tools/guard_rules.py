@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Rules of the genome guard: what a file of this repository may not hold.
 
-The patterns are written so that this file does not match its own rules.
+The form of the patterns makes sure that this file does not match its own rules.
 No finding repeats the text that it found. It names the rule, the line or a count.
 """
 
@@ -296,7 +296,7 @@ def decode(data: bytes) -> tuple[str | None, str | None]:
         if data[offset : offset + len(magic)] == magic:
             return None, f"content: packed or binary data ({name})"
     if b"\x00" in data:
-        return None, "content: binary data, only text is allowed"
+        return None, "content: binary data, and only text can pass"
     try:
         return data.decode("utf-8-sig"), None
     except UnicodeDecodeError:

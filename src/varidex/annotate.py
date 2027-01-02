@@ -196,8 +196,8 @@ def _check(connection: duckdb.DuckDBPyConnection, chrom: str) -> dict[str, int]:
 def _check_hits(total: dict[str, int]) -> None:
     """Refuse a database that answered nothing in the whole genome.
 
-    The answer of fastVEP gives no second count for these, so an empty table would
-    not be seen.
+    The answer of fastVEP gives no second count for these, so nothing would show an
+    empty table.
     """
     if silent := [name for name in annotate_sql.ONE_COUNT if total[name] == 0]:
         raise AnnotateError(f"no hit in the whole genome: {', '.join(silent)}")

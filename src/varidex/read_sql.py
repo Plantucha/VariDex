@@ -154,7 +154,7 @@ SELECT $chrom, first, last, 'not_read', NULL, NULL, NULL FROM gaps WHERE first <
 """
 
 # The bases that the table `coverage` shows in another way than the words of the file
-# do, or not at all. With them, each base of a row with no named form can be counted
+# do, or not at all. With them, a test can count each base of a row with no named form
 # again from the table.
 BASES_SQL = """
 WITH rows AS (

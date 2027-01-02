@@ -88,7 +88,7 @@ class Browser:
         return message
 
     def do(self, method: str, **values: object) -> Message:
-        """Send one order and give its result."""
+        """Send one order. Give its result."""
         self._number += 1
         order: Message = {"id": self._number, "method": method, "params": values}
         if self._session:
@@ -102,7 +102,7 @@ class Browser:
         return result
 
     def value(self, script: str) -> Any:  # noqa: ANN401 - a page can give each kind
-        """Run a script in the page and give its value."""
+        """Run a script in the page. Give its value."""
         got = self.do(
             "Runtime.evaluate",
             expression=script,

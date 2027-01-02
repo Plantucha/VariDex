@@ -30,7 +30,7 @@ carry `spliceai_ds_max` and `phylop`. Frequencies for non-coding DNA belong to s
 | # | Brief | Ends when |
 |---|---|---|
 | 0 | `briefs/stage-0-foundation.md` | guard, CI and the made-up person work |
-| 1 | `briefs/stage-1-reader.md` | each input row is accounted for |
+| 1 | `briefs/stage-1-reader.md` | each input row has its place |
 | 2 | `briefs/stage-2-annotation.md` | each change has a row and each source answers |
 | 3 | `briefs/stage-3-rules.md` | rule tests and the expert-panel test pass |
 | 4 | `briefs/stage-4-page.md` | the page shows the made-up person correctly |

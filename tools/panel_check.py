@@ -4,9 +4,9 @@
 
 panel_check.py --config FILE --out DIR
 
-The set is public. First it proves that no rule sees the own record of a change: the
-step `rules` runs again after one record of each gene left all its
-tables. Only then it compares our verdicts with the panels.
+The set is public. First it proves that no rule sees the own record of a change. For
+that, the step `rules` runs again after one record of each gene left all its tables.
+Only then it compares our verdicts with the panels.
 """
 
 from __future__ import annotations
@@ -193,13 +193,13 @@ def check(settings: Config, out: Path) -> dict[str, Any]:
             if any(wrong.values()):
                 raise CompareError(f"a rule sees the own record of a change: {wrong}")
             proved[group] = len(connection.table("sample"))
-        print(f"the removal is proved, one change of each gene: {proved}")
+        print(f"the proof of the removal, one change of each gene: {proved}")
         facts = panel_compare.report(connection, rules)
     return {"databases": clinvar.versions, "proved with": proved, **facts}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the test and write the result file."""
+    """Run the test. Write the result file."""
     parser = argparse.ArgumentParser(description="Compare with the expert panels.")
     parser.add_argument("--config")
     parser.add_argument("--out", type=Path, required=True)

@@ -54,6 +54,8 @@ GREEN: State = {
     "pull": {
         "state": "open",
         "title": "Title",
+        "body": "Rule 0: made-up words → `README.md`\n\nFleet-Session: Made-Up\n",
+        "user": {"login": "made-up"},
         "draft": False,
         "mergeable": True,
         "base": {"ref": "main"},
@@ -66,7 +68,7 @@ GREEN: State = {
     "commits": {HEAD: commit(), MERGED: commit()},
     "tip": HEAD,
     "behind": 0,
-    "runs": [run()],
+    "runs": [run(), run("texts")],
     "status": {"total_count": 0, "state": "pending"},
     "files": [{"filename": "README.md"}],
 }
@@ -170,6 +172,10 @@ def _runs(*runs: State) -> Callable[[State], None]:
             _runs(*[run(f"n{n}") for n in range(100)], run(conclusion="failure")),
             "checks: failure",
         ),
+        (_runs(run()), "check texts: absent on the head commit"),
+        (_runs(run("texts")), "check checks: absent on the head commit"),
+        (_pull(body="Fleet-Session: Made-Up\n"), "text: "),
+        (_pull(body="Rule 0: words → `README.md`\n"), "text: "),
         (_pull(state="closed"), "is closed"),
         (_pull(draft=True), "draft"),
         (_pull(title=f"Ask {REAL}"), "title: personal: an e-mail address"),
@@ -205,7 +211,7 @@ def test_fault_stops_the_merge(
     word: str,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Each fault alone is refused with its reason."""
+    """The tool refuses each fault alone with its reason."""
     fault(state)
     github = FakeGitHub(state)
     assert land.main(["5"], github) == 1
@@ -216,7 +222,7 @@ def test_fault_stops_the_merge(
 @pytest.mark.parametrize(
     "fault",
     [
-        lambda state: state.update(total=2),
+        lambda state: state.update(total=3),
         lambda state: state["pull"].update(changed_files=2),
         lambda state: state.pop("status"),
     ],
@@ -306,7 +312,7 @@ def test_gh_that_does_not_answer(
 def test_change_of_a_judge_is_named(
     state: State, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A change of the guard or of CI is named, and a usual change is not."""
+    """The tool names a change of the guard or of CI, and no usual change."""
     github = FakeGitHub(state)
     assert land.main(["5", "--check-only"], github) == 0
     assert "NOTE" not in capsys.readouterr().out

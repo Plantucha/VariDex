@@ -62,7 +62,7 @@ def _run(command: Sequence[str | Path]) -> str:
 
 @contextmanager
 def stream(*commands: Sequence[str | Path]) -> Iterator[str]:
-    """Start programs, each one reading from the one before, and give the output.
+    """Start programs, each one reading from the one before. Give the output.
 
     Args:
         commands: The programs in order.
@@ -137,8 +137,8 @@ def check_header(header: Header, reference: Mapping[str, Contig]) -> dict[str, s
         The name in the file for each main contig of the header.
 
     Raises:
-        ReadError: There is not exactly one sample, or a main contig has two names, or
-            it is absent from the reference, or its length is another one.
+        ReadError: There is not exactly one sample, or a main contig has two names. Or
+        it is absent from the reference, or its length is another one.
     """
     if header.samples != 1:
         raise ReadError(f"the genome file has {header.samples} samples, not one")

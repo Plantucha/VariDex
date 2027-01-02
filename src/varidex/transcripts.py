@@ -17,7 +17,7 @@ class Reference:
     """The reference file with its index. It gives the letters of one place."""
 
     def __init__(self, path: Path) -> None:
-        """Open the file and read the index beside it."""
+        """Open the file. Read the index beside it."""
         self._index: dict[str, tuple[int, int, int, int]] = {}
         for line in Path(f"{path}.fai").read_text("ascii").splitlines():
             name, *numbers = line.split("\t")

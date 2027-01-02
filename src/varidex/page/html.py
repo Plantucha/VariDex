@@ -20,7 +20,7 @@ class Html(str):
 
 
 def join(parts: Iterable[str]) -> Html:
-    """Put parts together and escape each one that is only a text."""
+    """Put parts together. Escape each one that is only a text."""
     return Html(
         "".join(part if isinstance(part, Html) else html.escape(part) for part in parts)
     )

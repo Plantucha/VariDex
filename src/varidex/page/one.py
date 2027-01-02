@@ -27,7 +27,7 @@ class Change:
     """One change that a view can show, and each table that knows it."""
 
     def __init__(self, book: Book, row: Row) -> None:
-        """Keep the row and read nothing."""
+        """Keep the row. Read nothing."""
         self.book, self.row, self.texts = book, row, book.texts
         self.gene = book.results.gene(row["gene_id"])
         self._place = {name: row[name] for name in ("chrom", "pos", "ref", "alt")}

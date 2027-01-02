@@ -26,7 +26,7 @@ def fake_bcftools(folder: Path, rows: list[list[str]]) -> Path:
 
 
 def test_places(person: Path, truth: dict[str, Any], tmp_path: Path) -> None:
-    """A reference block is no change, and one wrong place is seen."""
+    """A reference block is no change, and the test sees one wrong place."""
     right = tool_compare.right_places(truth)
     rows = [[place[0], str(place[1]), ".", *place[2:]] for place in sorted(right)]
     block = ["chr21", "1", ".", "A", "<*>"]
