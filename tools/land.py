@@ -34,6 +34,7 @@ REQUIRED = (
     "mutation 2",
     "mutation 3",
     "mutation 4",
+    "python 3.13.0",
 )
 BASE = "main"
 REPOSITORY = "Plantucha/VariDex"

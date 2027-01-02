@@ -32,6 +32,8 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - A test shows that no finding stands in an address, a title, a log or the storage of the browser.
 
 ### Fixed
+- The mutation check also tests a function whose last lines went away. Before, it did not see that function.
+- The mutation check can test a program again when a test asks git for its last commit.
 - A printed page has no buttons. The name of each change stays there as plain text.
 - The tables of the About page name their rows for a screen reader. The title lines leave out no level.
 - Ctrl+C ends the page without an error, also when it comes together with the address.
@@ -46,6 +48,9 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - The text about hidden results no longer says that we know a disease. It gives the same reasons for each hidden result.
 - A block of the genome file that gives no depth counts as not read. Before, it counted as read without a mark. The page "Not checked" also counts a named change with no reads.
 - `varidex explain` says when the file does not tell if the reader is sure of a row.
+- A change that loses or writes a stop gets its kind from the length of the protein. Before, PM4 and PVS1 could give points for a protein that keeps its length.
+- BP7 gives no point when letters come or go inside an exon.
+- PP2 and BP1 give no point when a change replaces more than one amino acid.
 
 ### Removed
 - Nothing.

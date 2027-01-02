@@ -18,3 +18,5 @@ can stand at several places needs this at each place. Two different effects give
 with two stars, and more than 10 % of all. BP1: ten harmful changes, and nine of ten cut the protein. No gene can have
 both. PP2 reads the constraint of the whole gene: we have no table for parts of a gene, and the page must say so.
 BP1 takes the PhyloP of one place for "non-conserved region", and its two other uses on page 16 are not built.
+
+**PP2 and BP1 count changes of one amino acid** in a gene. So a change of more than one amino acid gets `not_met`.

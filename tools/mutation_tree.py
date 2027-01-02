@@ -17,6 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 MEMORY_KB = 6_000_000
 START = f'ulimit -d {MEMORY_KB} && exec "$@"'
 LATE_CODE = -1
+# Each copy has one commit, and its time is always the same. Git asks for a name.
+FIRST_DAY = "2027-01-01T00:00:00Z"
+MADE_UP = ("user.name=made-up", "user.email=none", "commit.gpgsign=false")
 
 
 class CannotLookError(Exception):
@@ -99,7 +102,15 @@ def copy_files(folder: Path) -> Tree:
             target = folder / "files" / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
-    # Some tests ask git for the names of the files.
-    for words in (("init", "--quiet"), ("add", "--all")):
-        subprocess.run(["git", *words], cwd=folder / "files", check=True)
+    # Some tests ask git for the names of the files, or for the time of the commit.
+    options = [word for one in MADE_UP for word in ("-c", one)]
+    days = {"GIT_AUTHOR_DATE": FIRST_DAY, "GIT_COMMITTER_DATE": FIRST_DAY}
+    for words in (
+        ("init", "--quiet"),
+        ("add", "--all"),
+        (*options, "commit", "--quiet", "--message=Copy the files"),
+    ):
+        subprocess.run(
+            ["git", *words], cwd=folder / "files", env=os.environ | days, check=True
+        )
     return Tree(folder)

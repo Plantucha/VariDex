@@ -22,6 +22,7 @@ NOBODY = Disease(False, frozenset())
 MIDDLE = Scores(Versions("2027-01-01", "gnomad 4.1", "1.3"), "G1", 0.5, 0.15, 0.05)
 LOW = replace(MIDDLE, revel=0.1, spliceai=0.01)
 MISSENSE = Loss(model.MISSENSE, amino_acids=((5, "A", "G"),))
+TWO = Loss(model.MISSENSE, amino_acids=((5, "A", "G"), (6, "A", "V")))
 SILENT = Loss(model.SYNONYMOUS)
 INTRON = Loss(model.INTRON, after_exon=7, before_exon=21)
 UNCLEAR = Loss(model.NOT_CLEAR, "a_whole_exon")
@@ -214,6 +215,7 @@ Z_TEXT = "\ngnomad_constraint 4.1.1: 3.09"
     [
         (UNCLEAR, SURE, (0, 3, 9), Z, "cannot_tell a_whole_exon -"),
         (SILENT, SURE, (0, 3, 9), Z, "not_met no_other_amino_acid -"),
+        (TWO, SURE, (0, 3, 9), Z, "not_met more_than_one_amino_acid -"),
         (MISSENSE, SURE, (0, 3, 9), None, "cannot_tell no_missense_z -"),
         (
             MISSENSE,
@@ -268,11 +270,19 @@ def test_pp2(
     assert full(found) == f"PP2 {answer}"
 
 
+def test_pp2_with_two_places() -> None:
+    """A change with two places that give one and the same amino acid keeps PP2."""
+    rows = [MISSENSE, replace(MISSENSE, edge=2)]
+    found = scores.pp2(BOOK, rows, SURE, _known(0, 3, 9), Z)
+    assert (found.state, found.reason) == ("met", "missense_is_a_common_cause")
+
+
 @pytest.mark.parametrize(
     ("loss", "disease", "known", "places", "answer"),
     [
         (UNCLEAR, SURE, (9, 1, 10), (0.01, 0.05), "cannot_tell a_whole_exon -"),
         (SILENT, SURE, (9, 1, 10), (0.01, 0.05), "not_met no_other_amino_acid -"),
+        (TWO, SURE, (9, 1, 10), (0.01, 0.05), "not_met more_than_one_amino_acid -"),
         (
             MISSENSE,
             NOBODY,

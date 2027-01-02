@@ -148,6 +148,8 @@ def bp7(book: Rulebook, losses: Iterable[Loss], scores: Scores) -> Answer:
         return Answer("BP7", CANNOT_TELL, reason)
     if kind not in SILENT:
         return Answer("BP7", NOT_MET, "not_a_silent_change")
+    if any(row.moves for row in rows):
+        return Answer("BP7", NOT_MET, "silent_and_letters_came_or_went")
     if kind == transcript.INTRON and not all(
         _far_from_exons(book, row) for row in rows
     ):
@@ -163,14 +165,18 @@ def bp7(book: Rulebook, losses: Iterable[Loss], scores: Scores) -> Answer:
     return Answer("BP7", MET, "silent_and_not_conserved", "supporting", facts)
 
 
-def _only_missense(rule: str, rows: list[Loss]) -> Answer | None:
-    """Answer for a change that does not give another amino acid."""
+def one_amino_acid(rule: str, losses: Iterable[Loss]) -> tuple[int, str, str] | Answer:
+    """Give the one amino acid that is another one, or the answer without it."""
+    rows = list(losses)
     kind, reason = transcript.one_kind(rows)
     if kind == transcript.NOT_CLEAR:
         return Answer(rule, CANNOT_TELL, reason)
     if kind != transcript.MISSENSE:
         return Answer(rule, NOT_MET, "no_other_amino_acid")
-    return None
+    found = {amino_acid for row in rows for amino_acid in row.amino_acids}
+    if len(found) != 1:
+        return Answer(rule, NOT_MET, "more_than_one_amino_acid")
+    return found.pop()
 
 
 def pp2(
@@ -180,7 +186,7 @@ def pp2(
     known: KnownChanges,
     constraint: Evidence | None,
 ) -> Answer:
-    """PP2: another amino acid, in a gene where people have few and few are harmless.
+    """PP2: one other amino acid, in a gene where people have few and few are harmless.
 
     Args:
         book: The rules file.
@@ -189,8 +195,9 @@ def pp2(
         known: The harmful changes of the gene.
         constraint: The missense Z score of gnomAD. None when the table has none.
     """
-    if answer := _only_missense("PP2", list(losses)):
-        return answer
+    found = one_amino_acid("PP2", losses)
+    if isinstance(found, Answer):
+        return found
     if constraint is None:
         return Answer("PP2", CANNOT_TELL, "no_missense_z")
     facts = (constraint, known.fact())
@@ -219,13 +226,14 @@ def bp1(
     known: KnownChanges,
     scores: Scores,
 ) -> Answer:
-    """BP1: another amino acid, in a gene where nearly each harmful change cuts.
+    """BP1: one other amino acid, in a gene where nearly each harmful change cuts.
 
     The place must have low conservation, and the change must not touch the cut of the
     RNA.
     """
-    if answer := _only_missense("BP1", list(losses)):
-        return answer
+    found = one_amino_acid("BP1", losses)
+    if isinstance(found, Answer):
+        return found
     if not disease.proven:
         return Answer("BP1", CANNOT_TELL, "no_proven_link_with_a_disease")
     facts = (known.fact(), *scores.facts("phylop", "spliceai"))

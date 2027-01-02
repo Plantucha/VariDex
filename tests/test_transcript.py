@@ -336,7 +336,7 @@ def test_frameshift_in_the_stop() -> None:
 
 def test_frameshift_with_the_same_stop() -> None:
     """One letter more in the stop leaves a stop at the same place."""
-    assert only(STOP + 2, "", "G") == Loss(model.SYNONYMOUS)
+    assert only(STOP + 2, "", "G") == Loss(model.SYNONYMOUS, moves=True)
 
 
 def test_frameshift_with_no_stop() -> None:

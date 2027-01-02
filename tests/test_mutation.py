@@ -196,7 +196,8 @@ def test_places_of_a_diff() -> None:
         ((5, 9), True),
         ((6, 9), False),
         ((4, 3), True),
-        # Lines that went away before the first line and after the last one.
+        # Lines that went away before the first line and after the last one. For the
+        # last one see the next test.
         ((3, 2), False),
         ((6, 5), False),
     ],
@@ -205,6 +206,26 @@ def test_changed_unit(place: tuple[int, int], changed: bool) -> None:
     """A change of a line from 3 to 5 changes the unit. Another one does not."""
     unit = read_units("\n\ndef f():\n    a\n    b\n")[0]
     assert mutation.is_changed(unit, [place]) is changed
+
+
+@pytest.mark.parametrize(
+    ("place", "names"),
+    [
+        # Lines went away at the top, and after a comment that stands alone.
+        ((1, 0), []),
+        ((3, 2), ["f"]),
+        ((5, 4), ["f"]),
+        ((8, 7), ["g"]),
+        ((10, 9), ["g"]),
+        # A changed line after a function changes only what it holds.
+        ((4, 4), []),
+    ],
+)
+def test_last_lines_that_went_away(place: tuple[int, int], names: list[str]) -> None:
+    """Git does not tell if such a line was in the function, so its tests run."""
+    text = "def f():\n    a\n\n# b\n\ndef g():\n    a\n\n# c\n"
+    chosen = mutation.choose({FILE: text}, {FILE: [place]}).get(FILE, [])
+    assert [unit.name for unit in chosen] == names
 
 
 @pytest.mark.parametrize(
@@ -334,7 +355,8 @@ def test_late_change(capsys: pytest.CaptureFixture[str]) -> None:
     """A loop with no end is no open change, and a person can read it."""
     mutant = mutants(FILE, GOOD, read_units(GOOD))[0]
     mutation.tell(mutant, mutation.LATE)
-    assert "OUT OF TIME src/varidex/judge.py:1: " in capsys.readouterr().out
+    said = "OUT OF TIME src/varidex/judge.py:1: the tests did not end\n"
+    assert capsys.readouterr().out.startswith(said)
     assert not mutation.Report({mutant: mutation.LATE}).red()
 
 
@@ -385,3 +407,20 @@ def test_examine_with_no_list(project: Path, tmp_path: Path) -> None:
     options = Namespace(what="all", part="1/1", minutes=1, processes=1)
     with pytest.raises(FileNotFoundError):
         mutation.examine(options, tmp_path / "work")
+
+
+def test_copy_has_one_commit(project: Path, tmp_path: Path) -> None:
+    """Two copies have the same commit, so a test can ask for the time of it."""
+    asked = ["git", "log", "--format=%H %cI"]
+    said = {
+        subprocess.run(
+            asked,
+            cwd=mutation_tree.copy_files(tmp_path / name).folder / "files",
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        for name in ("one", "two")
+    }
+    assert [line.split()[1][:10] for line in said] == ["2027-01-01"]
+    assert (project / FILE).is_file()
