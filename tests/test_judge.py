@@ -422,3 +422,18 @@ def test_explain_a_change_with_no_class(done: RunFolder) -> None:
     text = explain.explain(done, "-".join(map(str, key(row))))
     assert "class: no_class (outside_each_gene)" in text
     assert "points" not in text
+
+
+def test_explain_names_what_nobody_looked_at() -> None:
+    """A rule shows each open point. With none it shows no such line."""
+    row: dict[str, object] = {
+        "rule": "PM5",
+        "strength": None,
+        "reason": "x",
+        "evidence": [],
+    }
+    assert explain._rule({**row, "not_checked": []}) == ["    PM5: x"]
+    assert explain._rule({**row, "not_checked": ["a", "b"]}) == [
+        "    PM5: x",
+        "        not checked: a, b",
+    ]

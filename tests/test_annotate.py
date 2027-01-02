@@ -451,3 +451,28 @@ def test_command(
     assert "annotate: done, nothing changed" in capsys.readouterr().out
     assert cli.main(["annotate", "--run", "never-read"]) == 1
     assert "annotate: the step read is not done" in capsys.readouterr().err
+
+
+def test_files_for_fastvep(tmp_path: Path) -> None:
+    """The mitochondrion needs five files, and each other chromosome four more."""
+    names = {source for source, _ in annotate.FOR_EACH} | {"revel", "gnomad-exomes"}
+    found = databases.Databases({name: tmp_path / name for name in names}, {})
+    for source, name in annotate.FOR_EACH:
+        (tmp_path / source).mkdir(exist_ok=True)
+        (tmp_path / source / name).touch()
+    job = annotate.Job("chrM", tmp_path, tmp_path, found, tmp_path)
+    assert [path.name for path in job.for_fastvep()] == [
+        name for _, name in annotate.FOR_EACH
+    ]
+    absent = "revel_chr1.osa2, gnomad_chr1.osa2, spliceai_chr1.osa2, phylop_chr1.osa2"
+    with pytest.raises(AnnotateError, match=f"chr1: no file {absent}"):
+        replace(job, chrom="chr1").for_fastvep()
+
+
+@pytest.mark.parametrize("more", ["", "#CHROM\n"])
+def test_answer_that_names_no_field(tmp_path: Path, more: str) -> None:
+    """An answer with no list of fields stops the step, also when it ends early."""
+    answer = tmp_path / "answer"
+    answer.write_text("##made up\n" + more, encoding="utf-8")
+    with pytest.raises(fastvep.FastvepError, match="does not name each field"):
+        fastvep._places(answer)

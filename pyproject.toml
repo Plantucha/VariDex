@@ -68,8 +68,13 @@ filterwarnings = ["error"]
 [tool.coverage.run]
 branch = true
 source = ["src/varidex", "tools"]
+# The tests also start the programs. The numbers hold those processes too.
+patch = ["subprocess"]
 
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
 precision = 1
+# Only this mark leaves a line out, and it needs a reason of three words or more.
+exclude_lines = ['# no cover: \w+ \w+ \w+']
+partial_branches = ['(?!)']

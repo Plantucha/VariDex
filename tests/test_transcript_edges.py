@@ -212,3 +212,10 @@ def test_insertion_beside_a_site() -> None:
     for place in (first - 2, last + 3):
         for (found,) in gene.cut(place, place - 1, "G"):
             assert found.kind == model.INTRON
+
+
+def test_length_without_a_stop() -> None:
+    """A coding part with no stop has no length. The model does not invent one."""
+    assert model._coding_letters(model._Rna(("CATG", "GCATAA"), 1)) == 6
+    with pytest.raises(ValueError, match="has a stop"):
+        model._coding_letters(model._Rna(("CATG", "GCA"), 1))

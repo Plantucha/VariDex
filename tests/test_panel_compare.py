@@ -341,3 +341,12 @@ def test_another_class_stops(tmp_path: Path) -> None:
     found = answers(PS1="strong", PM5="moderate")
     with pytest.raises(panel_compare.CompareError, match="another class"):
         what_if(tmp_path, found, "benign")
+
+
+def test_pm2_that_moves_no_class(tmp_path: Path) -> None:
+    """The change counts, and no class is named, when PM2 makes no difference."""
+    found = [
+        Answer("PM2", "cannot_tell", panel_compare.NO_NUMBER) if a.rule == "PM2" else a
+        for a in answers()
+    ]
+    assert what_if(tmp_path, found) == {"PM2 found the change and has no number": 1}

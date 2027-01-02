@@ -108,3 +108,9 @@ def test_page_text_is_one_paragraph() -> None:
     assert words.page_findings("One.\n\n" * 6) == []
     found = words.page_findings("One.\n\n" * 7)
     assert [one.rule for one in found] == ["long-paragraph"]
+
+
+def test_line_with_no_text() -> None:
+    """A link with no words gives no sentence, and the next line keeps its number."""
+    lines = list(words.prose("[](a.md)\nIt is opened."))
+    assert [(line.number, line.text) for line in lines] == [(2, "It is opened.")]

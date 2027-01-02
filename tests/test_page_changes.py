@@ -297,3 +297,14 @@ def test_filters_without() -> None:
     assert made.without("genes", gene="AB") == {"gene": "AB"}
     assert made.values()["gene"] == "A"
     assert Filters({"gene": "*"}, None).values()["gene"] is None
+
+
+def test_note_only_while_a_change_is_hidden(
+    book: Book, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With no hidden change no note stands there. With one it has its number."""
+    for number in (0, 1):
+        monkeypatch.setattr(book.results, "hidden", lambda n=number: {"lines": n})
+        said = Shown(changes._hidden(book)).parts
+        assert (TEXTS.number("all.hidden", 1) in " ".join(said)) is (number == 1)
+        assert bool(said) is (number == 1)

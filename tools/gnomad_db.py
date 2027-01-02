@@ -23,6 +23,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from contextlib import suppress
 from pathlib import Path
 from typing import IO, cast
 
@@ -74,13 +75,13 @@ def read_sites(source: Path, bcftools: Path, table: Path) -> str:
             command, stdin=subprocess.PIPE, stdout=out, stderr=errors
         )
         entry = cast(IO[bytes], tool.stdin)
-        try:
+        # The tool can stop early. Its exit code and its text say why.
+        with suppress(BrokenPipeError):
             while block := file.read(BLOCK):
                 digest.update(block)
                 entry.write(block)
+        with suppress(BrokenPipeError):
             entry.close()
-        except BrokenPipeError:
-            pass  # The tool stopped early. Its exit code and its text say why.
         code = tool.wait()
         errors.seek(0)
         text = errors.read().decode(errors="replace").strip()
