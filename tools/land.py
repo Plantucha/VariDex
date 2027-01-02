@@ -51,6 +51,7 @@ JUDGE_PATHS = (
     "tools/guard_rules.py",
     "tools/hooks/",
     "tools/install_hooks.sh",
+    "tools/known-names.toml",
     "tools/land.py",
     "tools/measure.py",
     "tools/reader_compare.py",
@@ -60,6 +61,7 @@ JUDGE_PATHS = (
     "tools/transcript_compare.py",
     "tools/words.py",
     "tools/workflow_steps.py",
+    "typos.toml",
 )
 
 # Without `authorEmail` GitHub writes the first address of the account into the commit.

@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0
+# Vulture finds no use of these names in our code. Each group has its reason. The check
+# `unused` is red for a name that is absent here, and for a name here that it can find.
+
+[[group]]
+reason = "The web server of Python reads or calls these."
+file = "src/varidex/page/server.py"
+names = [
+    "client_address",
+    "close_connection",
+    "daemon_threads",
+    "do_GET",
+    "do_POST",
+    "handle_error",
+    "log_message",
+    "protocol_version",
+    "timeout",
+    "version_string",
+]
+
+[[group]]
+reason = "The web server of Python calls these in the tests."
+file = "tests/source_server.py"
+names = ["do_GET", "do_HEAD", "log_message"]
+
+[[group]]
+reason = "The reader of HTML in the library of Python calls this."
+file = "tests/page_reader.py"
+names = ["handle_data"]
+
+[[group]]
+reason = "`with` gives three values at the end, and we use one of them."
+file = "src/varidex/transcripts.py"
+names = ["trace"]
+
+[[group]]
+reason = "`with` gives three values at the end, and we use one of them."
+file = "tests/browser.py"
+names = ["trace"]
+
+[[group]]
+reason = "A call such as `texts(...)` uses it."
+file = "src/varidex/page/texts.py"
+names = ["__call__"]
+
+[[group]]
+reason = "The whole record goes into a file, and no code reads this part of it."
+file = "src/varidex/run_folder.py"
+names = ["rules_version"]
+
+[[group]]
+reason = "The whole record goes into a table, and a query reads this part of it."
+file = "src/varidex/page/grades.py"
+names = ["few_stars"]
+
+[[group]]
+reason = "The whole record goes into a file, and a person reads this part of it."
+file = "tools/chip_compare.py"
+names = [
+    "rows_with_letters",
+    "rows_with_two_letters",
+    "two_letters_but_no_change",
+]
+
+[[group]]
+reason = "The library of Python reads this when it opens an address."
+file = "tools/fetch.py"
+names = ["addheaders"]
+
+[[group]]
+reason = "The library of Python reads this when it packs a file."
+file = "tools/made_up_databases.py"
+names = ["compress_type"]
+
+[[group]]
+reason = "Pytest gives this to a test, which needs only what it prepares."
+file = "tests/conftest.py"
+names = ["clean_git"]
+
+[[group]]
+reason = "Pytest gives this to a test, which needs only what it prepares."
+file = "tests/test_gates.py"
+names = ["clean_git"]
+
+[[group]]
+reason = "Pytest gives this to a test, which needs only what it prepares."
+file = "tests/test_genome_guard.py"
+names = ["clean_git"]
+
+[[group]]
+reason = "Pytest runs this before each test."
+file = "tests/test_get_db.py"
+names = ["no_wait"]

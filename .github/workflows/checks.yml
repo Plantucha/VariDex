@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: checks
 
 # One workflow and one job. It runs for each push and for each pull request, because a
@@ -17,6 +18,7 @@ concurrency:
 
 jobs:
   checks:
+    name: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -77,6 +79,22 @@ jobs:
       - name: Biome, the files of the page
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python tools/checks.py page
+
+      - name: Zizmor, the workflow files
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py workflows
+
+      - name: Typos
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py spelling
+
+      - name: Vulture, code that nothing uses
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py unused
+
+      - name: License line
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py license
 
       - name: Tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

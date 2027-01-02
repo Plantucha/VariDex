@@ -15,8 +15,8 @@ PharmCAT needs a row for each position that defines a gene form. A position that
 5. Read PharmCAT's JSON into `medicine_genes` and `medicine_advice`. Keep its version and the guideline version.
 
 ## CYP2D6
-PharmCAT's authors do not recommend calling CYP2D6 from a VCF. The gene has copies and look-alikes that this file cannot
-show. The page says: "CYP2D6 was not judged. It matters for many medicines. A laboratory test can answer it."
+PharmCAT's authors do not recommend calling CYP2D6 from a VCF. The gene has copies, and other genes
+look like it. This file cannot show that. The page says: "CYP2D6 was not judged. It matters for many medicines. A laboratory test can answer it."
 
 No guess, no partial result. The same line names each gene that the file cannot decide.
 

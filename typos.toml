@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# The check `spelling` reads each text file. These short forms are right here.
+[default.extend-words]
+# The two free rules of the guideline, BA1 and its name in the code.
+ba = "ba"
+# Zygosity and kinds of changes, as the source files write them.
+hom = "hom"
+mis = "mis"
+# Amino acids in three letters.
+ser = "ser"
+thr = "thr"
+# Parts of gene names: CHEK2, MUC1, the ND genes of the mitochondria and ETHE1.
+chek = "chek"
+ethe = "ethe"
+muc = "muc"
+nd = "nd"
+# An author of a paper about the protein that is cut.
+abou = "abou"
+
+[default.extend-identifiers]
+# A rule of Ruff.
+CPY001 = "CPY001"

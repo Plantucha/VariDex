@@ -206,6 +206,28 @@ GATES = {
         _change("src/varidex/page/static/page.js", "asked += 1;", "asked == 1;"),
         "RED page: biome has ",
     ),
+    "checks.py workflows": Gate(
+        _check("workflows"),
+        _change(
+            ".github/workflows/checks.yml", "  contents: read\n", "  contents: write\n"
+        ),
+        "RED workflows: zizmor ended with",
+    ),
+    "checks.py spelling": Gate(
+        _check("spelling"),
+        _file("plant.md", "A spel" + "ing fault.\n"),
+        "RED spelling: typos ended with",
+    ),
+    "checks.py unused": Gate(
+        _check("unused"),
+        _file("tools/plant.py", CODE.replace("one", "no_use_of_it")),
+        "tools/plant.py: nothing uses no_use_of_it",
+    ),
+    "checks.py license": Gate(
+        _check("license"),
+        _file("tools/plant.sh", "#!/bin/sh\n"),
+        "RED license: no license line in tools/plant.sh",
+    ),
     "checks.py tests": Gate(
         _check("tests"),
         _change("tests/test_one.py", "True", "False"),
@@ -268,10 +290,8 @@ def copied(tmp_path: Path, clean_git: None) -> Path:
     return copy
 
 
-@pytest.mark.parametrize("name", list(GATES))
-def test_gate_finds_its_fault(name: str, copied: Path) -> None:
-    """The gate is green for the copy, and red after one planted fault."""
-    gate = GATES[name]
+def _prove(gate: Gate, copied: Path, second: Callable[[Path], object]) -> None:
+    """Show that a gate is green for the copy, and red after one planted fault."""
     env = {key: text for key, text in os.environ.items() if "COVERAGE" not in key}
     env["PATH"] = os.pathsep.join((str(copied / "bin"), env["PATH"]))
 
@@ -288,6 +308,7 @@ def test_gate_finds_its_fault(name: str, copied: Path) -> None:
         return done.returncode, done.stdout
 
     gate.prepare(copied)
+    second(copied)
     code, text = run()
     assert code == 0, text
     assert gate.says not in text
@@ -295,3 +316,37 @@ def test_gate_finds_its_fault(name: str, copied: Path) -> None:
     code, text = run()
     assert code == 1, text
     assert gate.says in text
+
+
+@pytest.mark.parametrize("name", list(GATES))
+def test_gate_finds_its_fault(name: str, copied: Path) -> None:
+    """The gate is green for the copy, and red after one planted fault."""
+    _prove(GATES[name], copied, Path.exists)
+
+
+# A second settings file that a tool looks for by itself. Each one turns the tool off.
+SECOND = (
+    ("lint", "ruff.toml", 'exclude = ["*"]\n'),
+    ("lint", "tools/.ruff.toml", '[lint]\nignore = ["ALL"]\n'),
+    ("types", "mypy.ini", "[mypy]\nignore_errors = True\n"),
+    ("shell", ".shellcheckrc", "disable=all\n"),
+    ("page", "biome.json", '{"linter": {"enabled": false}}\n'),
+    (
+        "workflows",
+        "zizmor.yml",
+        (
+            "rules:\n  excessive-permissions:\n    disable: true\n"
+            "  undocumented-permissions:\n    disable: true\n"
+        ),
+    ),
+    ("spelling", "_typos.toml", '[files]\nextend-exclude = ["*"]\n'),
+    ("spelling", ".ignore", "*\n"),
+    ("tests", "pytest.ini", "[pytest]\npython_functions = other\n"),
+    ("coverage", ".coveragerc", "[report]\nomit = tools/measure.py\n"),
+)
+
+
+@pytest.mark.parametrize(("name", "file", "text"), SECOND)
+def test_a_second_settings_file(name: str, file: str, text: str, copied: Path) -> None:
+    """A new file cannot take the place of the settings that a person reads."""
+    _prove(GATES[f"checks.py {name}"], copied, _file(file, text))

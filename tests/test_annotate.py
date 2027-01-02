@@ -18,7 +18,6 @@ from varidex.databases import DatabaseError
 from varidex.run_folder import RunFolder
 
 Key = tuple[str, int, str, str]
-REVEL = "revel-1.3/revel"
 
 
 def table(run: RunFolder, name: str) -> list[dict[str, Any]]:

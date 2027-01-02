@@ -3,6 +3,7 @@
 """The checks of CI. Run one by name, or all of them in the order of CI.
 
     checks.py [format] [lint] [types] [length] [words] [shell] [page]
+              [workflows] [spelling] [unused] [license]
               [tests] [gates] [coverage] [repeat]
 
 Each check prints how many files or tests it read. A check that read nothing fails.
@@ -19,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -34,6 +36,8 @@ TEST_LINES = 1000
 TEXT_LINES = 200
 CODE_ENDINGS = (".py", ".sh", ".js", ".css", ".html", ".toml", ".yml", ".yaml", ".sql")
 NO_ENDING_CODE = "tools/hooks/"
+# Each tool gets its settings by name. So a second settings file changes nothing.
+SETTINGS = "pyproject.toml"
 COVERED = ("src/varidex/*.py", "tools/*.py")
 # The number of lines that no test can reach. Each one has the mark `# no cover:` with
 # its reason in the code. One line more or less than this number is red.
@@ -43,6 +47,18 @@ REPORT = "build/tests.xml"
 WORKFLOWS = (".github/workflows/*.yml", ".github/workflows/*.yaml")
 # The test that plants a fault for each gate. The name of the gate is its parameter.
 PROOF = re.compile(r"test_gate_finds_its_fault\[(.+)\]")
+# Vulture writes one line for each name that nothing uses.
+UNUSED = re.compile(r"(.+):\d+: unused [\w ]+ '(.+)' \(\d+% confidence\)")
+KNOWN_NAMES = "tools/known-names.toml"
+# The whole line: a second license after the first one would change the meaning.
+LICENSE = re.compile(
+    r"(?:#|//|/\*|<!--) SPDX-License-Identifier: Apache-2\.0(?: \*/| -->)?"
+)
+# The license line stands at the top, below the first line of a program or of HTML.
+LICENSE_LINES = 2
+LICENSED = (*(f"*{ending}" for ending in CODE_ENDINGS), "*.jsonc", "requirements.*")
+# Each result holds the checksum of the rules files, so a new line would change it.
+NO_LICENSE_LINE = re.compile(r"src/varidex/rules/[\w.-]+\.toml")
 PAGE = "src/varidex/page"
 PAGE_TEXTS = tuple(
     f"{PAGE}/{name}.toml"
@@ -98,7 +114,7 @@ def check_format() -> str:
     """Black changes nothing."""
     names = files("*.py")
     read = _some(len(names), "Python files")
-    _program("black", "--check", "--quiet", "--diff", *names)
+    _program("black", "--config", SETTINGS, "--check", "--quiet", "--diff", *names)
     return read
 
 
@@ -106,7 +122,7 @@ def check_lint() -> str:
     """Ruff finds nothing."""
     names = files("*.py")
     read = _some(len(names), "Python files")
-    _program("ruff", "check", "--no-cache", *names)
+    _program("ruff", "check", "--config", SETTINGS, "--no-cache", *names)
     return read
 
 
@@ -114,7 +130,7 @@ def check_types() -> str:
     """Mypy in strict mode finds nothing."""
     names = files("*.py")
     read = _some(len(names), "Python files")
-    _module("mypy", *names)
+    _module("mypy", "--config-file", SETTINGS, *names)
     return read
 
 
@@ -183,7 +199,7 @@ def check_shell() -> str:
     path = shutil.which("shellcheck")
     if path is None:
         raise CheckError("shellcheck is absent, so nobody read the shell files")
-    done = subprocess.run([path, "--", *names], cwd=ROOT, check=False)
+    done = subprocess.run([path, "--norc", "--", *names], cwd=ROOT, check=False)
     if done.returncode != 0:
         raise CheckError(f"shellcheck ended with exit code {done.returncode}")
     return read
@@ -197,7 +213,14 @@ def check_page() -> str:
     if not Path(program).is_file():
         raise CheckError("set VARIDEX_BIOME to the program of tools/get_biome.sh")
     done = subprocess.run(
-        [program, "lint", "--reporter=json", "--max-diagnostics=none", *names],
+        [
+            program,
+            "lint",
+            "--config-path=biome.jsonc",
+            "--reporter=json",
+            "--max-diagnostics=none",
+            *names,
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -221,6 +244,70 @@ def check_page() -> str:
     return read
 
 
+def check_workflows() -> str:
+    """Zizmor in its strictest mode finds nothing in the files for GitHub."""
+    names = files(".github/*.yml", ".github/*.yaml")
+    read = _some(len(names), "files for GitHub")
+    _program(
+        "zizmor", "--no-config", "--offline", "--quiet", "--persona=auditor", *names
+    )
+    return read
+
+
+def check_spelling() -> str:
+    """Typos knows each word of the code and the texts."""
+    names = files("*")
+    read = _some(len(names), "files")
+    _program("typos", "--isolated", "--config=typos.toml", "--format=brief", *names)
+    return read
+
+
+def check_unused() -> str:
+    """Vulture finds a use of each name, or the list gives a reason."""
+    names = files("*.py")
+    read = _some(len(names), "Python files")
+    program = Path(sys.executable).with_name("vulture")
+    done = subprocess.run(
+        [str(program), *names], cwd=ROOT, capture_output=True, text=True, check=False
+    )
+    lines = done.stdout.splitlines()
+    matches = [UNUSED.fullmatch(line) for line in lines]
+    # Vulture ends with 3 when it found a name, and with 0 when it found none. It names
+    # a file that it cannot read, and goes on with the next one.
+    good = done.returncode == (3 if lines else 0) and all(matches)
+    if done.stderr or not good:
+        print(done.stdout + done.stderr)
+        raise CheckError("vulture did not read each file")
+    found = {(one[1], one[2]) for one in matches if one}
+    groups = tomllib.loads((ROOT / KNOWN_NAMES).read_text(encoding="utf-8"))["group"]
+    known = {(one["file"], name) for one in groups for name in one["names"]}
+    for name, word in sorted(found - known):
+        print(f"{name}: nothing uses {word}")
+    for name, word in sorted(known - found):
+        print(f"{KNOWN_NAMES}: the entry {word} of {name} is not needed")
+    if wrong := len(found ^ known):
+        raise CheckError(f"{wrong} names")
+    return f"{read}, {len(known)} names with a reason"
+
+
+def check_license() -> str:
+    """Each file of code and settings has the license line at its top."""
+    names = [
+        name
+        for name in files(*LICENSED, f"{NO_ENDING_CODE}*")
+        if not NO_LICENSE_LINE.fullmatch(name)
+    ]
+    read = _some(len(names), "files of code and settings")
+    left = []
+    for name in names:
+        lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
+        if not any(LICENSE.fullmatch(line) for line in lines[:LICENSE_LINES]):
+            left.append(name)
+    if left:
+        raise CheckError(f"no license line in {', '.join(left)}")
+    return read
+
+
 def read_test_counts(report: Path) -> dict[str, int]:
     """Read the counts of a JUnit report that pytest wrote in this run."""
     root = ET.parse(report).getroot()  # noqa: S314 - our own file
@@ -233,7 +320,16 @@ def check_tests() -> str:
     """Each test passes. A test that was left out counts as red."""
     report = ROOT / REPORT
     report.unlink(missing_ok=True)
-    _module("pytest", "-q", "--cov", "--cov-report=", f"--junitxml={report}")
+    _module(
+        "pytest",
+        "-c",
+        SETTINGS,
+        "-q",
+        "--cov",
+        f"--cov-config={SETTINGS}",
+        "--cov-report=",
+        f"--junitxml={report}",
+    )
     counts = read_test_counts(report)
     if counts["skipped"]:
         raise CheckError(f"{counts['skipped']} tests were left out")
@@ -304,10 +400,10 @@ def judge_coverage(report: dict[str, Any], wanted: list[str]) -> str:
 
 def check_coverage() -> str:
     """The last test run reached each line and each branch."""
-    _module("coverage", "report")
+    _module("coverage", "report", f"--rcfile={SETTINGS}")
     with tempfile.TemporaryDirectory() as folder:
         place = Path(folder) / "coverage.json"
-        _module("coverage", "json", "--quiet", "-o", str(place))
+        _module("coverage", "json", f"--rcfile={SETTINGS}", "--quiet", "-o", str(place))
         report = json.loads(place.read_text(encoding="utf-8"))
     return judge_coverage(report, files(*COVERED))
 
@@ -328,6 +424,10 @@ CHECKS: dict[str, Callable[[], str]] = {
     "words": check_words,
     "shell": check_shell,
     "page": check_page,
+    "workflows": check_workflows,
+    "spelling": check_spelling,
+    "unused": check_unused,
+    "license": check_license,
     "tests": check_tests,
     "gates": check_gates,
     "coverage": check_coverage,
