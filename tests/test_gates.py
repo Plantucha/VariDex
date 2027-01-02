@@ -201,6 +201,11 @@ GATES = {
         _file("tools/plant.sh", "#!/bin/sh\nrm $1\n"),
         "In tools/plant.sh line 2:",
     ),
+    "checks.py page": Gate(
+        _check("page"),
+        _change("src/varidex/page/static/page.js", "asked += 1;", "asked == 1;"),
+        "RED page: biome has ",
+    ),
     "checks.py tests": Gate(
         _check("tests"),
         _change("tests/test_one.py", "True", "False"),

@@ -15,6 +15,7 @@
 Stemplat is optional. It writes a time stamp for a download or a run, see `docs/decisions/0022`.
 
 `tools/get_bcftools.sh` and `tools/get_fastvep.sh` get the two programs with a pinned checksum.
+`tools/get_biome.sh` gets Biome 2.6.12, the linter of the page. Only the checks use it.
 
 ## Public files below `$PUB`
 | Folder | Content |

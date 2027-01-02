@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+// Each rule of Biome is on for the page. Each rule that stays off has its reason here.
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "root": true,
+  "files": { "includes": ["**/*.js", "**/*.css", "**/*.html"] },
+  // Only the linter runs. The layout of these files stays free.
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "html": { "linter": { "enabled": true } },
+  "linter": {
+    "rules": {
+      "preset": "all",
+      "correctness": {
+        // This rule is for the framework Qwik, which the page does not use.
+        "useQwikValidLexicalScope": "off"
+      },
+      "style": {
+        // The styles follow the parts of the page, from top to bottom.
+        "noDescendingSpecificity": "off",
+        // Each color has its name in the first rule of the style file.
+        "noHexColors": "off",
+        // A choice of two values is short and clear in this form.
+        "noTernary": "off",
+        // An ID needs no selector, and `getElementById` takes each character of it.
+        "useDomQuerySelector": "off"
+      },
+      "suspicious": {
+        // The browser reads `page.js` as a plain script, so the line has an effect.
+        "noRedundantUseStrict": "off",
+        // These styles only decorate. An older browser shows the page without them.
+        "useBaseline": "off"
+      }
+    }
+  }
+}
