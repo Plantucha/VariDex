@@ -18,6 +18,8 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - The gnomAD tool closes its pipe when bcftools stops early.
 - The page of one change says when our rules read the ClinVar entry of the change itself. The text denied it before.
 - The text about hidden results no longer says that we know a disease. It gives the same reasons for each hidden result.
+- A block of the genome file that gives no depth counts as not read. Before, it counted as read without a mark. The page "Not checked" also counts a named change with no reads.
+- `varidex explain` says when the file does not tell if the reader is sure of a row.
 
 ### Removed
 - Nothing.

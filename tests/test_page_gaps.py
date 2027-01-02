@@ -8,6 +8,7 @@ from pathlib import Path
 
 import duckdb
 import pytest
+from made_genome import Genome
 from page_reader import Shown, only
 
 from varidex import config
@@ -24,7 +25,9 @@ TEXTS = texts.load()
 HIDDEN = "MADEUP3"
 LINK = Link("MONDO:1", "AD", "Definitive", "Made-up condition", "clingen")
 COVERAGE = 'chrom VARCHAR, start BIGINT, "end" BIGINT, state VARCHAR'
-CHANGES = "src_pos BIGINT, src_ref VARCHAR, state VARCHAR, filter_pass BOOLEAN"
+CHANGES = (
+    "src_pos BIGINT, src_ref VARCHAR, state VARCHAR, filter_pass BOOLEAN, depth INTEGER"
+)
 TRANSCRIPTS = (
     "transcript VARCHAR, gene_id VARCHAR, biotype VARCHAR, chrom VARCHAR,"
     " canonical BOOLEAN, mane_select BOOLEAN, mane_plus_clinical BOOLEAN, gene VARCHAR"
@@ -198,7 +201,15 @@ def test_row_with_a_change(
     small: Made, state: str, passed: bool | None, bases: int
 ) -> None:
     """A place under a row with a change has its state in the other table."""
-    small.read("chr1", [(1, 2000, "read_pass")], [(120, "ACG", state, passed)])
+    small.read("chr1", [(1, 2000, "read_pass")], [(120, "ACG", state, passed, 9)])
+    assert by_name(small.count())["A"] == (140, bases)
+
+
+@pytest.mark.parametrize(("depth", "bases"), [(0, 1), (None, 1), (1, 0)])
+def test_row_without_reads(small: Made, depth: int | None, bases: int) -> None:
+    """A row that names a change, with no reads or no depth, is an unread place."""
+    row = (120, "A", "not_carried", True, depth)
+    small.read("chr1", [(1, 2000, "read_pass")], [row])
     assert by_name(small.count())["A"] == (140, bases)
 
 
@@ -383,6 +394,20 @@ def test_unknown_coverage(book: Book, name: str) -> None:
     parts = Shown(gaps.part(other, {"part": name})).parts
     assert only(parts, TEXTS("unread.unknown"))
     assert "%" not in " ".join(parts)
+
+
+@pytest.mark.parametrize(("info", "known"), [("", False), (";MIN_DP=5", True)])
+def test_file_without_a_depth(
+    genome: Genome, small: Made, book: Book, info: str, known: bool
+) -> None:
+    """A file whose blocks give no depth does not say which places it read."""
+    size = genome.contigs["chr21"]
+    block = genome.row("chr21", 1, ".", "0/0", info=f"END={size}{info}", cells=".:9:.")
+    small.run = genome.read(block).folder
+    count = small.count()
+    assert count.known is known
+    parts = Shown(gaps.part(put(book, count), {"part": "first"})).parts
+    assert (TEXTS("unread.unknown") in " ".join(parts)) is not known
 
 
 @pytest.mark.parametrize("name", ["start", "doctor"])

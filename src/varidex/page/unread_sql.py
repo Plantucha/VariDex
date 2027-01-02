@@ -67,7 +67,8 @@ CREATE OR REPLACE TABLE regions AS
 SELECT chrom AS name, first, last FROM genes WHERE chrom = $chrom
 """
 # A place under a row with a named form stands in `changes` and not in `coverage`. A row
-# with no FILTER word gets the answer of a block with no FILTER word.
+# with no FILTER word gets the answer of a block with no FILTER word, and a row with no
+# depth gets the answer of a block with no depth.
 BAD_SQL = """
 CREATE OR REPLACE TABLE bad AS
 WITH places AS (
@@ -75,7 +76,7 @@ WITH places AS (
     WHERE state <> 'read_pass'
     UNION ALL
     SELECT src_pos, src_pos + length(src_ref) - 1 FROM read_parquet($changes)
-    WHERE state = 'not_read' OR filter_pass IS NOT TRUE
+    WHERE state = 'not_read' OR filter_pass IS NOT TRUE OR coalesce(depth, 0) = 0
 ), whole AS (
     SELECT * FROM merged('regions')
 )
