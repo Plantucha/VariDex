@@ -2,12 +2,13 @@
 """Each letter that the file or the public reference leaves open gets a right answer."""
 
 from pathlib import Path
+from string import ascii_uppercase
 
 import pytest
 from made_genome import Genome, table
 
 import build_db
-from varidex.reference import fit_forms, read_contigs
+from varidex.reference import Contig, fit_forms, read_contigs
 
 # Line length 6. R (A or G) stands at 9, in the second line, and B at 13 in the third.
 LETTERS = "ACGTACGTRTACBCcagT"
@@ -64,6 +65,32 @@ def test_fit(
     contig = read_contigs(reference)["two"]
     found = list(fit_forms(reference, contig, [(7, 2, pos, ref, alt)]))
     assert found == ([] if wanted is None else [(7, 2, *wanted)])
+
+
+@pytest.mark.parametrize(
+    ("public", "agreed"),
+    [
+        ("R", "AGNR"),
+        ("Y", "CNTY"),
+        ("S", "CGNS"),
+        ("W", "ANTW"),
+        ("K", "GKNT"),
+        ("M", "ACMN"),
+        ("B", "BCGNT"),
+        ("D", "ADGNT"),
+        ("H", "ACHNT"),
+        ("V", "ACGNV"),
+        ("N", "N"),
+    ],
+)
+def test_each_open_letter(tmp_path: Path, public: str, agreed: str) -> None:
+    """A public letter agrees with itself, with N, and with the ones it names."""
+    path = tmp_path / "one.fa"
+    path.write_text("Z\n", encoding="ascii")
+    contig = Contig(1, 0, 1, 2, {1: public})
+    forms = [(row, 1, 1, letter, "-") for row, letter in enumerate(ascii_uppercase)]
+    found = [ascii_uppercase[row] for row, *_ in fit_forms(path, contig, forms)]
+    assert [letter for letter in found if letter != "Z"] == sorted(agreed)
 
 
 def test_reader_keeps_the_form_of_the_file(genome: Genome) -> None:

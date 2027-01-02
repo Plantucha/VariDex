@@ -252,12 +252,36 @@ def test_order_of_the_tests() -> None:
     number = mutants(file, text, [limit])[0]
     found = {one.name[11:-3] for one in chooser.choose(number, limit)}
     assert found == {"judge", "quick", "slow", "half"}
+    # A test can ask for the constant itself, and run no function of it.
+    direct = KnownTest("tests/test_direct.py", 20, {}, frozenset({"LIMIT"}))
+    assert mutation.asks_program(direct, sources)
+    both = mutation.Chooser(sources, [*tests, direct])
+    names = [one.name[11:-3] for one in both.choose(number, limit)]
+    assert (names[0], set(names) - found) == ("direct", {"direct"})
     # Nobody uses this name, so each file can find the change.
     alone = read_units("B = 1\n")[0]
     assert len(chooser.choose(number, alone)) == len(tests)
-    assert [mutation.runs_program(one, sources) for one in tests] == [True] * 5
+    assert [mutation.asks_program(one, sources) for one in tests] == [True] * 5
     only_import = known("tests/test_import.py", 1, {file: {1, 4}})
-    assert not mutation.runs_program(only_import, sources)
+    assert not mutation.asks_program(only_import, sources)
+
+
+def test_constant_that_only_a_test_names(
+    project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The functions of the constant have weak tests. Another file asks for it."""
+    more = "WORD = 'yes'\n\n\ndef say() -> str:\n    return WORD\n"
+    _write(project, FILE, f"{GOOD}\n\n{more}")
+    _write(project, "tests/test_say.py", WEAK + "    assert judge.say()\n")
+    _git(project, "add", "--all")
+    assert mutation.main(["changed", *OPTIONS]) == 1
+    assert "'XXyes'" in capsys.readouterr().out
+    text = "from varidex import judge\n\n\ndef test_word() -> None:\n"
+    text += "    assert judge.WORD == 'yes'\n"
+    _write(project, "tests/test_word.py", text)
+    _git(project, "add", "--all")
+    code = mutation.main(["changed", *OPTIONS])
+    assert code == 0, capsys.readouterr().out
 
 
 class Answers(Tree):

@@ -66,11 +66,12 @@ NOTHING: frozenset[int] = frozenset()
 
 @dataclass(frozen=True)
 class KnownTest:
-    """One file with tests, its time, and the lines of the program that it runs."""
+    """One file with tests, its time, and what it uses of the program."""
 
     name: str
     seconds: float
     lines: dict[str, frozenset[int]]
+    names: frozenset[str] = frozenset()
 
 
 def read_changes(text: str) -> dict[str, list[tuple[int, int]]]:
@@ -135,14 +136,21 @@ class Chooser:
         self.users: dict[str, list[tuple[str, Unit]]] = {}
         for file, text in sources.items():
             for unit in read_units(text):
-                for name in _used(unit):
+                for name in _used(unit.node):
                     self.users.setdefault(name, []).append((file, unit))
         # The file that found the last change of a unit often finds the next one.
         self.last: dict[tuple[str, str], str] = {}
 
-    def _bodies(self, file: str, unit: Unit) -> list[tuple[str, range]]:
-        """Return the lines that run this unit. A constant runs where a name uses it."""
-        bodies, seen = [], set()
+    def _bodies(
+        self, file: str, unit: Unit
+    ) -> tuple[list[tuple[str, range]], set[str]]:
+        """Return the lines that run this unit, and the constants that hold it.
+
+        A constant runs where a name uses it.
+        """
+        bodies: list[tuple[str, range]] = []
+        seen: set[tuple[str, str]] = set()
+        constants: set[str] = set()
         waiting = [(file, unit)]
         while waiting:
             place, one = waiting.pop()
@@ -152,24 +160,28 @@ class Chooser:
             if isinstance(one.node, ast.FunctionDef | ast.AsyncFunctionDef):
                 bodies.append((place, _body(one.node)))
             else:
-                for name in one.name.split(", "):
-                    waiting += self.users.get(name.split(".")[-1], [])
-        return bodies
+                names = _names(one)
+                constants.update(names)
+                for name in names:
+                    waiting += self.users.get(name, [])
+        return bodies, constants
 
     def choose(self, mutant: Mutant, unit: Unit) -> list[KnownTest]:
         """Return the test files for one change, the quickest good ones first."""
-        bodies = self._bodies(mutant.file, unit)
+        bodies, constants = self._bodies(mutant.file, unit)
         fit = [
             test
             for test in self.tests
-            if any(test.lines.get(file, NOTHING) & set(body) for file, body in bodies)
+            if test.names & constants
+            or any(test.lines.get(file, NOTHING) & set(body) for file, body in bodies)
         ]
         stem = Path(mutant.file).stem
         last = self.last.get((mutant.file, mutant.unit))
 
-        def order(test: KnownTest) -> tuple[bool, bool, bool, float]:
+        def order(test: KnownTest) -> tuple[bool, bool, bool, bool, float]:
             return (
                 test.name != last,
+                not test.names & constants,
                 mutant.line not in test.lines.get(mutant.file, NOTHING),
                 stem not in test.name,
                 test.seconds,
@@ -183,10 +195,10 @@ def _body(node: ast.FunctionDef | ast.AsyncFunctionDef) -> range:
     return range(node.body[0].lineno, (node.end_lineno or node.lineno) + 1)
 
 
-def _used(unit: Unit) -> set[str]:
-    """Return each name that a unit uses."""
-    names = {n.id for n in ast.walk(unit.node) if isinstance(n, ast.Name)}
-    return names | {n.attr for n in ast.walk(unit.node) if isinstance(n, ast.Attribute)}
+def _used(node: ast.AST) -> set[str]:
+    """Return each name that some code uses."""
+    names = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+    return names | {n.attr for n in ast.walk(node) if isinstance(n, ast.Attribute)}
 
 
 def read_tests(trees: queue.Queue[Tree], processes: int) -> list[KnownTest]:
@@ -206,7 +218,8 @@ def read_tests(trees: queue.Queue[Tree], processes: int) -> list[KnownTest]:
             trees.put(tree)
         if code != 0:
             raise CannotLookError(f"{name} fails with no change:\n{text[-3000:]}")
-        return KnownTest(name, seconds, lines)
+        text = (ROOT / name).read_text(encoding="utf-8")
+        return KnownTest(name, seconds, lines, frozenset(_used(ast.parse(text))))
 
     names = sorted(
         str(path.relative_to(ROOT))
@@ -217,14 +230,24 @@ def read_tests(trees: queue.Queue[Tree], processes: int) -> list[KnownTest]:
         return list(pool.map(look, names))
 
 
-def runs_program(test: KnownTest, sources: dict[str, str]) -> bool:
-    """Tell if a test file runs a function. An import runs only the lines outside."""
-    return any(
-        test.lines.get(file, NOTHING) & set(_body(unit.node))
-        for file, text in sources.items()
-        for unit in read_units(text)
-        if isinstance(unit.node, ast.FunctionDef | ast.AsyncFunctionDef)
-    )
+def _names(unit: Unit) -> set[str]:
+    """Return the names that one unit sets, without the class before a name."""
+    return {name.split(".")[-1] for name in unit.name.split(", ")}
+
+
+def asks_program(test: KnownTest, sources: dict[str, str]) -> bool:
+    """Tell if a test file runs a function, or names a constant.
+
+    An import alone runs only the lines outside of the functions.
+    """
+    for file, text in sources.items():
+        for unit in read_units(text):
+            if not isinstance(unit.node, ast.FunctionDef | ast.AsyncFunctionDef):
+                if test.names & _names(unit):
+                    return True
+            elif test.lines.get(file, NOTHING) & set(_body(unit.node)):
+                return True
+    return False
 
 
 def _read_lines(data: Path, root: Path) -> dict[str, frozenset[int]]:
@@ -403,7 +426,7 @@ def examine(options: argparse.Namespace, folder: Path) -> Report:
     if not (jobs := jobs[part - 1 :: parts]):
         return report
     tests = read_tests(trees, options.processes)
-    tests = [test for test in tests if runs_program(test, sources)]
+    tests = [test for test in tests if asks_program(test, sources)]
     chooser = Chooser(sources, tests)
     work = Work(sources, trees, chooser, known, end, options.what == "all")
     with ThreadPoolExecutor(options.processes) as pool:

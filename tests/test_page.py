@@ -215,7 +215,12 @@ def test_an_early_end(
 
     monkeypatch.setattr(cli, "print", stop, raising=False)
     path = write_config(whole_rig, tmp_path)
-    assert cli.main(["--config", str(path), "page", "--run", done.folder.name]) == 0
+    words = ["--config", str(path), "page", "--run", done.folder.name]
+    try:
+        code = cli.main(words)
+    except KeyboardInterrupt:
+        pytest.fail("the page lets Ctrl+C through")
+    assert code == 0
 
 
 def test_command(whole_rig: config.Config, done: RunFolder, tmp_path: Path) -> None:

@@ -159,6 +159,13 @@ def test_early_stop() -> None:
     assert answer.early_stop is None
 
 
+def test_start_before_the_early_stop() -> None:
+    """Only an ATG behind the stop can start the protein again."""
+    gene = GENE[: START + 5] + "ATG" + GENE[START + 8 :]
+    answer = only(START + 12, "GCA", "TAA", gene)
+    assert (answer.new_stop, answer.next_start) == (5, 66)
+
+
 def test_place_in_the_first_exon() -> None:
     """The place of the stop counts from the start of the exon, not of the protein."""
     answer = only(START + 3, "GCA", "TAA")
