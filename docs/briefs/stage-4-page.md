@@ -69,7 +69,8 @@ never stands among the first findings without that word in the same line.
 - `varidex.rules.age_notice.notice` decides which gene gets the notice (decision 0020). The page asks no other code.
 - Start says near the top how many results the page hides. It has one switch, "Show these results too". The switch is off at
   the start of each run. Start does not name the gene.
-- The notice says for both reasons: "This disease begins in adult life, or we do not know its age. Do you want to see it?"
+- The notice gives the same words for each reason, so it does not tell which one is true. Its words are:
+  "This result can tell of a disease of adult life, or we do not know the disease or its age. Do you want to see it?"
 - Beside a finding with a borrowed age stands "age of a related disease".
 - The sheet of a change with `over_the_end_of_the_transcript` says: "This change goes over the end of the gene copy. The
   program cannot judge the effect on the protein."
