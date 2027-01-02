@@ -81,6 +81,32 @@ def test_one_red_process(
     assert not (made / "build" / "tests.xml").exists()
 
 
+@pytest.mark.parametrize("name", ["gates", "other"])
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [
+        ("", r"exit code 5$"),
+        ("import os\n\nos.kill(os.getpid(), 9)\n", r"exit code -9$"),
+        ("import os\n\nos._exit(0)\n", r"a process stopped before it wrote"),
+    ],
+)
+def test_process_with_no_answer(made: Path, name: str, text: str, said: str) -> None:
+    """A process that runs no test, or that stops, makes the run red."""
+    (made / "tests" / f"test_{name}.py").write_text(text, encoding="utf-8")
+    with pytest.raises(run_tests.TestRunError, match=said):
+        _run(made)
+    assert not (made / "build" / "tests.xml").exists()
+
+
+def test_same_seed_again(
+    made: Path, monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """Both processes take a seed that a person gives."""
+    monkeypatch.setenv("VARIDEX_TEST_ORDER", "again")
+    _run(made)
+    assert capfd.readouterr().out.count("seed again\n") == 2
+
+
 def test_left_out(made: Path) -> None:
     """A test that one process leaves out counts."""
     text = "import pytest\n\n\ndef test_x() -> None:\n    pytest.skip('x')\n"

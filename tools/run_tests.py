@@ -77,6 +77,8 @@ def run(root: Path, settings: str, report: Path) -> dict[str, int]:
             print(text, end="", flush=True)
         if bad := [str(code) for code in codes if code]:
             raise TestRunError(f"pytest ended with exit code {', '.join(bad)}")
+        if not all((place / f"{number}.xml").is_file() for number in range(len(codes))):
+            raise TestRunError("a process stopped before it wrote its report")
         joined = ET.Element("testsuites")
         for number in range(len(started)):
             # Pytest wrote this file in this run.
