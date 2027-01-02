@@ -16,7 +16,7 @@ head = "Gene regions that could not be read, by chromosome"
 chromosome = "Chromosome"
 share = "Not read well"
 whole = "Over all chromosomes without Y it is {share}."
-about = "The count takes the coding parts of each gene. A place counts as not read well when it has no reads, or when the file marks it as unclear."
+about = "The count takes the coding parts of each gene. A place counts as not read well when it has no reads, or when the file marks it as unclear. The same holds when the file does not give the number of reads."
 apart = "A person without a chromosome Y has no reads there. So Y stands apart."
 absent = "The run has no table for these chromosomes: {names}."
 
