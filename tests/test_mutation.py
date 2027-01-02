@@ -2,7 +2,9 @@
 """A change that no test finds is red. A run that proved nothing is red too."""
 
 import contextlib
+import os
 import re
+import signal
 import subprocess
 import time
 from argparse import Namespace
@@ -378,6 +380,35 @@ def test_program_that_does_not_end(tmp_path: Path) -> None:
     with contextlib.suppress(FileNotFoundError, ProcessLookupError):
         state = Path("/proc", child, "stat").read_text(encoding="utf-8")
         assert state.split()[2] in "XZ"
+
+
+def test_tool_that_is_gone() -> None:
+    """Nobody stops the group, as after a kill of the tool. It ends by itself."""
+    endless = "while :; do :; done & echo $!; wait"
+    command = ["sh", "-c", mutation_tree.START, "sh", "2", "sh", "-c", endless]
+    with subprocess.Popen(
+        command, stdout=subprocess.PIPE, start_new_session=True
+    ) as group:
+        assert group.stdout is not None
+        child = Path("/proc", group.stdout.readline().decode().strip(), "stat")
+        assert _runs(child)
+        try:
+            assert group.wait(timeout=30) == -signal.SIGKILL
+            end = time.monotonic() + 30
+            while _runs(child):
+                assert time.monotonic() < end, "the child still runs"
+                time.sleep(0.05)
+        finally:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(group.pid, signal.SIGKILL)
+
+
+def _runs(stat: Path) -> bool:
+    """Tell if a program runs. One that ended has no file, or the letter Z."""
+    try:
+        return stat.read_text("utf-8").split()[2] not in "XZ"
+    except (FileNotFoundError, ProcessLookupError):
+        return False
 
 
 def test_old_bytecode(tmp_path: Path) -> None:
