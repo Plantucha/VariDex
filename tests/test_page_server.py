@@ -64,14 +64,18 @@ def test_address(local: server.PageServer) -> None:
 
 
 @pytest.mark.parametrize(
-    ("path", "kind"),
-    [("/", "text/html"), ("/style.css", "text/css"), ("/page.js", "text/javascript")],
+    ("path", "kind", "word"),
+    [
+        ("/", "text/html", b"<p>shell</p>"),
+        ("/style.css", "text/css", b"@media print"),
+        ("/page.js", "text/javascript", b"addEventListener("),
+    ],
 )
-def test_fixed_files(ask: Ask, path: str, kind: str) -> None:
+def test_fixed_files(ask: Ask, path: str, kind: str, word: bytes) -> None:
     """Three files need no key. Each answer forbids a store and an outside part."""
     got, body = ask("GET", path)
     assert (got.status, got.headers["Content-Type"]) == (200, f"{kind}; charset=utf-8")
-    assert body
+    assert word in body
     assert got.headers["Cache-Control"] == "no-store"
     assert got.headers["Content-Security-Policy"].startswith("default-src 'none';")
     assert got.headers["Referrer-Policy"] == "no-referrer"

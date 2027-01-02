@@ -111,6 +111,9 @@ def test_about(book: Book) -> None:
         assert parts[parts.index(name) + 1] == version
     assert run.depends_on["rules"]["rules_version"] in parts
     assert any("10 reads, a call quality of 20" in part for part in parts)
+    assert parts.index(TEXTS("about.shown")) < parts.index(
+        TEXTS("about.words.evidence.strong")
+    )
 
 
 def test_source_without_a_text(book: Book) -> None:

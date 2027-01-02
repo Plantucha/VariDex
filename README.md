@@ -6,9 +6,10 @@ Reads one whole genome on one computer and shows what is known about its changes
 Do not change a treatment because of it. "Uncertain" does not mean "harmless", and no finding is no
 proof of absence.
 
-**Status:** three steps work. `read` reads a genome file (GRCh38), `annotate` adds the public facts, and `rules` judges
-each change by the ACGS 2024 guideline. `page` shows the results in a browser of this computer, and only its frame
-and "About" are there yet. The part about medicines comes later.
+**Status:** four steps work. `read` reads a genome file (GRCh38), `annotate` adds the public facts, and `rules` judges
+each change by the ACGS 2024 guideline. `page` shows the results in a browser of this computer. The part about medicines
+comes later.
+
 Start with `docs/PLAN.md`.
 
 Issues and pull requests are public. Put no genome file, no result and no finding about a person there.

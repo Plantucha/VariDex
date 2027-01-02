@@ -37,6 +37,8 @@ def test_example_is_correct() -> None:
         ("gb = 8.0", "gb = 0", "memory_limit_gb must"),
         ("gb = 8.0", "gb = nan", "memory_limit_gb must"),
         ("gb = 8.0", "gb = inf", "memory_limit_gb must"),
+        ("gb = 8.0", "gb = 1000000", "memory_limit_gb must"),
+        ("gb = 8.0", f"gb = {'9' * 400}", "memory_limit_gb must"),
         ('"/data/made-up/genome', '"data/made-up/genome', "genome_file must"),
         ('"/opt/made-up/bin/java"', "5", "java must"),
         ("workers = 4", "workers = ", "not correct TOML"),
