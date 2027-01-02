@@ -28,6 +28,12 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 
 ### Fixed
 - The tests of `tools/get_db.py` no longer need 10 GB of free room on the disk.
+- Tests in the browser read the keyboard, the contrast, the labels and the print view of each page.
+- A test shows that no finding stands in an address, a title, a log or the storage of the browser.
+
+### Fixed
+- A printed page has no buttons. The name of each change stays there as plain text.
+- The tables of the About page name their rows for a screen reader. The title lines leave out no level.
 - Ctrl+C ends the page without an error, also when it comes together with the address.
 - The pages say that the program leaves out large changes. Before, they said that the file holds none.
 - Two pages are right now for a count of chromosome Y only. Before, they said that the file does not name the places it read.

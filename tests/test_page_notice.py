@@ -82,6 +82,8 @@ def test_notice(book: Book, back: object, goes: str) -> None:
     made = notice.view(book, {"back": back})
     for choice in ("show", "hide"):
         assert f'data-view="{goes}" data-hidden="{choice}"' in made
+    assert made.count('<button type="button"') == 2
+    assert '<h1 tabindex="-1">' in made
 
 
 @pytest.mark.parametrize(

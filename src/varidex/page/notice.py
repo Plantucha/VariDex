@@ -69,7 +69,7 @@ def view(book: Book, state: State) -> Html:
     parts = []
     for name in ("can", "cannot", "before"):
         parts += [
-            tag("h3", texts(f"notice.{name}_head")),
+            tag("h2", texts(f"notice.{name}_head"), cls="low"),
             tag("p", texts(f"notice.{name}")),
         ]
     buttons = [
