@@ -181,6 +181,56 @@ def test_packed_data_under_a_clean_name(data: bytes, word: str) -> None:
     assert any(word in rule for rule in rules("notes.txt", data))
 
 
+KEY = "0123456789abcdef" * 4
+VERSION = "version https://{}.github.com/" + "spec/v1"
+POINTER = f"{VERSION.format('git-lfs')}\noid sha256:{KEY}\nsize 12345\n"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        POINTER,
+        POINTER.replace("\n", "\r\n"),
+        "\n " + POINTER,
+        VERSION.format("git-lfs"),
+        VERSION.format("hawser").upper(),
+        VERSION.format("git-media"),
+        "size 5\noid sha256:" + KEY,
+    ],
+)
+def test_pointer_under_a_clean_name(text: str) -> None:
+    """The guard refuses a pointer in each form, and it does not repeat the key."""
+    found = rules("notes.txt", text.encode())
+    assert found == ["pointer: the content of this file stands outside of git"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Git LFS is not allowed here. See git-lfs.github.com.",
+        "the version https://example.org/spec/v1",
+        f"sha256:{KEY}",
+        f"oid sha256:{KEY[1:]}",
+        "*.txt filter=lfs",
+    ],
+)
+def test_text_about_a_pointer_passes(text: str) -> None:
+    """A file can name the program, a checksum and a filter."""
+    assert rules("notes.txt", text.encode()) == []
+
+
+@pytest.mark.parametrize("name", [".gitattributes", "docs/.GitAttributes"])
+def test_filter_of_git(name: str) -> None:
+    """A filter is refused in each folder. Other attributes pass, also `-filter`."""
+    for line in ("*.txt filter=lfs -text", "[attr]big filter=x", "* text filter"):
+        found = rules(name, f"* text\n{line}\n*.css text\n".encode())
+        assert found == [
+            "pointer: a filter can store another content than the file has"
+        ]
+    for line in ("* text=auto", "*.txt -filter", "*.txt !filter", "filters text"):
+        assert rules(name, line.encode()) == []
+
+
 def test_size_limit() -> None:
     """The guard refuses one byte above 1 MB, and not 1 MB."""
     assert rules("a.txt", b"\n" * 1_000_000) == []

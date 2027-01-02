@@ -20,4 +20,7 @@ table passes, for example base64. A person who wants to go around the guard can 
 **Paths and numbers.** A path below `srv`, `mnt` or `media` names a folder of one computer. A number of a private board
 helps no reader. The guard refuses both, in files and in commit texts.
 
+**Files for content outside of git (added 2027-01-02).** A file of Git LFS holds only the address of its content, and
+the content goes out with a push. The guard refuses such a file under each name, and a `filter` in `.gitattributes`.
+
 **Rejected.** A folder for made-up data, or a mark that turns rules off: one line of text would open the gate.

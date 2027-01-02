@@ -31,6 +31,7 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - A test shows that no finding stands in an address, a title, a log or the storage of the browser.
 
 ### Fixed
+- The genome guard refuses a file that stands for content outside of git, under each name. It also refuses a git filter.
 - The tests of `tools/get_db.py` no longer need 10 GB of free room on the disk.
 - The mutation check also tests a function whose last lines went away. Before, it did not see that function.
 - The mutation check can test a program again when a test asks git for its last commit.

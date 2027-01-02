@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 from conftest import Git
+from test_guard_rules import POINTER
 
 import genome_guard
 import guard_rules
@@ -42,7 +43,19 @@ def plant_table(folder: Path, _person: Path) -> str:
     return "table.txt"
 
 
-PLANTS = [plant_vcf, plant_zip, plant_table]
+def plant_pointer(folder: Path, _person: Path) -> str:
+    """Plant a made-up file of Git LFS under a clean name."""
+    (folder / "notes.txt").write_text(POINTER, encoding="utf-8")
+    return "notes.txt"
+
+
+def plant_filter(folder: Path, _person: Path) -> str:
+    """Plant the line that turns Git LFS on."""
+    (folder / ".gitattributes").write_text("*.txt filter=lfs\n", encoding="utf-8")
+    return ".gitattributes"
+
+
+PLANTS = [plant_vcf, plant_zip, plant_table, plant_pointer, plant_filter]
 
 
 @pytest.fixture
