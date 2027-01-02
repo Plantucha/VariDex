@@ -336,10 +336,12 @@ def test_clinvar_and_papers(book: Book) -> None:
 
 
 def test_why_two_classes_differ(book: Book) -> None:
-    """The page says why the classes differ, and that uncertain is not harmless."""
+    """Both classes stand there. The page says why they differ and what uncertain is."""
     seen = set()
     for row in rows(book):
         said = parts(book, row)
+        sides = [said.count(TEXTS(f"card.{name}")) for name in ("clinvar", "ours")]
+        assert sides == [1, 1], row["change"]
         kind = (bool(row["differs"]), row["class"] == "uncertain")
         seen.add(kind)
         words = (TEXTS("one.differ"), TEXTS("card.not_harmless"))
