@@ -60,8 +60,8 @@ def plan(
 ) -> Plan:
     """Plan the number of jobs and print the reason.
 
-    The number is the smallest of the jobs that fit on the free cores, the jobs that
-    fit into the free memory minus 6 GB, and the limits of the config. It is at least 1.
+    Three numbers stop it: the free cores, the free memory minus 6 GB, and the limits of
+    the config. The smallest one counts. It is at least 1.
 
     Args:
         job_gb: Memory that one job needs.

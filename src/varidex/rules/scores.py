@@ -221,7 +221,8 @@ def bp1(
 ) -> Answer:
     """BP1: another amino acid, in a gene where nearly each harmful change cuts.
 
-    The place must not be conserved, and the change must not touch the cut of the RNA.
+    The place must have low conservation, and the change must not touch the cut of the
+    RNA.
     """
     if answer := _only_missense("BP1", list(losses)):
         return answer

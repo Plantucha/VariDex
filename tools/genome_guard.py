@@ -179,7 +179,7 @@ def load_terms() -> tuple[list[str], str]:
     """Load the local private list.
 
     Returns:
-        The terms, and a sentence that says if the list was used.
+        The terms, and a sentence that says if the guard used the list.
     """
     place = terms_place()
     if place is None:

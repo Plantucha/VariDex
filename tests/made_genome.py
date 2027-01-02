@@ -138,7 +138,7 @@ class Genome:
         )
 
     def read(self, *rows: str, **changes: Any) -> RunFolder:  # noqa: ANN401
-        """Write the file and read it with the program."""
+        """Write the file. Read it with the program."""
         settings = replace(self.write(*rows), **changes)
         run = RunFolder(settings.results_folder, "small")
         assert reader.read_genome(settings, run)

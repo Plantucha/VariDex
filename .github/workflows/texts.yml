@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+name: texts
+
+# The text of each new commit and of the pull request. The second step asks GitHub for
+# the text of this moment. After a repair of the text, start the same run again.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: texts-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  texts:
+    name: texts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:

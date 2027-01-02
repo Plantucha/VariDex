@@ -344,7 +344,7 @@ def test_another_class_stops(tmp_path: Path) -> None:
 
 
 def test_pm2_that_moves_no_class(tmp_path: Path) -> None:
-    """The change counts, and no class is named, when PM2 makes no difference."""
+    """The change counts, and the text has no class, when PM2 makes no difference."""
     found = [
         Answer("PM2", "cannot_tell", panel_compare.NO_NUMBER) if a.rule == "PM2" else a
         for a in answers()

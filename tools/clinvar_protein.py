@@ -5,11 +5,12 @@
     clinvar_protein.py --clinvar DIR --genes DIR --reference DIR --fastvep FILE
         --work DIR --out DIR
 
-The three folders are finished databases. fastVEP names the protein change of each
-pathogenic and likely pathogenic row of ClinVar, with the gene file of the program. So
-the names are the ones that the changes of a person get. `protein_changes.parquet` has
-one row for each change and transcript. `no_protein_change.parquet` has each other
-change with a reason, so that each row of ClinVar that goes in also comes out.
+Each of the three folders is a complete database. fastVEP names the protein change of
+each pathogenic and likely pathogenic row of ClinVar. It uses the gene file of the
+program. So the names are the ones that the changes of a person get.
+`protein_changes.parquet` has one row for each change and transcript.
+`no_protein_change.parquet` has each other change with a reason, so that each row of
+ClinVar that goes in also comes out.
 """
 
 from __future__ import annotations
@@ -144,7 +145,7 @@ def fill(
 def build(
     clinvar: Path, genes: Path, reference: Path, program: Path, work: Path, out: Path
 ) -> Path:
-    """Build the database in a new folder and give it its name at the end.
+    """Build the database in a new folder. Give it its name at the end.
 
     Args:
         clinvar: The finished database of ClinVar. Its version is the one of the result.

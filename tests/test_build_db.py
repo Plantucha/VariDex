@@ -101,7 +101,7 @@ def test_reference_from_a_packed_file(person: Path, tmp_path: Path) -> None:
 def test_index_of_another_file(
     person: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """An index that does not belong to the file is refused."""
+    """The tool refuses an index that does not belong to the file."""
     text = (person / "reference.fa.fai").read_text().splitlines()
     fields = text[1].split("\t")
     fields[2] = str(int(fields[2]) + 1)

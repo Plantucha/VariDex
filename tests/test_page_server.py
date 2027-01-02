@@ -131,14 +131,14 @@ def test_refused(ask: Ask, local: server.PageServer, heads: dict[str, str]) -> N
 def test_wrong_question(
     ask: Ask, local: server.PageServer, path: str, body: str
 ) -> None:
-    """A question with another form or another path is refused."""
+    """The server refuses a question with another form or another path."""
     got, text = ask("POST", path, body, X_VariDex_Key=local.key)
     assert (got.status, text) == (400, b"")
 
 
 @pytest.mark.parametrize("size", ["-1", "x", "\u00b2"])
 def test_wrong_size(ask: Ask, local: server.PageServer, size: str) -> None:
-    """A size that is no number is refused before the server reads."""
+    """The server refuses a size that is no number before it reads."""
     heads = {"X_VariDex_Key": local.key, "Content_Length": size}
     assert ask("POST", "/view", None, **heads)[0].status == 400
 

@@ -148,7 +148,7 @@ def test_gene_with_no_protein(
     ],
 )
 def test_each_part(place: int, value: str | None, part: str) -> None:
-    """Each part is compared. An absent answer is a difference."""
+    """The tool compares each part. An absent answer is a difference."""
     right = ("missense_variant", MISSENSE, "MADEUP1")
     assert effect_compare.differences(*right, SAID) == []
     said = (*SAID[:place], value, *SAID[place + 1 :])
@@ -184,7 +184,7 @@ def test_name_that_cannot_be_read() -> None:
 
 
 def test_share_of_differences() -> None:
-    """Nine of 300 are allowed, and ten are not. The parts do not add up."""
+    """Nine of 300 keep the limit, and ten do not. The parts do not add up."""
     assert effect_compare.too_many(300, Counter()) == 0
     assert effect_compare.too_many(300, Counter(gene=9, effect=9)) == 0
     assert effect_compare.too_many(300, Counter(gene=10, effect=9)) == 10

@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
+import code_texts
 import repeat_run
 import words
 import workflow_steps
@@ -61,7 +62,12 @@ PAGE_TEXTS = tuple(
 )
 # These findings wait for a decision. The number is exact: one more finding
 # is red, and so is a repair that leaves the entry here.
-WAITING: dict[str, int] = {}
+# A change of these two files would change the checksum in each result. Their comments
+# get the repair together with the next version of the rules.
+WAITING = {
+    "src/varidex/rules/acgs-2024-v1.2.toml": 1,
+    "src/varidex/rules/quality.toml": 1,
+}
 
 
 class CheckError(Exception):
@@ -96,7 +102,7 @@ def _module(name: str, *args: str) -> None:
 
 
 def _program(name: str, *args: str) -> None:
-    """Run a program that is installed beside this Python and let it print."""
+    """Run a program that stands beside this Python, and let it print."""
     path = Path(sys.executable).with_name(name)
     if not path.is_file():
         raise CheckError(f"{name} is absent beside {sys.executable}")
@@ -168,23 +174,44 @@ def _page_findings() -> tuple[int, list[str]]:
     return len(texts), red
 
 
+def _code_findings() -> tuple[int, dict[str, list[str]]]:
+    """Read the comments and the texts in each file of code."""
+    read = 0
+    red = {}
+    for name in files(*LICENSED, f"{NO_ENDING_CODE}*"):
+        texts = code_texts.file_texts(name, (ROOT / name).read_text(encoding="utf-8"))
+        read += len(texts)
+        red[name] = [
+            f"{name}:{text.line}: {found.rule} {found.detail}"
+            for text in texts
+            for found in words.page_findings(words.plain(text.text))
+        ]
+    _some(read, "texts in the files of code")
+    return read, red
+
+
 def check_words() -> str:
-    """The Markdown files and the texts of the page keep the writing rules."""
+    """Each text for a person keeps the writing rules: Markdown, page and code."""
     names = files("*.md")
     read = _some(len(names), "Markdown files")
     waiting = ""
     shown, red = _page_findings()
+    in_code, by_file = _code_findings()
     for name in names:
-        found = words.findings((ROOT / name).read_text(encoding="utf-8"))
+        by_file[name] = [
+            f"{name}:{one.line}: {one.rule} {one.detail}"
+            for one in words.findings((ROOT / name).read_text(encoding="utf-8"))
+        ]
+    for name, found in by_file.items():
         if len(found) == WAITING.get(name, 0):
             waiting += f"; {name} waits with {len(found)} findings" if found else ""
             continue
-        red += [f"{name}:{one.line}: {one.rule} {one.detail}" for one in found]
+        red += found
         if name in WAITING:
             red.append(f"{name}: {len(found)} findings, {WAITING[name]} can wait")
     if red:
         raise CheckError("\n  ".join([f"{len(red)} findings", *red]))
-    return f"{read}, {shown or 'no'} texts of the page{waiting}"
+    return f"{read}, {shown or 'no'} texts of the page, {in_code} in code{waiting}"
 
 
 def check_shell() -> str:

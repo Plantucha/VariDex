@@ -107,7 +107,7 @@ def _no_number(genome: Genome) -> Config:
 def test_refusal(
     genome: Genome, change: Change, words: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A file that is not right is refused. The text names no place and no letter."""
+    """The reader refuses a wrong file. The text names no place and no letter."""
     settings = change(genome)
     run = RunFolder(settings.results_folder, "small")
     with pytest.raises((ReadError, DatabaseError), match=re.escape(words)) as caught:
@@ -183,7 +183,7 @@ def test_command(rig: Config, capsys: pytest.CaptureFixture[str]) -> None:
     words = ["--config", str(rig.results_folder.parent / "config.toml"), "read"]
     assert cli.main([*words, "--run", "command"]) == 0
     told = capsys.readouterr().out
-    assert "each input row is accounted for" in told
+    assert "each input row has its place" in told
     assert cli.main([*words, "--run", "command"]) == 0
     assert "nothing changed" in capsys.readouterr().out
     assert cli.main([*words, "--run", "../out"]) == 1

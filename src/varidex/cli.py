@@ -16,7 +16,7 @@ NOT_BUILT = 2
 LAST_PORT = 65_535
 # The steps that work, and what each one proved when it ends.
 DONE = {
-    "read": (reader.read_genome, "each input row is accounted for"),
+    "read": (reader.read_genome, "each input row has its place"),
     "annotate": (annotate.annotate_genome, "each change has its answers"),
     "rules": (judge.judge_genome, "each rule answered for each change"),
 }
@@ -77,7 +77,7 @@ def _do(command: str, settings: config.Config, run: str) -> int:
 
 
 def _work(command: str, settings: config.Config, run: str) -> int:
-    """Do the work of a step. No count of the person is printed, only where it is."""
+    """Do the work of a step. It prints the place of the file and no count."""
     work, proof = DONE[command]
     try:
         new = work(settings, RunFolder(settings.results_folder, run))

@@ -71,7 +71,7 @@ def _without_times(name: str, data: bytes) -> bytes:
 
 
 def one_run(folder: Path, hash_seed: str) -> dict[str, bytes]:
-    """Make the made-up person and run the program once."""
+    """Make the made-up person. Run the program once."""
     out = folder / hash_seed
     tool = str(ROOT / "tools" / "made_up_setup.py")
     words = ["--seed", str(SEED), "--out", str(out)]
@@ -99,7 +99,7 @@ def one_run(folder: Path, hash_seed: str) -> dict[str, bytes]:
 
 
 def run_twice() -> str:
-    """Compare two complete runs and return what was compared."""
+    """Compare two complete runs. Return the number of things in the test."""
     with tempfile.TemporaryDirectory() as name:
         first, second = (one_run(Path(name), hash_seed) for hash_seed in ("1", "2"))
     count = compare(first, second)

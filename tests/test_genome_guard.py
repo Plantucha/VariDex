@@ -120,7 +120,7 @@ def test_commit_and_history_refuse_the_plant(
     plant: object,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """The commit is refused. After the file is removed, the history still is."""
+    """The guard refuses the commit. Without the file, it still refuses the history."""
     assert callable(plant)
     assert (guard("tree"), guard("history")) == (0, 0)
     name = plant(repo, person)
@@ -173,7 +173,7 @@ def test_hook_lets_a_clean_commit_pass(hooked: Path, git: Git) -> None:
 
 
 def test_hook_refuses_a_commit_text(hooked: Path, git: Git) -> None:
-    """A genotype table in the message is refused too."""
+    """The guard refuses a genotype table in the message too."""
     done = git("commit", "--allow-empty", "-m", TABLE)
     assert done.returncode != 0
 
@@ -232,7 +232,7 @@ def test_file_that_only_a_merge_commit_holds(repo: Path, git: Git) -> None:
 def test_private_term_in_a_commit_text(
     repo: Path, git: Git, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A term in a message is refused before the commit and in the history."""
+    """The guard refuses a term in a message before the commit and in the history."""
     terms = tmp_path / "terms.txt"
     terms.write_text("Jane Public\n", encoding="utf-8")
     monkeypatch.setenv(genome_guard.TERMS_VARIABLE, str(terms))
@@ -257,7 +257,7 @@ def test_push_refuses_the_text_of_a_tag(hooked: Path, git: Git, tmp_path: Path) 
 
 
 def test_author_address(repo: Path, git: Git, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A private address of an author is refused."""
+    """The guard refuses a private address of an author."""
     monkeypatch.setenv("GIT_AUTHOR_EMAIL", "someone@" + "example.org")
     git("commit", "-q", "--allow-empty", "-m", "second")
     assert guard("history") == 1
@@ -266,7 +266,7 @@ def test_author_address(repo: Path, git: Git, monkeypatch: pytest.MonkeyPatch) -
 def test_large_file_and_submodule(
     repo: Path, git: Git, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A large file is refused by its size, and a submodule is refused."""
+    """The guard refuses a large file by its size, and it refuses a submodule."""
     (repo / "big.txt").write_bytes(b"a" * (guard_rules.MAX_BYTES + 1))
     git("add", "big.txt")
     head = git("rev-parse", "HEAD").stdout.strip()
@@ -280,7 +280,7 @@ def test_large_file_and_submodule(
 def test_private_list(
     repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The list is used when it is there. A list that is named but absent stops."""
+    """The guard uses the list when it is there. An absent list with a name stops it."""
     assert guard("tree") == 0
     assert "NOT CHECKED" in capsys.readouterr().out
     terms = repo.parent / "terms.txt"
@@ -298,7 +298,7 @@ def test_private_list(
 def test_private_list_from_the_git_setting(
     hooked: Path, git: Git, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A real commit uses the setting of the clone, and the variable wins over it."""
+    """A real commit uses the path in the clone, and the variable wins over it."""
     terms = tmp_path / "terms.txt"
     git("config", genome_guard.TERMS_SETTING, str(terms))
 

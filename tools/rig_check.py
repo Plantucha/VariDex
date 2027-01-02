@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Run the full-size tests and write one result file for a commit.
+"""Run the full-size tests. Write one result file for a commit.
 
     rig_check.py --config FILE --public DIR --out DIR
 
@@ -281,7 +281,7 @@ def clean_commit(root: Path = ROOT) -> str | None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run each test and write the result file."""
+    """Run each test. Write the result file."""
     parser = argparse.ArgumentParser(description="Run the full-size tests.")
     parser.add_argument("--config")
     parser.add_argument("--public", type=Path, required=True)

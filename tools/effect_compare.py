@@ -2,8 +2,8 @@
 """Compare the effects and names of fastVEP with the ones that ClinVar publishes.
 
 ClinVar names a change with its own program. So it is a second opinion on the gene, the
-effect, the name in the coding DNA and the name in the protein. The sample is fixed: the
-same public files give the same changes. It holds no change of a person.
+effect, the name in the coding DNA and the name in the protein. The sample never
+changes: the same public files give the same changes. It holds no change of a person.
 """
 
 from __future__ import annotations
@@ -40,13 +40,13 @@ ALLOWED = 0.03
 PARTS = ("gene", "effect", "coding name", "protein name")
 NAME = re.compile(r"^NM_[0-9.]+\([^)]+\):(c\.\S+)(?: \(p\.(.+)\))?$")
 
-# ClinVar lists the words of all transcripts together. One word alone is the word for
-# the named one. A lost start is never alone, so there the protein name decides. A name
-# with `[` counts the units of a repeat, which is another form. Some MANE transcripts
-# are not in the gene file, because their gene is only right on a patch of GRCh38.
-# ClinVar puts a deletion at the right end of a repeat and a VCF file at the left end.
-# At the edge of an exon that gives two effects. So only the effects that need more than
-# one letter have insertions and deletions here.
+# ClinVar lists the words of all transcripts together, and one word alone is the word
+# for the named one. A lost start is never alone, so there the protein name decides. A
+# name with `[` counts the units of a repeat, which is another form. Some MANE
+# transcripts are not in the gene file, because their gene is only right on a patch of
+# GRCh38. ClinVar puts a deletion at the right end of a repeat and a VCF file at the
+# left end. At the edge of an exon that gives two effects, so only the effects that need
+# more than one letter have insertions and deletions here.
 CHOSEN_SQL = """
 CREATE TABLE chosen AS
 WITH effects AS (
@@ -119,7 +119,7 @@ def differences(
 
 
 def too_many(examined: int, faults: Counter[str]) -> int:
-    """Return the largest count of one difference, or 0 when that share is allowed."""
+    """Return the largest count of one difference, or 0 inside the limit."""
     worst = max(faults.values(), default=0)
     return worst if worst > ALLOWED * examined else 0
 

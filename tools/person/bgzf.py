@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Write BGZF, the packed form of a genome VCF, with the same bytes on each computer.
 
-The blocks are stored and not compressed. A compressor can change its output with its
-version, and the made-up person must be equal byte for byte.
+The blocks hold the bytes as they are, with no compression. A compressor can change its
+output with its version, and the made-up person must be equal byte for byte.
 """
 
 import struct

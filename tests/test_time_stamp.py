@@ -124,7 +124,7 @@ def test_fault(fault: str, line: str, fake: Maker, tmp_path: Path) -> None:
 def test_tool_that_hangs(
     fake: Maker, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A tool that does not end is stopped."""
+    """The program stops a tool that does not end."""
     monkeypatch.setattr(time_stamp, "LIMIT_S", 0.2)
     stamp = Stamp(fake("import time; time.sleep(60)"), "made-up", tmp_path, [])
     line = stamp.end(tmp_path, [], "-")

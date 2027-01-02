@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A letter that the file or the public reference leaves open is closed correctly."""
+"""Each letter that the file or the public reference leaves open gets a right answer."""
 
 from pathlib import Path
 
@@ -67,7 +67,7 @@ def test_fit(
 
 
 def test_reader_keeps_the_form_of_the_file(genome: Genome) -> None:
-    """A row with N in REF is used, and the source columns still show the N."""
+    """A row with N in REF counts, and the source columns still show the N."""
     letter, other = genome.letter("chr21", 500), genome.other("chr21", 500)
     row = genome.row("chr21", 500, ref="N")
     (found,) = table(genome.read(row), "changes")

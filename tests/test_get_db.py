@@ -191,7 +191,7 @@ def test_wrong_file_comes_again(made: MadeSource, tmp_path: Path) -> None:
 
 
 def test_second_start(made: MadeSource, tmp_path: Path) -> None:
-    """A finished file of a run that stopped is proved again, and not loaded again."""
+    """The next run proves a finished file again, and does not load it again."""
     source = get_db.Source(
         **{
             **vars(row(made)),

@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # Made from requirements.in for Python 3.13 on Linux x86_64. Do not edit by hand.
-# Make it new: pip install --dry-run --ignore-installed --only-binary :all: \
-#   --report FILE -r requirements.in, then write name, version and sha256 of each part.
+# This command makes the list for a new one:
+#
+#     pip install --dry-run --ignore-installed --only-binary :all: --report FILE \
+#         -r requirements.in
+#
+# Write the name, the version and the sha256 of each part from it.
 ast_serialize==0.13.1 \
     --hash=sha256:9f99786e0d62082a5b121b3437f3167562133711df22128de1e9886f57f0b226
 black==26.10.1 \

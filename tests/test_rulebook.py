@@ -112,7 +112,7 @@ def test_no_limit_without_a_test() -> None:
     ],
 )
 def test_wrong_file(tmp_path: Path, old: str, new: str, error: str) -> None:
-    """A file that says two things is refused."""
+    """The rulebook refuses a file that says two things."""
     text = rulebook.RULES_FILE.read_text(encoding="utf-8")
     assert old in text
     path = tmp_path / "rules.toml"

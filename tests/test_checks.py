@@ -71,7 +71,7 @@ def test_rules_of_ruff(
 
 
 def test_length_limits(root: Path) -> None:
-    """Each kind of file has its limit, and the limit itself is allowed."""
+    """Each kind of file has its limit, and a file can have exactly that size."""
     (root / "ok.md").write_text("x\n" * 200, encoding="utf-8")
     (root / "ok.sh").write_text("x\n" * 500, encoding="utf-8")
     (root / "free.txt").write_text("x\n" * 900, encoding="utf-8")
@@ -537,7 +537,7 @@ def test_spelling(root: Path, capfd: pytest.CaptureFixture[str]) -> None:
 
 
 def _known(root: Path, *names: str) -> None:
-    """Write the list of names with a reason, and use `one` in the good file."""
+    """Write the list of names with a reason. Use `one` in the good file."""
     shown = ", ".join(f'"{name}"' for name in names)
     text = f'[[group]]\nreason = "x"\nfile = "good.py"\nnames = [{shown}]\n'
     (root / "tools").mkdir(exist_ok=True)

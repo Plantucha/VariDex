@@ -194,7 +194,7 @@ def test_fault_stops_the_merge(
     word: str,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Each fault alone is refused with its reason."""
+    """The tool refuses each fault alone with its reason."""
     fault(state)
     github = FakeGitHub(state)
     assert land.main(["5"], github) == 1
@@ -295,7 +295,7 @@ def test_gh_that_does_not_answer(
 def test_change_of_a_judge_is_named(
     state: State, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A change of the guard or of CI is named, and a usual change is not."""
+    """The tool names a change of the guard or of CI, and no usual change."""
     github = FakeGitHub(state)
     assert land.main(["5", "--check-only"], github) == 0
     assert "NOTE" not in capsys.readouterr().out

@@ -127,12 +127,12 @@ def load(option: str | None) -> Config:
         The checked settings.
 
     Raises:
-        ConfigError: No file is named, or the file is inside a git working tree,
+        ConfigError: Nobody names a file, or the file is inside a git working tree,
             or it is not readable, or its content is wrong.
     """
     name = option or os.environ.get(CONFIG_VARIABLE)
     if not name:
-        raise ConfigError(f"no file is named: use --config or {CONFIG_VARIABLE}")
+        raise ConfigError(f"no config file: use --config or {CONFIG_VARIABLE}")
     path = Path(name)
     if git_tree_of(path):
         raise ConfigError("the file must be outside each git working tree")

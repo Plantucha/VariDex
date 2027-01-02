@@ -178,7 +178,7 @@ def test_wrong_step(results: Path) -> None:
 def test_results_folder(
     results: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A folder that others can read, in git, absent or of another owner is refused."""
+    """No run uses a folder that others can read, in git, absent or of another owner."""
     assert run_folder.check_results_folder(results) == results.resolve()
     with pytest.raises(RunFolderError, match="does not exist"):
         RunFolder(tmp_path / "none", "run-1")

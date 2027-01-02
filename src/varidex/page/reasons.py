@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """How the rules came to their class: the points, and each rule with its reason.
 
-The words of the rules are fixed codes. Here each code gets its sentence, with the
+Each rule writes one code of a short list. Here each code gets its sentence, with the
 limits from the rules file and the values from the evidence of the rule.
 """
 

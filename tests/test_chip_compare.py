@@ -18,7 +18,8 @@ from varidex.run_folder import RunFolder
 
 TURN = str.maketrans("ACGT", "TGCA")
 # GRCh37 to GRCh38: 1-1,000 moves by 100; 1,001-1,050 has no place; 1,051-2,050 moves by
-# 200; and 3,001-4,000 is turned round on 4,001-5,000 of a chromosome of 12,000.
+# 200. And 3,001-4,000 lies on the other strand, on 4,001-5,000 of a chromosome of
+# 12,000.
 CHAIN = """chain 1 21 9000 + 0 2050 21 12000 + 100 2250 1
 1000 50 150
 1000
@@ -41,7 +42,7 @@ NONE = dict.fromkeys(
 
 @pytest.fixture
 def chain(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Write a made-up chain file and take it for the pinned one."""
+    """Write a made-up chain file. Take it for the pinned one."""
     path = tmp_path / "made-up.chain.gz"
     path.write_bytes(gzip.compress(CHAIN.encode(), mtime=0))
     found = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -53,7 +54,7 @@ def chain(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def run_tool(
     capsys: pytest.CaptureFixture[str], run: RunFolder, chain: Path, *rows: str
 ) -> tuple[int, str]:
-    """Write a chip file, run the command, and return its exit code and its line."""
+    """Write a chip file. Run the command. Return its exit code and its line."""
     chip = run.folder.parent / "chip.txt"
     chip.write_text("# made-up\n# rsid\tchromosome\n" + "".join(f"{r}\n" for r in rows))
     words = ["--run", str(run.folder), "--chip", str(chip), "--chain", str(chain)]
@@ -175,7 +176,7 @@ def remove_rows(run: RunFolder, table: str, rows: str) -> None:
 def test_two_letters_but_no_change(
     genome: Genome, chain: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Each place with two letters and no change is counted by what the tables hold."""
+    """The tables decide the count of each place with two letters and no change."""
 
     def block(chrom: str, first: int, last: int, **more: str) -> str:
         return genome.row(chrom, first, ".", "0/0", info=f"END={last}", **more)
@@ -230,7 +231,7 @@ def test_two_letters_but_no_change(
     remove_rows(run, "changes", "pos = 826")
     run_tool(capsys, run, chain, good, *rows)
     assert report(run)["two_letters_but_no_change"] == right | {"in_no_block": 1}
-    # Now 299 is before the first block of the chromosome. It is counted too.
+    # Now 299 is before the first block of the chromosome. It counts too.
     remove_rows(run, "coverage", '"end" < 300')
     run_tool(capsys, run, chain, good, *rows)
     lost = {"not_read": 4, "in_no_block": 2}
@@ -262,7 +263,7 @@ def test_too_little_to_say(
     """Without enough rows there is no percentage and no file."""
     run = genome.read(genome.row("chr21", 500))
     good = f"r\t21\t400\t{genome.letter('chr21', 500)}{genome.other('chr21', 500)}"
-    few = "not compared: too few rows of the chip file can be compared"
+    few = "not compared: too few rows of the chip file fit for the test"
     lost = "not compared: too few rows of the chip file have a place on GRCh38"
     assert run_tool(capsys, run, chain, "r\t21\t401\tAA") == (2, few)
     nowhere = ["r\t21\t1001\tAA", "r\t21\t1050\tAA", "r\t21\t8001\tAA", "r\t0\t1\tAA"]

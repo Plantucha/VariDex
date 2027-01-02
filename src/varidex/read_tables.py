@@ -20,7 +20,7 @@ from varidex.read_sql import (
 )
 from varidex.reference import Contig, fit_forms
 
-# A missing field is a dot in the output of bcftools, and null here.
+# An absent field is a dot in the output of bcftools, and null here.
 FIELDS = {
     "chrom": ("%CHROM", "VARCHAR"),
     "pos": ("%POS", "BIGINT"),
@@ -289,7 +289,7 @@ def make_tables(
         The count of each kind of row and form.
 
     Raises:
-        ReadError: The rows are not correct, or a row is not accounted for.
+        ReadError: The rows are not correct, or a row has no place.
     """
     connection.execute("CREATE TABLE shared_regions (chrom TEXT, first INT, last INT)")
     for chrom, regions in SHARED_REGIONS.items():

@@ -76,7 +76,7 @@ def test_complete_setup(setup: Path, capsys: pytest.CaptureFixture[str]) -> None
 def test_absent_tool(
     setup: Path, name: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """One absent tool is named, and the exit code is 1."""
+    """The command names one absent tool, and the exit code is 1."""
     (setup / name).unlink()
     code, lines = look(setup, capsys)
     assert code == 1
@@ -134,7 +134,7 @@ def test_python_package(
 def test_absent_database(
     setup: Path, source: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Each database is looked at: without its folder it is absent."""
+    """The command looks at each database: without its folder it is absent."""
     version = setup_check.DATABASES[source] or "2027-01-01"
     folder = setup / "db" / f"{source}-{version}"
     folder.rename(setup / "gone")
@@ -210,6 +210,6 @@ def test_command_without_config(
     """Without a config the command says what is absent."""
     monkeypatch.delenv("VARIDEX_CONFIG", raising=False)
     assert cli.main(["check-setup"]) == 1
-    assert "no file is named" in capsys.readouterr().err
+    assert "no config file" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         cli.main([])

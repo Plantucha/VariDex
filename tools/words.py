@@ -55,7 +55,7 @@ VERB_NOUN = re.compile(
 END = re.compile(r"[.!?][*_`\"')\]]*(\s+)(?=[A-Z(§`\"'0-9])")
 ITEM = re.compile(r"\s*(?:[-*+]|\d+\.)\s")
 FENCE = re.compile(r"\s*(?:```|~~~)")
-# A table row, a quote, a heading, a comment, a footnote.
+# A table row, a quote, a head, a comment, a footnote.
 NO_PROSE = re.compile(r"\s*(?:\||>|#|<!--|--!?>|\[\^)")
 CITATION = re.compile(r"\bdoi:|https?://\S+\s*$", re.IGNORECASE)
 # The spaces before a line of code, before one in a list, and before a part of an item.
@@ -81,7 +81,7 @@ class Finding:
     detail: str
 
 
-def _plain(line: str) -> str:
+def plain(line: str) -> str:
     """Give a line without the parts that are names: code, addresses and links."""
     line = re.sub(r"`[^`]*`", "CODE", line)
     line = re.sub(r"https?://\S+", "URL", line)
@@ -112,8 +112,8 @@ def prose(text: str) -> Iterator[Line]:
         citation = CITATION.search(raw) and len(raw.split()) < SHORT_CITATION
         if code or citation or NO_PROSE.match(raw):
             continue
-        if plain := _plain(raw):
-            yield Line(at + 1, plain, step)
+        if text_of_line := plain(raw):
+            yield Line(at + 1, text_of_line, step)
 
 
 def sentences(text: str) -> list[str]:

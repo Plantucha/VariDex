@@ -103,7 +103,7 @@ HAVING p.opposite OR bool_or(c.rule = 'PM2' AND c.reason = $no_number)
 
 
 class CompareError(ValueError):
-    """The two runs or the two programs cannot be compared."""
+    """The two runs or the two programs do not fit together."""
 
 
 @dataclass(frozen=True)
@@ -111,7 +111,7 @@ class Limit:
     """One limit of the test and what the run gave.
 
     Attributes:
-        name: What is limited.
+        name: What has the limit.
         examined: Number of changes that the limit looks at.
         found: The ones that count.
         state: `passed`, `failed` or `cannot tell`.

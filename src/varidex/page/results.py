@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Read a finished run for the page, and keep the hidden results out of each view.
+"""Read a finished run for the page. Keep the hidden results out of each view.
 
 Each view asks `Results`. It gives no row of a hidden change until the person opens the
 notice. This choice stands in the memory of the program only, so each start hides them.

@@ -213,7 +213,7 @@ def build(
     out: Path,
     chromosomes: Collection[str] | None = None,
 ) -> Path:
-    """Build one database in a new folder and give it its name at the end.
+    """Build one database in a new folder. Give it its name at the end.
 
     Args:
         name: Name of the source in `SOURCES`.

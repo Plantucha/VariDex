@@ -101,7 +101,7 @@ def test_strong_frequency_alone() -> None:
     ],
 )
 def test_excluded(met: str, source: str, dropped: dict[str, str], points: int) -> None:
-    """A rule that does not count is named, and it is not in the sum."""
+    """The answer names a rule that does not count, and the sum leaves it out."""
     found = verdict(met, source=source)
     assert {row.rule: row.reason for row in found.dropped} == dropped
     assert found.points == points
@@ -156,7 +156,7 @@ def test_the_class_comes_last() -> None:
 
 
 def test_wrong_answers() -> None:
-    """Two answers, a rule that is not used and a wrong strength are refused."""
+    """The sum refuses two answers, a rule with no use and a wrong strength."""
     full = answers("")
     with pytest.raises(combine.CombineError, match="answered two times"):
         combine.combine(BOOK, [*full, full[0]], LINKED)

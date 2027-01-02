@@ -175,7 +175,7 @@ class RunFolder:
     """The folder of one run inside a private results folder."""
 
     def __init__(self, results_folder: Path, run_id: str) -> None:
-        """Check the results folder and make the folder of the run.
+        """Check the results folder. Make the folder of the run.
 
         Args:
             results_folder: The key `results_folder` of the config.
@@ -201,7 +201,7 @@ class RunFolder:
         return facts is not None and facts.get("depends_on") == asdict(now)
 
     def _clean_up(self, step: str, target: Path) -> None:
-        """Remove what a run that was killed left behind for this step."""
+        """Remove what a dead run left behind for this step."""
         form = re.compile(rf"\.{re.escape(step)}\.(new|old)-(\d+)")
         for path in list(self.folder.iterdir()):
             hit = form.fullmatch(path.name)

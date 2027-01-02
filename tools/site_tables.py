@@ -20,7 +20,7 @@ from public_table import check_sites, count, head, open_table, write_table
 from varidex.contigs import CHROMOSOMES, MITOCHONDRION, par_sql
 
 WITH_MITOCHONDRION = (*CHROMOSOMES, MITOCHONDRION)
-# ClinVar says how well a report was reviewed. Its own page gives the stars.
+# ClinVar says how good the review of a report was. Its own page gives the stars.
 STARS = {
     "practice_guideline": 4,
     "reviewed_by_expert_panel": 3,

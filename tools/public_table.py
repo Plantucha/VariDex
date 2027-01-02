@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Read a public file as a table, and write a table that was checked.
+"""Read a public file as a table. Write the table after its check.
 
 Columns are found by their name and never by their place. So a new release that moves or
 drops a column stops the build, and does not put another value into a rule.
@@ -24,7 +24,7 @@ HEAD_LINES = 10_000
 def fetch(source: Path, sums: Path, work: Path) -> tuple[Path, str]:
     """Copy a public file into the work folder and return the copy and its checksum.
 
-    The file is read once. So the checksum belongs to the bytes that are used.
+    The function reads the file once. So the checksum belongs to the bytes that it used.
 
     Raises:
         BuildError: The list does not name the file, or it gives another checksum.
@@ -41,7 +41,7 @@ def fetch(source: Path, sums: Path, work: Path) -> tuple[Path, str]:
 
 
 def is_packed(path: Path) -> bool:
-    """Say if the file is packed with gzip. Its name does not always tell."""
+    """Say if gzip packed the file. Its name does not always tell."""
     with path.open("rb") as file:
         return file.read(2) == b"\x1f\x8b"
 

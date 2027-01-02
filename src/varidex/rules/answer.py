@@ -14,7 +14,7 @@ class Evidence:
     """One fact behind an answer.
 
     `source` names the source of the claim itself, such as `clinvar`. It never names a
-    table that only helped to find it, such as the transcripts: two rules with the same
+    table that only helped to find it, such as the transcripts. Two rules with the same
     source count as one piece of evidence.
     """
 
@@ -67,8 +67,8 @@ class Answer:
         """Refuse an answer that says two things.
 
         Raises:
-            ValueError: The state is not known, there is no reason, the strength and
-                the state do not agree, or a rule is met with no evidence.
+            ValueError: The state is not known, or there is no reason. Or the strength
+            and the state do not agree, or a rule is met with no evidence.
         """
         if self.state not in STATES:
             raise ValueError(f"{self.rule}: {self.state} is not a state")

@@ -2,7 +2,7 @@
 """Compare the single-letter changes of a genome with a chip file of the same person.
 
 The chip file has its positions on GRCh37. A public chain file gives each block of it
-that lies on GRCh38, so no row is looked up and no name of a row takes part.
+that lies on GRCh38. So nobody looks up a row, and no name of a row takes part.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ SELECT count(*), count(*) FILTER (WHERE regexp_full_match(genotype, '[ACGT]{1,2}
 FROM chip
 """
 
-# Each letter is on the forward strand of its own build. A block that is turned round in
+# Each letter is on the forward strand of its own build. A block on the other strand of
 # GRCh38 turns the letter too.
 PLACED_SQL = """
 CREATE TABLE placed AS
@@ -125,7 +125,7 @@ class Block:
         last: Last position on GRCh37.
         new_chrom: Name of the chromosome in the tables of the program.
         new_first: The position on GRCh38 that belongs to `first`.
-        forward: False when the block is turned round on GRCh38.
+        forward: False when the block lies on the other strand of GRCh38.
     """
 
     chrom: str
@@ -242,7 +242,7 @@ def compare(step: Path, chip: Path, blocks: list[Block]) -> Agreement:
         blocks: The blocks of the chain file.
 
     Raises:
-        CompareError: Too few rows have a place, or too few can be compared.
+        CompareError: Too few rows have a place, or too few fit for the test.
     """
     with open_database(step.parent) as connection:
         place(connection, chip, blocks)
@@ -262,5 +262,5 @@ def compare(step: Path, chip: Path, blocks: list[Block]) -> Agreement:
     if found.rows_placed * 100 < MIN_PLACED_PERCENT * letters:
         raise CompareError("too few rows of the chip file have a place on GRCh38")
     if found.compared < MIN_COMPARED:
-        raise CompareError("too few rows of the chip file can be compared")
+        raise CompareError("too few rows of the chip file fit for the test")
     return found

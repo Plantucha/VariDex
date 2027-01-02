@@ -80,7 +80,7 @@ def truth_faults(step: Path, truth: dict[str, Any]) -> tuple[int, int]:
     """Compare the tables with the right answers.
 
     Returns:
-        The number of rows that were compared, and the number that differs.
+        The number of all rows, and the number that differs.
     """
     changes = read_table(step, "changes")
     for row in changes:

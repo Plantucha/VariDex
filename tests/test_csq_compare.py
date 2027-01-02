@@ -54,7 +54,7 @@ def _with_terms(finished: Path, target: Path, values: dict[str, Any]) -> Path:
 def test_equal_effects(
     whole_rig: Config, finished: Path, reference: Path, truth: dict[str, Any]
 ) -> None:
-    """Each single letter that changes a protein or a splice site is examined."""
+    """The test takes each single letter that changes a protein or a splice site."""
     result = rig_check.check_effects(whole_rig, finished, reference, "made up")
     known = [
         effect
@@ -124,7 +124,7 @@ def test_other_effect_of_an_insertion(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Another word for an insertion is listed and is no fault."""
+    """Another word for an insertion stands in the list and is no fault."""
     values = {"pos": 3337, "gene": "MADEUP1", "terms": ["stop_gained"]}
     run = _with_terms(finished, tmp_path / "run", values)
     result = rig_check.check_effects(whole_rig, run, reference, "made up")
@@ -133,7 +133,7 @@ def test_other_effect_of_an_insertion(
 
 
 def test_share_of_differences() -> None:
-    """One of 10,000 is allowed, and two are not. A longer change does not count."""
+    """One of 10,000 keeps the limit, and two do not. A longer change does not count."""
 
     def faults(number: int) -> tuple[int, int]:
         equal = csq_compare.Kind(True, "stop_gained", "stop_gained", 10_000 - number)

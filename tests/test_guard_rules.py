@@ -51,13 +51,13 @@ def rules(path: str, data: bytes, terms: tuple[str, ...] = ()) -> list[str]:
     ],
 )
 def test_name_is_refused(path: str) -> None:
-    """A forbidden name is refused, in each folder and with capitals."""
+    """The guard refuses a forbidden name, in each folder and with capitals."""
     assert any(rule.startswith("name") for rule in rules(path, b"made up\n"))
 
 
 @pytest.mark.parametrize("path", ["src/make_vcf.py", "docs/target.md", "gz.txt"])
 def test_clean_name_passes(path: str) -> None:
-    """A name that only looks near is allowed."""
+    """A name that only looks near can pass."""
     assert rules(path, b"made up\n") == []
 
 
@@ -78,7 +78,7 @@ def test_clean_name_passes(path: str) -> None:
     ],
 )
 def test_genotype_table(form: str) -> None:
-    """More than 20 rows with an rsID and a genotype are refused, 20 are not."""
+    """The guard refuses more than 20 rows with an rsID and a genotype, and not 20."""
     assert any("rsID" in rule for rule in rules("a.txt", rows(form).encode()))
     assert rules("a.txt", rows(form, 20).encode()) == []
 
@@ -104,13 +104,13 @@ def test_genotype_table(form: str) -> None:
     ],
 )
 def test_position_table(form: str) -> None:
-    """More than 20 rows with a position and its alleles are refused, 20 are not."""
+    """The guard refuses more than 20 rows with a position and alleles, and not 20."""
     assert any("position" in rule for rule in rules("a.txt", rows(form).encode()))
     assert rules("a.txt", rows(form, 20).encode()) == []
 
 
 def test_json_on_one_line() -> None:
-    """A table without line breaks is counted too."""
+    """The guard counts a table without line breaks too."""
     text = rows('{{"chrom":"1","pos":{n},"ref":"A","alt":"G"}},').replace("\n", "")
     assert any("position" in rule for rule in rules("a.json", text.encode()))
 
@@ -182,13 +182,13 @@ def test_packed_data_under_a_clean_name(data: bytes, word: str) -> None:
 
 
 def test_size_limit() -> None:
-    """One byte above 1 MB is refused, 1 MB is not."""
+    """The guard refuses one byte above 1 MB, and not 1 MB."""
     assert rules("a.txt", b"\n" * 1_000_000) == []
     assert any("size" in rule for rule in rules("a.txt", b"\n" * 1_000_001))
 
 
 def test_no_folder_and_no_mark_is_an_exception() -> None:
-    """A table is refused in each folder, whatever its first line says."""
+    """The guard refuses a table in each folder, whatever its first line says."""
     table = "# MADE-UP PERSON\n" + rows("rs{n}\tAG")
     for folder in ("tests/made_up", "tests", "docs"):
         assert rules(f"{folder}/a.txt", table.encode()) != []
@@ -259,7 +259,7 @@ GENOTYPE_COLUMN = '"gt": [' + ", ".join(['"AG"'] * 30) + "]}"
 
 @pytest.mark.parametrize("name", list(WHOLE_TEXT))
 def test_table_in_each_layout(name: str) -> None:
-    """A table is refused whatever its separators and its lines. 5 rows pass."""
+    """The guard refuses a table whatever its separators and its lines. 5 rows pass."""
     large, small = WHOLE_TEXT[name]
     assert any("content" in rule for rule in rules("a.txt", large.encode()))
     assert rules("a.txt", small.encode()) == []

@@ -170,8 +170,8 @@ FROM asked a JOIN (FROM read_parquet($clinvar) WHERE chrom = $chrom) c
     USING (pos, ref, alt)
 """
 
-# A gene of Ensembl has its HGNC number from MANE, else from fastVEP. The constraint is
-# joined by transcript: its table also has rows of RefSeq with the same gene names.
+# A gene of Ensembl has its HGNC number from MANE, else from fastVEP. The transcript
+# joins the constraint: its table also has rows of RefSeq with the same gene names.
 GENE_FACTS_SQL = """
 CREATE TABLE gene_facts AS
 WITH genes AS (

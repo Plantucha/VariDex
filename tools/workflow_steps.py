@@ -2,8 +2,8 @@
 """Read the commands of the workflows, so that no gate of CI is there in name only.
 
 This is no reader of YAML. It knows the few shapes that our workflows use, and it
-refuses each other line. So a new key, such as one that hides a red step, has to
-come into the list here first, and a person reads that change.
+refuses each other line. So a new key, such as one that hides a red step, has to come
+into the list here first. A person reads that change.
 """
 
 from __future__ import annotations
@@ -166,8 +166,8 @@ def read_gates(workflows: Mapping[str, str]) -> set[str]:
         workflows: The text of each workflow by the name of its file.
 
     Raises:
-        WorkflowError: A command is no gate and no set-up command, a step waits for
-            tools that no step installs, or no workflow uses a command of our list.
+        WorkflowError: A command is no gate and no set-up command, or a step waits for
+        tools that no step installs. Or no workflow uses a command of our list.
     """
     gates, used = set(), set()
     for name, text in workflows.items():
