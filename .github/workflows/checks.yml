@@ -113,3 +113,7 @@ jobs:
       - name: Complete run on the made-up person, twice
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python tools/checks.py repeat
+
+      - name: Build the package, twice
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py package

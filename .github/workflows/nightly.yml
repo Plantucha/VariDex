@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: Apache-2.0
+name: nightly
+
+# The same commit can give another answer when something outside of it moves. Examples
+# are a new Python, a new image of GitHub and a new known fault in a package. This run
+# finds that before a pull request does. A person can also start it by hand.
+on:
+  schedule:
+    - cron: "43 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# No run stops another one. `tools/land.py` refuses a head with a stopped check.
+concurrency:
+  group: nightly-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  newest:
+    name: nightly, newest Python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          check-latest: true
+
+      - name: Install the pinned tools
+        id: install
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install --quiet --require-hashes --only-binary :all: -r requirements.lock
+          python -m pip install --quiet --no-deps --no-build-isolation .
+          dpkg --status zlib1g-dev > /dev/null 2>&1 || sudo apt-get install --quiet --yes zlib1g-dev
+          echo "VARIDEX_BCFTOOLS=$(tools/get_bcftools.sh "$RUNNER_TEMP/bcftools")" >> "$GITHUB_ENV"
+          echo "VARIDEX_FASTVEP=$(tools/get_fastvep.sh "$RUNNER_TEMP/fastvep")" >> "$GITHUB_ENV"
+          echo "VARIDEX_BIOME=$(tools/get_biome.sh "$RUNNER_TEMP/biome")" >> "$GITHUB_ENV"
+          echo "VARIDEX_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+
+      - name: Tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py tests
+
+      - name: Branch coverage
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py coverage
+
+      - name: Complete run on the made-up person, twice
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py repeat
+
+      - name: Build the package, twice
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py package
+
+      - name: Known faults of each package
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/advisories.py locks
+
+  oldest:
+    name: nightly, oldest Python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.0"
+
+      - name: Install the pinned tools
+        id: install
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install --quiet --require-hashes --only-binary :all: -r requirements.lock
+          python -m pip install --quiet --no-deps --no-build-isolation .
+          dpkg --status zlib1g-dev > /dev/null 2>&1 || sudo apt-get install --quiet --yes zlib1g-dev
+          echo "VARIDEX_BCFTOOLS=$(tools/get_bcftools.sh "$RUNNER_TEMP/bcftools")" >> "$GITHUB_ENV"
+          echo "VARIDEX_FASTVEP=$(tools/get_fastvep.sh "$RUNNER_TEMP/fastvep")" >> "$GITHUB_ENV"
+          echo "VARIDEX_BIOME=$(tools/get_biome.sh "$RUNNER_TEMP/biome")" >> "$GITHUB_ENV"
+          echo "VARIDEX_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+
+      - name: Tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py tests

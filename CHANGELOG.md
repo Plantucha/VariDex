@@ -23,8 +23,11 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - A second reader accepts one exact commit with `tools/reader_accept.py`. A timer can merge it with `tools/walk.py`.
 - The tests reach each line and each branch of the program and its tools. Before, the limit was 90 %.
 - The About page tells which record gives the class and the stars of the Evidence badge.
+- `tools/build_package.py` builds the package. Each person gets the same bytes from the same commit.
+- CI runs the tests on the oldest Python too, and a nightly run uses the newest one.
 
 ### Fixed
+- The tests of `tools/get_db.py` no longer need 10 GB of free room on the disk.
 - Ctrl+C ends the page without an error, also when it comes together with the address.
 - The pages say that the program leaves out large changes. Before, they said that the file holds none.
 - Two pages are right now for a count of chromosome Y only. Before, they said that the file does not name the places it read.

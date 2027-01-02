@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+name: python
+
+# The job `checks` uses the newest Python that `pyproject.toml` allows. This one runs the
+# same tests on the oldest one, for each pull request.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# No run stops another one. `tools/land.py` refuses a head with a stopped check.
+concurrency:
+  group: oldest-python-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  oldest-python:
+    name: python 3.13.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.0"
+
+      - name: Install the pinned tools
+        id: install
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install --quiet --require-hashes --only-binary :all: -r requirements.lock
+          python -m pip install --quiet --no-deps --no-build-isolation .
+          dpkg --status zlib1g-dev > /dev/null 2>&1 || sudo apt-get install --quiet --yes zlib1g-dev
+          echo "VARIDEX_BCFTOOLS=$(tools/get_bcftools.sh "$RUNNER_TEMP/bcftools")" >> "$GITHUB_ENV"
+          echo "VARIDEX_FASTVEP=$(tools/get_fastvep.sh "$RUNNER_TEMP/fastvep")" >> "$GITHUB_ENV"
+          echo "VARIDEX_BIOME=$(tools/get_biome.sh "$RUNNER_TEMP/biome")" >> "$GITHUB_ENV"
+          echo "VARIDEX_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+
+      - name: Tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tools/checks.py tests
