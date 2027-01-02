@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 from browser import Browser
+from hostile import ORDER, mixed
 from made_databases import Builder
 from made_genome import Genome
 
@@ -27,6 +28,21 @@ from varidex.run_folder import RunFolder
 
 SEED = 7
 Git = Callable[..., subprocess.CompletedProcess[str]]
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Mix the files, and the tests of each file. No test may need another one."""
+
+    def place(item: pytest.Item) -> tuple[str, str]:
+        file, _, _ = item.nodeid.partition("::")
+        return (mixed(file), mixed(item.nodeid))
+
+    items.sort(key=place)
+
+
+def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
+    """Tell how to get the same order and the same made-up input again."""
+    terminalreporter.write_line(f"order: VARIDEX_TEST_ORDER={ORDER}")
 
 
 @pytest.fixture(scope="session")

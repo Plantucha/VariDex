@@ -52,6 +52,30 @@ def test_header(tmp_path: Path) -> None:
     assert found == read_source.Header(contigs, 0)
 
 
+@pytest.mark.parametrize("length", ["\u00b2", "9" * 19, "9" * 5000, "-1", ""])
+def test_length_that_is_no_usual_number(tmp_path: Path, length: str) -> None:
+    """A small raised 2 counts as a digit in Python, and 5,000 digits stop it."""
+    (tmp_path / "head").write_text(
+        f"##contig=<ID=chr1,length={length}>\n", encoding="utf-8"
+    )
+    program = _program(tmp_path, f"cat {tmp_path}/head")
+    assert read_source.read_header(program, Path("x")).contigs == {"chr1": None}
+
+
+@pytest.mark.parametrize("letter", ["\v", "\f", "\x1c", "\x85", "\u2028"])
+def test_name_with_the_end_of_a_line(tmp_path: Path, letter: str) -> None:
+    """Python ends a line at more letters than bcftools does."""
+    name = f"odd{letter}name"
+    (tmp_path / "head").write_text(f"##contig=<ID={name},length=7>\n", "utf-8")
+    (tmp_path / "rows").write_text(f"{name}\t7\t3\n", encoding="utf-8")
+    program = _program(
+        tmp_path,
+        f'case "$1" in view) cat {tmp_path}/head;; *) cat {tmp_path}/rows;; esac',
+    )
+    assert read_source.read_header(program, Path("x")).contigs == {name: 7}
+    assert read_source.count_rows(program, Path("x"), Path("y")) == {name: 3}
+
+
 @pytest.mark.parametrize("people", [0, 1, 3])
 def test_people_of_a_file(tmp_path: Path, people: int) -> None:
     """Each column after the first nine is one person."""

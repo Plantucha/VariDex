@@ -42,6 +42,8 @@ class Tree:
             "PYTHONPATH": os.pathsep.join(paths),
             "PYTHONPYCACHEPREFIX": str(self.folder / "bytecode"),
             "TMPDIR": str(place),
+            # The same made-up input each time, so each change gets the same test.
+            "VARIDEX_TEST_ORDER": "fixed",
         }
         if data is not None:
             known["COVERAGE_FILE"] = str(data)

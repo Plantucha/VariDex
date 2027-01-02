@@ -3,6 +3,7 @@
 black==26.10.1
 coverage==7.18.1
 duckdb==2.0.1
+hypothesis==6.179.0
 mypy==2.5.0
 pytest==9.2.0
 pytest-cov==7.1.0
