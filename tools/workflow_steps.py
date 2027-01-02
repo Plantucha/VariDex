@@ -9,7 +9,8 @@ come into the list here first, and a person reads that change.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 
 # A whole command of this form is a gate: the program, its first word and the commit.
 GATE = re.compile(r"python3? tools/(\w+\.py \w+)(?: HEAD)?")
@@ -28,10 +29,8 @@ SETUP = (
 )
 # A step runs after a red one. It is left out only when the tools are not there, and
 # then the step that installs them is red.
-CONDITIONS = (
-    "${{ !cancelled() }}",
-    "${{ !cancelled() && steps.install.outcome == 'success' }}",
-)
+ALWAYS = "${{ !cancelled() }}"
+AFTER_INSTALL = "${{ !cancelled() && steps.install.outcome == 'success' }}"
 STEP = r"jobs/[\w-]+/steps/-"
 # CI reads the commit of the pull request, and no other one.
 HEAD = "${{ github.event.pull_request.head.sha || github.sha }}"
@@ -49,12 +48,13 @@ SHAPES = re.compile(
             rf"{STEP}/with/(fetch-depth = 0|persist-credentials = false)",
             rf"{STEP}/with = ",
             rf"{STEP}/uses = actions/[\w-]+@[0-9a-f]{{40}} \# v[\d.]+",
-            rf"{STEP}/if = ({'|'.join(map(re.escape, CONDITIONS))})",
+            rf"{STEP}/if = ({'|'.join(map(re.escape, (ALWAYS, AFTER_INSTALL)))})",
         )
     )
 )
 LINE = re.compile(r"(?P<space> *)(?P<dash>- )?(?P<key>[\w-]+):(?: (?P<value>\S.*))?")
 BLOCK = " " * 10
+NEW_STEP = " " * 6 + "- "
 
 
 class WorkflowError(Exception):
@@ -73,20 +73,36 @@ def _place(line: str, before: list[str]) -> tuple[list[str], str]:
     return [*lead, found["key"]], found["value"] or ""
 
 
-def commands(text: str) -> Iterator[tuple[int, str]]:
-    """Give each command of a workflow with the number of its line.
+@dataclass
+class Step:
+    """One step of a job.
+
+    Attributes:
+        job: The name of its job.
+        keys: Each key of the step with its value, such as `id` and `if`.
+        commands: Each command with the number of its line.
+    """
+
+    job: str
+    keys: dict[str, str] = field(default_factory=dict)
+    commands: list[tuple[int, str]] = field(default_factory=list)
+
+
+def read_steps(text: str) -> list[Step]:
+    """Read the steps of a workflow.
 
     Raises:
         WorkflowError: A line has a shape that is not in the list.
     """
     place: list[str] = []
     places = set()
+    steps: list[Step] = []
     in_block = False
     for number, line in enumerate(text.splitlines(), 1):
         if not line.strip():
             continue
         if in_block and line.startswith(BLOCK):
-            yield number, line.removeprefix(BLOCK)
+            steps[-1].commands.append((number, line.removeprefix(BLOCK)))
             continue
         in_block = False
         if line.lstrip().startswith("#"):
@@ -96,12 +112,39 @@ def commands(text: str) -> Iterator[tuple[int, str]]:
         if not SHAPES.fullmatch(f"{where} = {value}"):
             raise WorkflowError(f"line {number} is not in our list: {line.strip()}")
         places.add(where)
+        if line.startswith(NEW_STEP):
+            steps.append(Step(place[1]))
+        if "-" in place:
+            steps[-1].keys["/".join(place[4:])] = value
         if place[-1] == "run":
             in_block = value == "|"
             if not in_block:
-                yield number, value
+                steps[-1].commands.append((number, value))
     if "on/pull_request" not in places:
         raise WorkflowError("it does not run for a pull request")
+    return steps
+
+
+def _sort(text: str) -> tuple[set[str], set[str]]:
+    """Return the gates and the set-up commands of one workflow."""
+    gates, used = set(), set()
+    ready = set()
+    for step in read_steps(text):
+        # GitHub leaves out a step when its condition names a step that is not there,
+        # and the job is green then.
+        if step.keys.get("if") == AFTER_INSTALL and step.job not in ready:
+            name = step.keys.get("name", "")
+            raise WorkflowError(f"no step before {name!r} installs the tools")
+        setup = {command for _, command in step.commands if command in SETUP}
+        for number, command in step.commands:
+            if gate := GATE.fullmatch(command):
+                gates.add(gate[1])
+            elif command not in SETUP:
+                raise WorkflowError(f"line {number} is no gate: {command}")
+        used |= setup
+        if setup and step.keys.get("id") == "install" and step.keys.get("if") == ALWAYS:
+            ready.add(step.job)
+    return gates, used
 
 
 def read_gates(workflows: Mapping[str, str]) -> set[str]:
@@ -111,21 +154,17 @@ def read_gates(workflows: Mapping[str, str]) -> set[str]:
         workflows: The text of each workflow by the name of its file.
 
     Raises:
-        WorkflowError: A command is no gate and no set-up command, or a set-up
-            command of our list is in no workflow.
+        WorkflowError: A command is no gate and no set-up command, a step waits for
+            tools that no step installs, or no workflow uses a command of our list.
     """
     gates, used = set(), set()
     for name, text in workflows.items():
         try:
-            for number, command in commands(text):
-                if gate := GATE.fullmatch(command):
-                    gates.add(gate[1])
-                elif command in SETUP:
-                    used.add(command)
-                else:
-                    raise WorkflowError(f"line {number} is no gate: {command}")
+            in_file = _sort(text)
         except WorkflowError as error:
             raise WorkflowError(f"{name}: {error}") from error
+        gates |= in_file[0]
+        used |= in_file[1]
     if left := [command for command in SETUP if command not in used]:
         raise WorkflowError(f"no workflow uses the set-up command: {left[0]}")
     return gates

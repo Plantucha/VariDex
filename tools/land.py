@@ -35,19 +35,28 @@ RIG_PATHS = (
     "rules/",
     "tools/build_db",
 )
-# A change of one of these judges itself. A person must read it.
+# A change of one of these judges itself. A person must read it. A test looks for each
+# tool that one of them imports.
 JUDGE_PATHS = (
     ".github/",
     "pyproject.toml",
     "requirements",
     "tools/checks.py",
+    "tools/csq_compare.py",
+    "tools/effect_compare.py",
     "tools/genome_guard.py",
     "tools/guard_rules.py",
     "tools/hooks/",
     "tools/install_hooks.sh",
     "tools/land.py",
+    "tools/measure.py",
+    "tools/reader_compare.py",
     "tools/repeat_run.py",
     "tools/rig_check.py",
+    "tools/tool_compare.py",
+    "tools/transcript_compare.py",
+    "tools/words.py",
+    "tools/workflow_steps.py",
 )
 
 # Without `authorEmail` GitHub writes the first address of the account into the commit.
