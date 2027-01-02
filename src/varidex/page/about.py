@@ -22,7 +22,7 @@ def _words(kind: str, badge: Callable[[str, Texts], Html], texts: Texts) -> Html
     lines = (
         tag(
             "tr",
-            tag("td", badge(word, texts)),
+            tag("th", badge(word, texts), scope="row"),
             tag("td", texts(f"about.words.{kind}.{word}")),
         )
         for word in WORDS[kind]

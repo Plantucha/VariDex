@@ -99,7 +99,10 @@ def test_bars_of_evidence() -> None:
 
 def test_about(book: Book) -> None:
     """The page names each database and each tool of the run with its version."""
-    parts = Shown(about.view(book, {})).parts
+    made = about.view(book, {})
+    words = sum(len(one) for one in about.WORDS.values())
+    assert made.count('<th scope="row">') == words
+    parts = Shown(made).parts
     run = book.run
     bases = run.versions("databases")
     assert len(bases) == 16
