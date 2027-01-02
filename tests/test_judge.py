@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import duckdb
 import pytest
@@ -200,6 +201,8 @@ def test_second_opinion() -> None:
     assert far("uncertain", "P") is True
     assert far("uncertain", "LP") is False
     assert far("benign", "VUS") is True
+    assert far("benign", "LB") is far("likely_benign", "B") is False
+    assert far("pathogenic", "LB") is far("likely_benign", "P") is True
     assert far("no_class", "P") is far("uncertain", None) is None
     with pytest.raises(ValueError, match=r"^a new word for a class of fastVEP$"):
         far("uncertain", "pathogenic")
@@ -275,14 +278,20 @@ def test_gene_with_no_protein(
 ) -> None:
     """A transcript with no coding part: the rules of the protein cannot tell."""
     monkeypatch.setattr("varidex.transcripts.of_chromosome", lambda *_words: {})
+    keep = Mock(side_effect=judge_case.Tables)
+    monkeypatch.setattr(judge, "Tables", keep)
     job = judge.Job(
         chrom="chr21",
         given=judge._given(done)["chr21"],
         found=databases.find(whole_rig, judge.SOURCES),
         parts={name: tmp_path / f"{name}.parquet" for name in judge.ORDER},
         work=tmp_path,
+        blind=False,
     )
     assert judge.make_chromosome(job)["cases"] == 9
+    # Each transcript of a proven gene has its own line, also with one start only.
+    names = ("ENST90000000001", "ENST90000000002")
+    assert keep.call_args.kwargs["starts"] == dict.fromkeys(names, (False, 0))
     with duckdb.connect() as connection:
         found = connection.read_parquet(str(job.parts["criteria"]))
         rows = found.filter("rule = 'PVS1'").project("state, reason").fetchall()

@@ -58,6 +58,8 @@ def test_reference(tmp_path: Path) -> None:
         for first in range(1, 13):
             for last in range(first, 13):
                 assert near(first, last) == whole[first - 1 : last]
+    with pytest.raises(OSError, match="descriptor"):
+        reference.letters("one", 1, 2)
 
 
 @pytest.mark.parametrize(

@@ -6,6 +6,8 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 
 ### Added
 - This changelog.
+- A new check changes each changed function in small places, and a test must find each one. A weekly run takes the judge and the reader.
+- New tests hold the questions about other transcripts and about other records of ClinVar.
 - A check looks for known faults in each package of the lock files. Another one reviews each new package.
 - A complete run has no network in one check. Each try to reach another computer is red, also a hidden one.
 - `SECURITY.md` tells how to report a fault. Dependabot opens a pull request for new versions.
@@ -23,6 +25,7 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - The About page tells which record gives the class and the stars of the Evidence badge.
 
 ### Fixed
+- Ctrl+C ends the page without an error, also when it comes together with the address.
 - The pages say that the program leaves out large changes. Before, they said that the file holds none.
 - Two pages are right now for a count of chromosome Y only. Before, they said that the file does not name the places it read.
 - Two runs of the checks for one commit no longer stop each other. A stopped check held a green pull request.

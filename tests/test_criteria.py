@@ -10,7 +10,7 @@ from varidex.rules import criteria, gene_overrides, rulebook
 from varidex.rules import transcript as model
 from varidex.rules.answer import Answer, Evidence, Versions
 from varidex.rules.criteria import Case, Gene
-from varidex.rules.disease import Link, of_gene, proven_links
+from varidex.rules.disease import MODES, Link, of_gene, proven_links
 from varidex.rules.frequency import Frequency
 from varidex.rules.known import Judged, Other
 from varidex.rules.rulebook import RulesError
@@ -171,6 +171,26 @@ def test_gene_with_no_proven_disease() -> None:
     assert verdict.name == "no_class"
 
 
+@pytest.mark.parametrize(
+    ("word", "mode"),
+    [
+        ("AD", "dominant"),
+        ("Autosomal dominant", "dominant"),
+        ("AR", "recessive"),
+        ("Autosomal recessive", "recessive"),
+        ("SD", "semidominant"),
+        ("Semidominant", "semidominant"),
+        ("XL", "x_linked"),
+        ("X-linked", "x_linked"),
+        ("X-linked recessive", "x_linked"),
+    ],
+)
+def test_each_word_for_an_inheritance(word: str, mode: str) -> None:
+    """ClinGen and GenCC write the same inheritance in other words."""
+    assert MODES[word] == mode
+    assert len(MODES) == 9
+
+
 def test_proven_links() -> None:
     """ClinGen wins for its disease. The name and the source stay."""
     same = replace(LINK, source="gencc")
@@ -199,3 +219,4 @@ def test_list_of_special_rules() -> None:
     found = gene_overrides.load()
     assert {"PTEN", "TP53"} <= found.special
     assert not found.limits
+    assert gene_overrides.GENES_FOLDER.name == "genes"

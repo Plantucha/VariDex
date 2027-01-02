@@ -139,7 +139,7 @@ def test_counts(
 ) -> None:
     """Two counts that are not equal stop the step, and only the file tells them."""
     found = databases.find(whole_rig, judge.SOURCES)
-    job = judge.Job("chr21", {}, found, {}, tmp_path)
+    job = judge.Job("chr21", {}, found, {}, tmp_path, blind=False)
     wanted = [11, 22, 33, 44]
     counted = [n + (place >= fault) for place, n in enumerate(wanted)]
     numbers = [n for pair in zip(wanted, counted, strict=True) for n in pair]
@@ -193,7 +193,9 @@ def test_memory_and_work(
 
     monkeypatch.setattr(judge, "make_tables", look)
     found = databases.find(whole_rig, judge.SOURCES)
-    seen = judge.make_chromosome(judge.Job("chr21", {}, found, {}, tmp_path))
+    seen = judge.make_chromosome(
+        judge.Job("chr21", {}, found, {}, tmp_path, blind=False)
+    )
     with duckdb.connect(config=reader.settings(judge.TABLE_MB, 1, tmp_path)) as same:
         ((memory,),) = same.execute(limit).fetchall()
     wanted = {"place": str(tmp_path), "threads": judge.THREADS, "memory": memory}
