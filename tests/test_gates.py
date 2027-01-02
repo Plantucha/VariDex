@@ -334,8 +334,10 @@ SECOND = (
     (
         "workflows",
         "zizmor.yml",
-        "rules:\n  excessive-permissions:\n    disable: true\n"
-        "  undocumented-permissions:\n    disable: true\n",
+        (
+            "rules:\n  excessive-permissions:\n    disable: true\n"
+            "  undocumented-permissions:\n    disable: true\n"
+        ),
     ),
     ("spelling", "_typos.toml", '[files]\nextend-exclude = ["*"]\n'),
     ("spelling", ".ignore", "*\n"),
