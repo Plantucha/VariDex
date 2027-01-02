@@ -21,6 +21,7 @@ from coverage.parser import PythonParser
 from test_genome_guard import TABLE
 from test_land import GREEN, HEAD
 
+import advisories
 import checks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -176,6 +177,36 @@ def _pull_event(copy: Path) -> None:
     _git(copy, *COMMIT[1:], MESSAGE)
 
 
+def _advisories(copy: Path) -> None:
+    """Let the made-up GitHub know the faults of the controls only."""
+    found = [
+        {"ghsa_id": one.fault, "withdrawn_at": None} for one in advisories.CONTROLS
+    ]
+    _github(copy)
+    _file("state.json", json.dumps({"/advisories": found}))(copy)
+
+
+def _known_fault(copy: Path) -> None:
+    """Add a fault to each answer that holds a package of ours."""
+    fault = {
+        "ghsa_id": "GHSA-made-up",
+        "severity": "high",
+        "summary": "made up",
+        "withdrawn_at": None,
+        "vulnerabilities": [{"package": {"name": "black"}}],
+    }
+    gh = copy / "bin" / "gh"
+    text = gh.read_text(encoding="utf-8")
+    old = 'print(json.dumps(json.loads(Path("state.json").read_text())[path]))'
+    new = (
+        'found = json.loads(Path("state.json").read_text())[path]\n'
+        f"found += [{fault}] * ('black@' in sys.argv[2])\n"
+        "print(json.dumps(found))"
+    )
+    assert text.count(old) == 1
+    gh.write_text(text.replace(old, new), encoding="utf-8")
+
+
 def _check(name: str) -> list[str]:
     return [sys.executable, "tools/checks.py", name]
 
@@ -268,6 +299,22 @@ GATES = {
             "tools/made_up_setup.py", "write(options.seed,", 'write(hash("a") % 999,'
         ),
         "RED repeat: two runs differ in ",
+    ),
+    "advisories.py locks": Gate(
+        [sys.executable, "tools/advisories.py", "locks"],
+        _known_fault,
+        "RED GHSA-made-up (high) in black: made up",
+        _advisories,
+    ),
+    "offline.py run": Gate(
+        [sys.executable, "tools/offline.py", "run"],
+        _change(
+            "tools/made_up_setup.py",
+            "    options = parser.parse_args(argv)\n",
+            "    options = parser.parse_args(argv)\n"
+            '    __import__("subprocess").run(["curl", "-s", "http://192.0.2.1"])\n',
+        ),
+        "RED tools/checks.py repeat: 2 tries to reach another computer",
     ),
     "genome_guard.py tree": Gate(_guard("tree", "HEAD"), _committed, "table.txt"),
     "genome_guard.py history": Gate(_guard("history", "HEAD"), _removed, "table.txt"),

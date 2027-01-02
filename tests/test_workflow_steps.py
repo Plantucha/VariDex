@@ -101,6 +101,22 @@ PLANTS = {
 }
 
 
+def test_review_of_new_packages() -> None:
+    """The review looks at each kind of package, and a change of this is red."""
+    name = ".github/workflows/security.yml"
+    text = (checks.ROOT / name).read_text(encoding="utf-8")
+    both = {NAME: REAL, name: text}
+    assert {"advisories.py locks", "offline.py run"} < workflow_steps.read_gates(both)
+    for old, new in (
+        (", development, unknown", ""),
+        ("severity: low", "severity: high"),
+    ):
+        assert text.count(old) == 1
+        both[name] = text.replace(old, new)
+        with pytest.raises(workflow_steps.WorkflowError, match="fail-on-"):
+            workflow_steps.read_gates(both)
+
+
 def test_real_workflow() -> None:
     """The real file holds each check and the two runs of the guard."""
     found = workflow_steps.read_gates({NAME: REAL})
