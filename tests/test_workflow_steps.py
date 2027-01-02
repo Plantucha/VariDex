@@ -134,8 +134,8 @@ def test_key_of_a_step() -> None:
 @pytest.mark.parametrize(
     ("old", "new", "says"),
     [
-        ("[1, 2, 3, 4]", "[1]", r"part: \[1\]"),
-        ("}}/4", "}}/5", "MUTATION_PART: "),
+        ("[1, 2, 3, 4, 5, 6, 7, 8]", "[1]", r"part: \[1\]"),
+        ("}}/8", "}}/9", "MUTATION_PART: "),
         ("fail-fast: false", "fail-fast: true", "fail-fast: "),
         ("  schedule:\n    - cron", "  workflow_run:\n    - cron", "workflow_run:"),
         ('  schedule:\n    - cron: "17 3 * * 6"\n', "", "for a pull request"),
