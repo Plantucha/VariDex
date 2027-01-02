@@ -8,7 +8,7 @@ four things, and `tests/test_page_secrets.py` tests a fifth one.
 **The limits** come from WCAG 2.2, level AA. No limit is our own.
 - Each text has a contrast of 4.5 to 1. Large text has 3 to 1 (criterion 1.4.3).
 - The mark of the keyboard has a contrast of 3 to 1 with its background (criterion 1.4.11).
-- Each color scheme keeps these limits, on the screen and on paper.
+- Each color scheme keeps these limits, on a narrow and a wide screen and on paper. A pale opacity counts too.
 
 **The keyboard:** The Tab key reaches each button, link and field, in the order of the page. Each one shows its mark.
 
@@ -17,9 +17,10 @@ empty. The title lines of a view leave out no level. Each table has a title cell
 
 **The paper:** No button stands on it, because nobody can press it there. The name of a change stays, as plain text.
 
-**No finding outside the page:** A name, a gene, a position or a sample can stand in the text of the page only. The
+**No finding outside the page:** A change, a gene, a position or a disease can stand in the text of the page only. The
 test looks at the address, the title, the history, the cookies and the storage of the browser. It also reads each
-address that the page asks for, the log of the browser and the output of the server.
+address that the page asks for, the log of the browser and the output of the server. The name of the sample stands in
+no place at all.
 
 **What the tests found:** The paper held buttons. The tables of the About page had no title cells. Two kinds of view
 left out a level of the title lines. This change repairs all three.

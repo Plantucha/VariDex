@@ -40,18 +40,38 @@ COLORS = """(() => {
     }
     return above.reverse().reduce((low, top) => over(top, low), [255, 255, 255]);
   };
-  globalThis.front = (text, place) => over(read(text), behind(place));
+  // A place with an opacity makes each color in it pale.
+  globalThis.front = (text, place, own = 1) => {
+    const color = read(text);
+    color[3] *= own;
+    for (let one = place; one; one = one.parentElement) {
+      color[3] *= getComputedStyle(one).opacity;
+    }
+    return over(color, behind(place));
+  };
 })()"""
+# The stylesheet can write a text too, such as the labels of a table on a narrow page.
 CONTRAST = f"""(() => {{
-  const found = [], walk = document.createTreeWalker(document.body, 4);
+  const found = [], texts = [], walk = document.createTreeWalker(document.body, 5);
   while (walk.nextNode()) {{
-    const place = walk.currentNode.parentElement, style = getComputedStyle(place);
-    const text = walk.currentNode.textContent.trim();
+    const one = walk.currentNode;
+    if (one.nodeType === 3) {{
+      texts.push([one.parentElement, getComputedStyle(one.parentElement), one.data]);
+      continue;
+    }}
+    for (const part of ['::before', '::after']) {{
+      const style = getComputedStyle(one, part);
+      if (style.display === 'none' || !style.content.startsWith('"')) continue;
+      texts.push([one, style, style.content.slice(1, -1)]);
+    }}
+  }}
+  for (const [place, style, data] of texts) {{
+    const text = data.trim();
     if (!text || !place.checkVisibility({{ visibilityProperty: true }})) continue;
     if (place.closest(':disabled')) continue;
     const size = parseFloat(style.fontSize), bold = style.fontWeight >= 700;
     const need = size >= 24 || (bold && size >= 18.66) ? {LARGE} : {TEXT};
-    const got = ratio(front(style.color, place), behind(place));
+    const got = ratio(front(style.color, place, +style.opacity), behind(place));
     found.push([got >= need, got.toFixed(2), place.className, text.slice(0, 30)]);
   }}
   return found;
@@ -102,13 +122,15 @@ def press(chrome: Browser, key: str, code: int, text: str = "") -> None:
     chrome.do("Input.dispatchKeyEvent", type="keyUp", **facts)
 
 
-@pytest.mark.parametrize("media", ["screen", "print"])
+@pytest.mark.parametrize(
+    ("media", "width"), [("screen", 400), ("screen", 1280), ("print", 700)]
+)
 @pytest.mark.parametrize("color", ["light", "dark"])
 def test_contrast(
-    page: server.PageServer, chrome: Browser, color: str, media: str
+    page: server.PageServer, chrome: Browser, color: str, media: str, width: int
 ) -> None:
     """A person with weak sight can read each text, on the screen and on paper."""
-    chrome.look(1280, color, media)
+    chrome.look(width, color, media)
     for step in walk(page, chrome):
         found = chrome.value(CONTRAST)
         assert len(found) > 3, step

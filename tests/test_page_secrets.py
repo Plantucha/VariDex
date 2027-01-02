@@ -8,6 +8,7 @@ import pytest
 from browser import Browser
 from test_page_browser import FILLED, STEPS, TEXTS, serving
 
+from person.genome_file import SAMPLE
 from varidex import config
 from varidex.page import book as page_book
 from varidex.page import server, views
@@ -41,7 +42,8 @@ def secrets(whole_rig: config.Config, done: RunFolder) -> set[str]:
         row = one.row
         names = ("change", "pos", "gene", "gene_id", "transcript", "hgvsc", "hgvsp")
         found |= {str(row[name]) for name in names if row[name]}
-    return found
+        found |= {link.name for link in one.gene.links}
+    return found | {SAMPLE}
 
 
 def numbers(chrome: Browser) -> list[int]:
@@ -91,6 +93,8 @@ def test_no_finding_leaves_the_view(
         kept = outside(chrome)
         assert not [one for one in secrets if one in kept], step
     chrome.do("Log.disable")
-    # The page shows no number of a gene, and the rest of the facts stood on a view.
-    assert shown == {one for one in secrets if not one.startswith("ENSG")}
+    # No view shows the sample or the number of a gene. Each other fact stood on one.
+    hidden = {one for one in secrets if one == SAMPLE or one.startswith("ENSG")}
+    assert len(hidden) > 1
+    assert shown == secrets - hidden
     assert capfd.readouterr() == ("", "")
