@@ -20,3 +20,6 @@ both. PP2 reads the constraint of the whole gene: we have no table for parts of 
 BP1 takes the PhyloP of one place for "non-conserved region", and its two other uses on page 16 are not built.
 
 **PP2 and BP1 count changes of one amino acid** in a gene. So a change of more than one amino acid gets `not_met`.
+
+**The count behind both rules also holds records with two new amino acids.** With ClinVar of 2026-12-28, 22 genes have
+such a harmful record. Without these records, no gene gets another answer.
