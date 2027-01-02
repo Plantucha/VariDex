@@ -112,11 +112,56 @@ def test_tests_check(
             raise checks.CheckError(f"exit code {done.returncode}")
 
     monkeypatch.setattr(checks, "_module", run)
+    monkeypatch.setattr(checks, "ROOT", tmp_path)
     if word is None:
         assert checks.check_tests() == "1 tests"
     else:
         with pytest.raises(checks.CheckError, match=word):
             checks.check_tests()
+
+
+def _proofs(root: Path, *cases: str) -> None:
+    """Write the report of a test run. Each case stands for one gate."""
+    (root / "build").mkdir(exist_ok=True)
+    text = f"<testsuites><testsuite>{''.join(cases)}</testsuite></testsuites>"
+    (root / checks.REPORT).write_text(text, encoding="utf-8")
+
+
+def _proof(name: str, inside: str = "") -> str:
+    test = f"test_gate_finds_its_fault[{name}]"
+    return f'<testcase name="{test}">{inside}</testcase>'
+
+
+def test_gates(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A gate with no proof is red: a check, a step of CI, a hook, or the merge."""
+    monkeypatch.setattr(checks, "CHECKS", {"format": checks.check_format})
+    for name, text in (
+        (".github/workflows/a.yml", "- run: python tools/checks.py format\n"),
+        (".github/workflows/b.yml", "    python3 tools/new.py look x\n"),
+        ("tools/hooks/pre-commit", "exit 0\n"),
+    ):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text, encoding="utf-8")
+    with pytest.raises(checks.CheckError, match="run the tests first"):
+        checks.check_gates()
+    names = ["checks.py format", "hook pre-commit", "land.py", "new.py look"]
+    good = [_proof(name) for name in names]
+    _proofs(root, *good, '<testcase name="test_other" />')
+    assert checks.check_gates() == "4 gates, and each one found its planted fault"
+    for at, name in enumerate(names):
+        for bad in ("", _proof(name, "<failure />"), _proof(name, "<skipped />")):
+            _proofs(root, *good[:at], bad, *good[at + 1 :])
+            with pytest.raises(checks.CheckError, match=f"a fault for {name}$"):
+                checks.check_gates()
+    _proofs(root, *good, _proof("gone.py"))
+    with pytest.raises(checks.CheckError, match=r"not there: gone\.py$"):
+        checks.check_gates()
+
+
+def test_each_check_runs_in_ci(root: Path) -> None:
+    """A check that no workflow starts is red."""
+    with pytest.raises(checks.CheckError, match=r"CI does not run checks\.py coverage"):
+        checks.gates()
 
 
 GREEN_TOTALS = {
