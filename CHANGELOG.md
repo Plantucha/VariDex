@@ -11,10 +11,12 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - New checks look for faults in the workflow files, for misspelled words and for unused code. One more looks for the license line.
 - A test plants a fault for each gate in a copy of the repository. The new check `gates` is red for a gate with no such test.
 - The check `gates` also refuses a step of CI that stops nothing, such as one with `continue-on-error`.
+- A second reader accepts one exact commit with `tools/reader_accept.py`. A timer can merge it with `tools/walk.py`.
 - The tests reach each line and each branch of the program and its tools. Before, the limit was 90 %.
 - The About page tells which record gives the class and the stars of the Evidence badge.
 
 ### Fixed
+- Two runs of the checks for one commit no longer stop each other. A stopped check held a green pull request.
 - A memory limit of a million gigabytes or more gives a clear message. A number of 400 digits stopped the program before.
 - The server takes the path of a page file from a fixed table, and not from the address.
 - Black has version 26.10.1. Version 26.5.1 has a known fault in its GitHub Action, which VariDex does not use.

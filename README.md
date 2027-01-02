@@ -55,3 +55,5 @@ python -m varidex --config "$DEMO/config.toml" page       # a local address show
 | `python tools/panel_check.py --out DIR` | our verdicts beside the expert panels of ClinVar (`docs/decisions/0018`) |
 | `python tools/rig_check.py --public DIR --out DIR` | full-size tests with the complete databases, one result file for each commit |
 | `python tools/land.py PR --check-only` | tells if a pull request can merge; without the option it merges |
+| `python tools/reader_accept.py PR COMMIT` | a second reader accepts one exact commit (`docs/decisions/0028`) |
+| `python tools/walk.py --help` | merges what a reader accepted, for a timer |
