@@ -180,3 +180,56 @@ def test_conserved_letters(whole_rig: Config, done: RunFolder, tmp_path: Path) -
     assert ask(scores, "CC") == (None, None)
     del scores[places[-1]]
     assert ask(scores) == (None, None)
+
+
+def test_a_change_with_no_shared_letter(
+    whole_rig: Config, done: RunFolder, tmp_path: Path
+) -> None:
+    """The first letter stays in a deletion only when both forms start with it."""
+    step = done.folder / "annotate"
+    own, effects = tmp_path / "evidence.parquet", tmp_path / "effects.parquet"
+    shutil.copy(step / "evidence" / PART, own)
+    shutil.copy(step / "effects" / PART, effects)
+    for path in (own, effects):
+        rewrite(
+            path, "SELECT * REPLACE (translate(ref[1], 'ACGT', 'CATG') AS alt) FROM old"
+        )
+    places = {
+        row["pos"]
+        for row in cases(whole_rig, done, tmp_path, NO_SITES, effects=effects)
+        if len(row["ref"]) > 1
+    }
+    # Only the first letter has the high value.
+    sites = " UNION ALL ".join(
+        f"SELECT {place + n} AS pos, 'A' AS ref, 'C' AS alt, {[9, 1][n > 0]} AS phylop"
+        for place in places
+        for n in range(60)
+    )
+    rows = [
+        row
+        for row in cases(whole_rig, done, tmp_path, sites, effects=effects)
+        if len(row["ref"]) > 1
+    ]
+    assert rows
+    assert {row["phylop_highest"] for row in rows} == {9.0}
+
+
+@pytest.mark.parametrize(
+    ("side", "stronger"), [("HIGH", True), ("MODERATE", False), ("LOW", False)]
+)
+def test_stronger_elsewhere(
+    whole_rig: Config, done: RunFolder, tmp_path: Path, side: str, stronger: bool
+) -> None:
+    """A note tells when a side transcript has a stronger effect, not an equal one."""
+    step = done.folder / "annotate"
+    shutil.copy(step / "evidence" / PART, tmp_path / "evidence.parquet")
+    effects = tmp_path / "effects.parquet"
+    shutil.copy(step / "effects" / PART, effects)
+    both = (
+        "SELECT * REPLACE ('MODERATE' AS impact) FROM old UNION ALL SELECT *"
+        " REPLACE ('side' AS transcript, 'SIDE' AS impact) FROM old"
+    )
+    rewrite(effects, both.replace("SIDE", side))
+    found = cases(whole_rig, done, tmp_path, NO_SITES, effects=effects)
+    assert len(found) == 9
+    assert {row["stronger_elsewhere"] for row in found} == {stronger}

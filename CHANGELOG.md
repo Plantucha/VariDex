@@ -6,6 +6,8 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 
 ### Added
 - This changelog.
+- A new check changes each changed function in small places, and a test must find each one. A weekly run takes the judge and the reader.
+- New tests hold the questions about other transcripts and about other records of ClinVar.
 - A check looks for known faults in each package of the lock files. Another one reviews each new package.
 - A complete run has no network in one check. Each try to reach another computer is red, also a hidden one.
 - `SECURITY.md` tells how to report a fault. Dependabot opens a pull request for new versions.

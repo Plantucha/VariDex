@@ -200,6 +200,8 @@ def test_second_opinion() -> None:
     assert far("uncertain", "P") is True
     assert far("uncertain", "LP") is False
     assert far("benign", "VUS") is True
+    assert far("benign", "LB") is far("likely_benign", "B") is False
+    assert far("pathogenic", "LB") is far("likely_benign", "P") is True
     assert far("no_class", "P") is far("uncertain", None) is None
     with pytest.raises(ValueError, match=r"^a new word for a class of fastVEP$"):
         far("uncertain", "pathogenic")
@@ -281,6 +283,7 @@ def test_gene_with_no_protein(
         found=databases.find(whole_rig, judge.SOURCES),
         parts={name: tmp_path / f"{name}.parquet" for name in judge.ORDER},
         work=tmp_path,
+        blind=False,
     )
     assert judge.make_chromosome(job)["cases"] == 9
     with duckdb.connect() as connection:

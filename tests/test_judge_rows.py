@@ -220,7 +220,9 @@ def job(whole_rig: Config, done: RunFolder, tmp_path: Path) -> judge.Job:
     for place in parts.values():
         place.parent.mkdir(parents=True)
     folders = {**found.folders, "genes-ensembl": genes}
-    return judge.Job("chr21", given, replace(found, folders=folders), parts, tmp_path)
+    return judge.Job(
+        "chr21", given, replace(found, folders=folders), parts, tmp_path, blind=False
+    )
 
 
 def test_each_field_of_a_verdict(

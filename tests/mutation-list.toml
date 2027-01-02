@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+# Each change of the program that no test finds, with the reason.
+# `tools/mutation.py` reads this list. It prints a new entry in the same form.
+# A reason says why the program does the same with the change, or what the change costs.

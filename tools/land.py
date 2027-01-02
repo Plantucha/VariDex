@@ -24,7 +24,17 @@ from typing import Any
 import guard_rules
 import message_check
 
-REQUIRED = ("checks", "texts", "dependency-review", "advisories", "offline")
+REQUIRED = (
+    "checks",
+    "texts",
+    "dependency-review",
+    "advisories",
+    "offline",
+    "mutation 1",
+    "mutation 2",
+    "mutation 3",
+    "mutation 4",
+)
 BASE = "main"
 REPOSITORY = "Plantucha/VariDex"
 ACTIONS_APP = "github-actions"
@@ -60,6 +70,8 @@ JUDGE_PATHS = (
     "tools/known-names.toml",
     "tools/land.py",
     "tools/measure.py",
+    "tools/mutants.py",
+    "tools/mutation",
     "tools/message_check.py",
     "tools/reader_accept.py",
     "tools/reader_compare.py",
