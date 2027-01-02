@@ -6,6 +6,9 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 
 ### Added
 - This changelog.
+- A check looks for known faults in each package of the lock files. Another one reviews each new package.
+- A complete run has no network in one check. Each try to reach another computer is red, also a hidden one.
+- `SECURITY.md` tells how to report a fault. Dependabot opens a pull request for new versions.
 - Each rule group of Ruff is on. `pyproject.toml` gives the reason for each rule that stays off.
 - The linter Biome reads the JavaScript, the CSS and the HTML of the page. `biome.jsonc` holds its settings.
 - New checks look for faults in the workflow files, for misspelled words and for unused code. One more looks for the license line.

@@ -24,7 +24,7 @@ from typing import Any
 import guard_rules
 import message_check
 
-REQUIRED = ("checks", "texts")
+REQUIRED = ("checks", "texts", "dependency-review", "advisories", "offline")
 BASE = "main"
 REPOSITORY = "Plantucha/VariDex"
 ACTIONS_APP = "github-actions"
@@ -47,6 +47,7 @@ JUDGE_PATHS = (
     "package",
     "pyproject.toml",
     "requirements",
+    "tools/advisories.py",
     "tools/checks.py",
     "tools/code_texts.py",
     "tools/csq_compare.py",
@@ -63,6 +64,7 @@ JUDGE_PATHS = (
     "tools/reader_accept.py",
     "tools/reader_compare.py",
     "tools/repeat_run.py",
+    "tools/offline.py",
     "tools/rig_check.py",
     "tools/tool_compare.py",
     "tools/transcript_compare.py",

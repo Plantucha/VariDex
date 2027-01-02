@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# A robot of GitHub opens a pull request for a new version. It waits some days first, so
+# that other people can find a bad version. A known fault does not wait for these days.
+# Nothing merges by itself: the timer of `tools/walk.py` refuses this author.
+#
+# The robot does not know requirements.lock. Its pull request for Python is red, until a
+# person makes the new lock file.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      python:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      npm:
+        patterns: ["*"]

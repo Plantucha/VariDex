@@ -68,7 +68,7 @@ GREEN: State = {
     "commits": {HEAD: commit(), MERGED: commit()},
     "tip": HEAD,
     "behind": 0,
-    "runs": [run(), run("texts")],
+    "runs": [run(name) for name in land.REQUIRED],
     "status": {"total_count": 0, "state": "pending"},
     "files": [{"filename": "README.md"}],
 }
@@ -174,6 +174,9 @@ def _runs(*runs: State) -> Callable[[State], None]:
         ),
         (_runs(run()), "check texts: absent on the head commit"),
         (_runs(run("texts")), "check checks: absent on the head commit"),
+        (_runs(run()), "check dependency-review: absent on the head commit"),
+        (_runs(run()), "check advisories: absent on the head commit"),
+        (_runs(run()), "check offline: absent on the head commit"),
         (_pull(body="Fleet-Session: Made-Up\n"), "text: "),
         (_pull(body="Rule 0: words → `README.md`\n"), "text: "),
         (_pull(state="closed"), "is closed"),

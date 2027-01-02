@@ -14,6 +14,8 @@ ROOT = Path(__file__).parents[1]
 # "gone" stands for a path that is not there, and "empty" for a file with no text.
 BUILD = ["--input", "gone", "--version", "1", "--out", "gone"]
 CALLS: dict[str, tuple[list[str], int, str]] = {
+    "advisories": (["locks"], 2, "COULD NOT LOOK: GitHub refused "),
+    "offline": (["inside"], 2, "COULD NOT LOOK: "),
     "age_check": (["gone", "gone"], 2, "CANNOT TELL: "),
     "annotation_db": (
         ["revel", *BUILD, "--sums", "gone", "--work", "gone", "--fastvep", "gone"],

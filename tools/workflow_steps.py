@@ -48,6 +48,8 @@ STEP = r"jobs/[\w-]+/steps/-"
 HEAD = "${{ github.event.pull_request.head.sha || github.sha }}"
 # The key that GitHub makes for one run. `permissions` holds its rights.
 RUN_KEY = "${{ github.token }}"
+# The review of new packages looks at each kind. By itself it reads `runtime` only.
+SCOPES = "runtime, development, unknown"
 # Each line that is not a command: its place in the file and its possible values.
 SHAPES = re.compile(
     "|".join(
@@ -61,6 +63,7 @@ SHAPES = re.compile(
             rf"{STEP}/(name|id|run|with/python-version) = .+",
             rf"{STEP}/with/ref = {re.escape(HEAD)}",
             rf"{STEP}/with/(fetch-depth = 0|persist-credentials = false)",
+            rf"{STEP}/with/(fail-on-severity = low|fail-on-scopes = {SCOPES})",
             rf"{STEP}/(with|env) = ",
             rf"{STEP}/env/GH_TOKEN = {re.escape(RUN_KEY)}",
             rf"{STEP}/uses = actions/[\w-]+@[0-9a-f]{{40}} \# v[\d.]+",
