@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Look at each tool and each database before a run.
 
-Each one is `ready`, `absent` or `wrong version`. A database folder is
-`<source>-<version>` and holds `SOURCE.json`, which says how it was built.
+Each one is `ready`, `absent`, `wrong version` or `wrong files`. A database folder is
+`<source>-<version>`. It holds `SOURCE.json`, which says how it was built, and
+`FILES.json`, which lists each file with its size and its SHA-256.
 """
 
 import json
@@ -15,11 +16,16 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any
 
+from varidex import step_files
 from varidex.config import Config
 
 READY = "ready"
 ABSENT = "absent"
 WRONG_VERSION = "wrong version"
+WRONG_FILES = "wrong files"
+FILES = "FILES.json"
+# A line names so many files at most.
+NAMED = 3
 SECONDS = 60
 
 PYTHON_VERSION = "3.13"
@@ -170,6 +176,36 @@ def _read_source(folder: Path) -> tuple[dict[str, Any] | None, str]:
     return found, ""
 
 
+def _wrong_files(folder: Path, *, read: bool) -> str:
+    """Say what is wrong with the files of a database, or return an empty text.
+
+    Args:
+        folder: The folder of the database.
+        read: Compare the SHA-256 of each file too. That reads each byte.
+    """
+    try:
+        listed = json.loads((folder / FILES).read_text(encoding="utf-8"))
+        wanted = {name: facts["bytes"] for name, facts in listed.items()}
+    except FileNotFoundError:
+        return f"no {FILES}. Write it with tools/database_folder.py"
+    except (OSError, ValueError, TypeError, AttributeError, KeyError):
+        return f"{FILES} is not readable"
+    if read:
+        wrong = step_files.differences(folder, FILES, listed)
+    else:
+        found = step_files.sizes(folder, FILES)
+        names = sorted(found.keys() | wanted.keys())
+        wrong = [
+            name
+            for name in names
+            if found.get(name) is None or found[name] != wanted.get(name)
+        ]
+    if not wrong:
+        return ""
+    more = ", and more" if len(wrong) > NAMED else ""
+    return f"absent, new or changed: {', '.join(wrong[:NAMED])}{more}"
+
+
 def versions(folder: Path, source: str) -> list[str]:
     """Return the versions of one source. `gnomad-exomes-an-4.1` is another source."""
     if not folder.is_dir():
@@ -184,13 +220,17 @@ def versions(folder: Path, source: str) -> list[str]:
     ]
 
 
-def check_database(folder: Path, source: str, wanted: str | None) -> State:
+def check_database(
+    folder: Path, source: str, wanted: str | None, *, read: bool = False
+) -> State:
     """Look at one database.
 
     Args:
         folder: The key `database_folder` of the config.
         source: Name of the source.
         wanted: The version that the program needs, or None for a dated source.
+        read: Read each file and compare its SHA-256. Without it only the names and
+            the sizes count.
 
     Returns:
         The state, with the version or the reason.
@@ -208,13 +248,15 @@ def check_database(folder: Path, source: str, wanted: str | None) -> State:
     proof, reason = _read_source(folder / f"{source}-{version}")
     if proof is None:
         return State("database", source, ABSENT, f"{version}: {reason}")
+    if fault := _wrong_files(folder / f"{source}-{version}", read=read):
+        return State("database", source, WRONG_FILES, f"{version}: {fault}")
     return State("database", source, READY, f"{version}, {proof['rows']} rows")
 
 
-def check(config: Config) -> list[State]:
-    """Look at each tool and each database."""
+def check(config: Config, *, read: bool = False) -> list[State]:
+    """Look at each tool and each database. `read` compares each SHA-256 too."""
     return check_tools(config) + [
-        check_database(config.database_folder, source, wanted)
+        check_database(config.database_folder, source, wanted, read=read)
         for source, wanted in DATABASES.items()
     ]
 

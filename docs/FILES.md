@@ -36,7 +36,8 @@ checksum of each one. It makes `<day>/<source>/`, with a `SHA256SUMS` of its own
 
 ## Databases that we build
 `$DB/<source>-<version>/`. Each folder has `SOURCE.json`: input file, checksum, command, tool version, rows.
-The program refuses a database with no rows or with no `SOURCE.json`.
+`FILES.json` beside it lists each file with its size and its SHA-256.
+The program refuses a database with no rows, with no `SOURCE.json`, or with other files than the list names.
 Tools that build them from `$PUB`: `build_db.py` (`reference-grch38`, `giab-stratifications`), `gnomad_db.py`
 (`gnomad-exomes`, one chromosome at a time) and `annotation_db.py` (all other sources of stages 2 and 4).
 

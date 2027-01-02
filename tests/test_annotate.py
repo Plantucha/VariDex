@@ -13,6 +13,7 @@ import duckdb
 import pytest
 from judged import list_again
 
+from database_folder import write_list
 from varidex import (
     __version__,
     annotate,
@@ -264,8 +265,7 @@ def test_a_wrong_database_stops_the_step(
     """A part that is absent, or a table with other rows, gives no result."""
     settings, folder = _own_database(whole_rig, tmp_path, source)
     fault(folder)
-    proof = json.loads((folder / "SOURCE.json").read_text())
-    (folder / "SOURCE.json").write_text(json.dumps(proof | {"command": "changed"}))
+    write_list(folder)
     with pytest.raises(AnnotateError) as caught:
         annotate_genome(settings, done)
     assert says in str(caught.value)
@@ -291,8 +291,7 @@ def test_an_empty_table_stops_the_step(
     """A database with no answer in the whole genome is a fault, not a result."""
     settings, folder = _own_database(whole_rig, tmp_path, source)
     _rewrite(folder / f"{file}.parquet", "*", "false")
-    proof = json.loads((folder / "SOURCE.json").read_text())
-    (folder / "SOURCE.json").write_text(json.dumps(proof | {"command": "changed"}))
+    write_list(folder)
     with pytest.raises(AnnotateError) as caught:
         annotate_genome(settings, done)
     # The disease lists need the gene numbers of MANE.

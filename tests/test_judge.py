@@ -13,6 +13,7 @@ import duckdb
 import pytest
 from judged import PART, list_again, rewrite, table
 
+from database_folder import write_list
 from varidex import (
     annotate,
     cli,
@@ -380,6 +381,7 @@ def test_another_database(whole_rig: Config, again: RunFolder, tmp_path: Path) -
     shutil.copytree(new, old)
     source = old / "SOURCE.json"
     source.write_text(source.read_text().replace('"rows"', ' "rows"', 1))
+    write_list(old)
     settings = replace(whole_rig, database_folder=folder)
     with pytest.raises(JudgeError, match=r"another clinvar$"):
         judge_genome(settings, again)

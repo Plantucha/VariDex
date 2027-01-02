@@ -31,6 +31,8 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - A test shows that no finding stands in an address, a title, a log or the storage of the browser.
 
 ### Fixed
+- A database is ready only while the names and sizes of its files are as its new `FILES.json` lists them.
+- `check-setup --read-files` also compares the SHA-256 of each file. Older databases need `tools/database_folder.py` one time.
 - A step counts as done only while each of its files is as `step.json` lists it. The next step, the page and `explain` look too.
 - A new version of the program does each step again. Start a run of an older version again, because the page refuses it.
 - The tests of `tools/get_db.py` no longer need 10 GB of free room on the disk.

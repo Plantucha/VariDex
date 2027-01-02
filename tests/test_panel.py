@@ -11,6 +11,7 @@ import duckdb
 import pytest
 from judged import rewrite, table
 
+import database_folder
 import made_up_setup
 import panel_check
 import panel_compare
@@ -31,6 +32,7 @@ def three_stars(whole_rig: Config, place: Path) -> Path:
                 "SELECT * REPLACE (3 AS stars, CASE WHEN significance = 'Pathogenic'"
                 " THEN 'nonsense' END AS effects) FROM old",
             )
+            database_folder.write_list(folder / source.name)
         else:
             (folder / source.name).symlink_to(source)
     return folder

@@ -2,17 +2,28 @@
 """A database folder is complete, or it is not there.
 
 Each database is a new folder that gets its name at the end. `SOURCE.json` in it says
-which public file it comes from and how it was built.
+which public file it comes from and how it was built. `FILES.json` lists each file with
+its size and its SHA-256.
+
+A database of an older program has no list. This writes it one time:
+
+    python tools/database_folder.py DIR/clinvar-2027-01-01
+
+It does not replace a list. A list that is made again can hide a changed file.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
+import sys
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+
+from varidex import setup_check, step_files
 
 # The guard refuses a file with the head of a VCF in one piece.
 VCF_START = "##file" + "format=VCFv4.2\n"
@@ -36,7 +47,21 @@ def new_folder(target: Path) -> Iterator[Path]:
         folder = Path(work) / target.name
         folder.mkdir()
         yield folder
+        write_list(folder)
         folder.rename(target)
+
+
+def write_list(folder: Path) -> None:
+    """Write `FILES.json`: the size and the SHA-256 of each file of a database.
+
+    Raises:
+        BuildError: A file of the database is a link. Its content can change elsewhere.
+    """
+    listed = step_files.make_list(folder, setup_check.FILES)
+    if links := [name for name, facts in listed.items() if facts["bytes"] is None]:
+        raise BuildError(f"a link is no file of a database: {', '.join(links)}")
+    text = json.dumps(listed, indent=2, sort_keys=True) + "\n"
+    (folder / setup_check.FILES).write_text(text, "utf-8")
 
 
 def write_source(
@@ -95,3 +120,36 @@ def run_tool(command: list[str | Path]) -> str:
         last = text.splitlines()[-1:] or ["no text"]
         raise BuildError(f"{Path(command[0]).name} failed: {last[0]}")
     return text
+
+
+def write_first_list(folder: Path) -> None:
+    """Write the list of a database that has none.
+
+    Raises:
+        BuildError: The folder is no complete database, or it has a list.
+    """
+    if not (folder / "SOURCE.json").is_file():
+        raise BuildError("no SOURCE.json")
+    if (folder / setup_check.FILES).exists():
+        raise BuildError(f"{setup_check.FILES} is there already")
+    write_list(folder)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Write the list of each database that has none."""
+    parser = argparse.ArgumentParser(description="List the files of a database.")
+    parser.add_argument("folders", nargs="+", type=Path, metavar="DIR")
+    code = 0
+    for folder in parser.parse_args(argv).folders:
+        try:
+            write_first_list(folder)
+        except (BuildError, OSError) as error:
+            print(f"{folder.name}: {error}", file=sys.stderr)
+            code = 1
+        else:
+            print(f"{folder.name}: the list is written")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

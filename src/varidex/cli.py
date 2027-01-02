@@ -57,7 +57,9 @@ def _parser() -> argparse.ArgumentParser:
     page.add_argument("--port", type=_port, default=0, help="port; 0 takes a free one")
     for name, text in STEPS.items():
         commands.add_parser(name, help=f"{text} (not built yet)")
-    commands.add_parser("check-setup", help="look at each tool and database")
+    setup = commands.add_parser("check-setup", help="look at each tool and database")
+    words = "compare the SHA-256 of each database file too; this takes some minutes"
+    setup.add_argument("--read-files", action="store_true", help=words)
     return parser
 
 
@@ -155,6 +157,6 @@ def main(argv: list[str] | None = None) -> int:
         return _explain(settings, options.run, options.change)
     if options.command == "page":
         return _page(settings, options.run, options.port)
-    states = setup_check.check(settings)
+    states = setup_check.check(settings, read=options.read_files)
     print(setup_check.report(states))
     return 0 if all(state.ready for state in states) else 1

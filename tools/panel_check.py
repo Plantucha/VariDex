@@ -23,6 +23,7 @@ from typing import Any
 
 import duckdb
 
+import database_folder
 import panel_compare
 from panel_compare import FAILED, UNKNOWN, CompareError
 from run_list import write_list
@@ -108,8 +109,10 @@ def without_databases(
     """Make a database folder where ClinVar does not have the records of the sample."""
     clinvar = databases.find(settings, ["clinvar"]).folders["clinvar"]
     _links(settings.database_folder, target, clinvar.name)
-    _links(clinvar, target / clinvar.name, TABLE)
-    _without(connection, clinvar / TABLE, target / clinvar.name / TABLE)
+    ours = target / clinvar.name
+    shutil.copytree(clinvar, ours, ignore=shutil.ignore_patterns(TABLE))
+    _without(connection, clinvar / TABLE, ours / TABLE)
+    database_folder.write_list(ours)
     return replace(settings, database_folder=target)
 
 
