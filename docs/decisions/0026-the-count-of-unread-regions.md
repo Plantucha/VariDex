@@ -4,7 +4,8 @@
 the view has a ring in its place. The browser asks for the part again, and the server answers after a second at most.
 
 **What counts.** The coding parts of the main transcripts of each protein-coding gene. A base is not read well when a
-block of another state than `read_pass` covers it. It is the same for a row of `changes` with no PASS or no genotype.
+block of another state than `read_pass` covers it. It is the same for a row of `changes` with no PASS, no genotype or no reads.
+A block or a row that gives no depth counts as not read, because nothing shows that the machine read it.
 A base counts one time for its chromosome, and one time for each gene that it belongs to.
 
 **Y stands apart.** A person without Y has no reads there. The total leaves Y out. The two ends of Y that are equal to X

@@ -20,6 +20,7 @@ file. Fields: `GT, DP, GQ, AD, PL`. `FILTER` is PASS or FAIL. Absent data means 
 | `near_change` | another carried change lies within 2 bases: from the last base (in REF) to the next first one |
 
 `coverage`, one row for each block: `chrom, start, end, state (read_pass, read_fail, not_read), min_depth, min_gq`.
+A block with no depth is `not_read`, and its `min_depth` stays empty.
 
 ## Steps
 1. Header: refuse another genome build, more than one sample, or a contig length that differs from the reference.
