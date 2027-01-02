@@ -11,6 +11,9 @@ Each pull request adds its line here. A line below "Removed" names each feature 
 - New checks look for faults in the workflow files, for misspelled words and for unused code. One more looks for the license line.
 - A test plants a fault for each gate in a copy of the repository. The new check `gates` is red for a gate with no such test.
 - The check `gates` also refuses a step of CI that stops nothing, such as one with `continue-on-error`.
+- The writing rules also read each comment, docstring, error text and help text, each new commit and the text of a pull request.
+- A new commit has a line `Fleet-Session:`. The text of a pull request has it too, and it starts with `Rule 0:`.
+- A test holds the number of lines that turn a rule off for one place.
 - A second reader accepts one exact commit with `tools/reader_accept.py`. A timer can merge it with `tools/walk.py`.
 - The tests reach each line and each branch of the program and its tools. Before, the limit was 90 %.
 - The About page tells which record gives the class and the stars of the Evidence badge.

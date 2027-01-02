@@ -118,7 +118,7 @@ class Walker:
         )
 
     def give_target(self, pull: Pull) -> Pull:
-        """Give a pull request the target `main` when its parent is merged."""
+        """Give a pull request the target `main` after the merge of its parent."""
         if pull.target == land.BASE:
             return pull
         owner = self.repository.partition("/")[0]

@@ -42,6 +42,7 @@ CALLS: dict[str, tuple[list[str], int, str]] = {
         "NotADirectoryError",
     ),
     "make_person": (["--seed", "1", "--out", "empty"], 1, "File exists: 'empty'"),
+    "message_check": (["commits"], 2, "no pull request started this run"),
     "panel_check": (["--config", "gone", "--out", "new"], 2, "could not look: "),
     "private_compare": (
         ["counts", "--run", "gone", "--expected", "gone"],

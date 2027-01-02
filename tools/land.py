@@ -22,8 +22,9 @@ from pathlib import Path
 from typing import Any
 
 import guard_rules
+import message_check
 
-REQUIRED = ("checks",)
+REQUIRED = ("checks", "texts")
 BASE = "main"
 REPOSITORY = "Plantucha/VariDex"
 ACTIONS_APP = "github-actions"
@@ -47,6 +48,7 @@ JUDGE_PATHS = (
     "pyproject.toml",
     "requirements",
     "tools/checks.py",
+    "tools/code_texts.py",
     "tools/csq_compare.py",
     "tools/effect_compare.py",
     "tools/genome_guard.py",
@@ -57,6 +59,7 @@ JUDGE_PATHS = (
     "tools/known-names.toml",
     "tools/land.py",
     "tools/measure.py",
+    "tools/message_check.py",
     "tools/reader_accept.py",
     "tools/reader_compare.py",
     "tools/repeat_run.py",
@@ -190,6 +193,7 @@ def look(
     reasons = pull_reasons(pull)
     # GitHub makes the title of the merge commit from it.
     reasons.extend(f"title: {rule}" for rule in text_reasons(pull["title"]))
+    reasons.extend(f"text: {fault}" for fault in message_check.pull_findings(pull))
     # After a push the pull request can show the old head for some seconds.
     tip = api(f"{base}/git/ref/heads/{pull['head']['ref']}")["object"]["sha"]
     if tip != head:

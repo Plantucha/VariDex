@@ -354,6 +354,7 @@ def test_compare() -> None:
 
 
 PAGE = "src/varidex/page"
+PAGE_RESULT = "1 Markdown files, 4 texts of the page, 16 in code"
 PASSIVE = "The file is opened by the tool.\n"
 
 
@@ -394,7 +395,7 @@ def test_words_of_the_page(root: Path) -> None:
     with pytest.raises(checks.CheckError, match=r"change-texts\.toml: one\.title: pas"):
         checks.check_words()
     more.write_text('[one]\ntitle = "Good."\n', encoding="utf-8")
-    assert checks.check_words() == "1 Markdown files, 4 texts of the page"
+    assert checks.check_words() == PAGE_RESULT
     texts.write_text('[start]\nnote = ["Good.", "It is opened."]\n', encoding="utf-8")
     with pytest.raises(checks.CheckError, match=r"start\.note\.2: passive"):
         checks.check_words()

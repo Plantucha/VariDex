@@ -45,6 +45,8 @@ ROBOT = "dependabot[bot]"
 ROBOT_AUTHOR = re.compile(
     r"dependabot\[bot\] <\d+\+dependabot\[bot\][@]users\.noreply\.github\.com>"
 )
+# `git commit --verbose` puts the change below this line.
+CUT = re.compile(r"(?ms:^# -+ >8 -+$.*)")
 SECONDS = 60
 
 
@@ -129,7 +131,7 @@ def check_pull() -> tuple[int, list[str]]:
 
 def check_message(file: Path) -> tuple[int, list[str]]:
     """Check the text of the next commit, without the lines that Git leaves out."""
-    lines = file.read_text(encoding="utf-8").split("\n")
+    lines = CUT.sub("", file.read_text(encoding="utf-8")).split("\n")
     kept = [line for line in lines if not line.startswith("#")]
     return 1, commit_findings("\n".join(kept))
 

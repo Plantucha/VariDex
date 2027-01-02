@@ -54,6 +54,8 @@ GREEN: State = {
     "pull": {
         "state": "open",
         "title": "Title",
+        "body": "Rule 0: made-up words → `README.md`\n\nFleet-Session: Made-Up\n",
+        "user": {"login": "made-up"},
         "draft": False,
         "mergeable": True,
         "base": {"ref": "main"},
@@ -66,7 +68,7 @@ GREEN: State = {
     "commits": {HEAD: commit(), MERGED: commit()},
     "tip": HEAD,
     "behind": 0,
-    "runs": [run()],
+    "runs": [run(), run("texts")],
     "status": {"total_count": 0, "state": "pending"},
     "files": [{"filename": "README.md"}],
 }
@@ -216,7 +218,7 @@ def test_fault_stops_the_merge(
 @pytest.mark.parametrize(
     "fault",
     [
-        lambda state: state.update(total=2),
+        lambda state: state.update(total=3),
         lambda state: state["pull"].update(changed_files=2),
         lambda state: state.pop("status"),
     ],

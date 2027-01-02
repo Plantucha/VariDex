@@ -1,4 +1,3 @@
-# Copyright 2026 Michal Planicka
 # SPDX-License-Identifier: Apache-2.0
 """Find the prose in a file of code: comments, docstrings, error texts and help texts.
 
