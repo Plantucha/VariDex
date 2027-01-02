@@ -81,13 +81,19 @@ def test_reuse(results: Path, other: Fingerprint) -> None:
 def test_error_keeps_the_old_result(results: Path) -> None:
     """A step that stops leaves no new result and does not harm the old one."""
     run = RunFolder(results, "run-1")
-    with pytest.raises(ValueError, match="stop"), run.write_step("read", NOW) as step:
+    with (  # noqa: PT012
+        pytest.raises(ValueError, match="stop"),
+        run.write_step("read", NOW) as step,
+    ):
         write_table(step.part("chr21", "changes"), 9)
         raise ValueError("stop")
     assert run.step_facts("read") is None
     assert list(run.folder.iterdir()) == []
     write(run)
-    with pytest.raises(ValueError, match="stop"), run.write_step("read", NOW) as step:
+    with (  # noqa: PT012
+        pytest.raises(ValueError, match="stop"),
+        run.write_step("read", NOW) as step,
+    ):
         write_table(step.part("chr21", "changes"), 9)
         raise ValueError("stop")
     facts = run.step_facts("read")
@@ -151,7 +157,7 @@ def test_wrong_step(results: Path) -> None:
         run.write_step("read", NOW) as step,
     ):
         step.part("chr21", "changes")
-    with (
+    with (  # noqa: PT012
         pytest.raises(RunFolderError, match="link"),
         run.write_step("read", NOW) as step,
     ):

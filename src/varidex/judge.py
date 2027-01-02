@@ -250,7 +250,9 @@ def make_tables(connection: duckdb.DuckDBPyConnection, job: Job) -> dict[str, An
     """
     book, more = rulebook.load(), gene_overrides.load()
     folders, has_sites = job.found.folders, job.chrom != MITOCHONDRION
-    annotate.sites(connection, folders["gnomad-exomes"] / job.chrom, has_sites)
+    annotate.sites(
+        connection, folders["gnomad-exomes"] / job.chrom, has_sites=has_sites
+    )
     connection.execute("FROM read_parquet(?)", [str(job.given["gene_facts"])])
     genes: dict[str, Row] = {row["gene_id"]: row for row in _rows(connection)}
     # The mitochondrion has its own rules, and we do not have them.

@@ -84,7 +84,7 @@ def test_strong_frequency_alone() -> None:
         (
             "PVS1 PM1 PM2 PM4 PP2 PP3",
             "",
-            {rule: "not_together_with_PVS1" for rule in ("PM1", "PM4", "PP2", "PP3")},
+            dict.fromkeys(("PM1", "PM4", "PP2", "PP3"), "not_together_with_PVS1"),
             10,
         ),
         ("PS1 PM4", "", {"PM4": "not_together_with_PS1"}, 4),

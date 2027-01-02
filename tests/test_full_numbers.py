@@ -47,10 +47,14 @@ def test_no_number() -> None:
     }.items():
         assert [full(answer) for answer in answers] == [
             f"{rule} cannot_tell filtered_by_gnomad -\ngnomad 4.1: state=filtered",
-            f"{rule} cannot_tell not_read_in_gnomad -"
-            "\ngnomad 4.1: state=absent_not_read",
-            f"{rule} cannot_tell low_allele_number -"
-            "\ngnomad 4.1: state=absent_not_read",
+            (
+                f"{rule} cannot_tell not_read_in_gnomad -"
+                "\ngnomad 4.1: state=absent_not_read"
+            ),
+            (
+                f"{rule} cannot_tell low_allele_number -"
+                "\ngnomad 4.1: state=absent_not_read"
+            ),
         ]
     with pytest.raises(ValueError, match=r"^lost is not a state of the frequency$"):
         frequency.ba1(BOOK, replace(AT, state="lost"))
@@ -61,8 +65,10 @@ def test_no_number() -> None:
     [
         (
             replace(AT, change="chr6-26092913-G-A"),
-            "BA1 not_met exception_of_clingen -"
-            "\nba1_exceptions ACGS 2024 v1.2, file 1: chr6-26092913-G-A",
+            (
+                "BA1 not_met exception_of_clingen -"
+                "\nba1_exceptions ACGS 2024 v1.2, file 1: chr6-26092913-G-A"
+            ),
         ),
         (
             ABSENT,
@@ -75,23 +81,31 @@ def test_no_number() -> None:
         (
             # The edge itself is not above the limit.
             replace(AT, group_frequency=None, frequency=0.05, alleles=2000),
-            "BA1 not_met not_frequent -"
-            "\ngnomad 4.1: frequency=0.05\ngnomad 4.1: alleles=2000",
+            (
+                "BA1 not_met not_frequent -"
+                "\ngnomad 4.1: frequency=0.05\ngnomad 4.1: alleles=2000"
+            ),
         ),
         (
             replace(AT, group_alleles=None),
-            "BA1 cannot_tell too_few_people -"
-            "\ngnomad 4.1: frequency=0.01\ngnomad 4.1: alleles=None",
+            (
+                "BA1 cannot_tell too_few_people -"
+                "\ngnomad 4.1: frequency=0.01\ngnomad 4.1: alleles=None"
+            ),
         ),
         (
             AT,
-            "BA1 not_met not_frequent -"
-            "\ngnomad 4.1: frequency=0.01\ngnomad 4.1: alleles=3000",
+            (
+                "BA1 not_met not_frequent -"
+                "\ngnomad 4.1: frequency=0.01\ngnomad 4.1: alleles=3000"
+            ),
         ),
         (
             replace(AT, group_frequency=0.3),
-            "BA1 met frequent_in_one_group alone"
-            "\ngnomad 4.1: frequency=0.3\ngnomad 4.1: alleles=3000",
+            (
+                "BA1 met frequent_in_one_group alone"
+                "\ngnomad 4.1: frequency=0.3\ngnomad 4.1: alleles=3000"
+            ),
         ),
     ],
 )
@@ -107,8 +121,10 @@ def test_ba1(at: Frequency, expected: str) -> None:
         (
             ABSENT,
             SEVERE,
-            "BS1 not_met absent_from_gnomad -"
-            f"\ngnomad 4.1: state=absent_and_read{HIGHEST}",
+            (
+                "BS1 not_met absent_from_gnomad -"
+                f"\ngnomad 4.1: state=absent_and_read{HIGHEST}"
+            ),
         ),
         (
             replace(AT, lowest_frequency=None),
@@ -123,8 +139,10 @@ def test_ba1(at: Frequency, expected: str) -> None:
         (
             replace(AT, lowest_frequency=0.003),
             SEVERE,
-            "BS1 met too_frequent_for_the_disease strong"
-            f"\ngnomad 4.1: faf95=0.003{HIGHEST}",
+            (
+                "BS1 met too_frequent_for_the_disease strong"
+                f"\ngnomad 4.1: faf95=0.003{HIGHEST}"
+            ),
         ),
     ],
 )
@@ -140,8 +158,10 @@ def test_bs1(at: Frequency, disease: Disease, expected: str) -> None:
         (
             AT,
             LATER,
-            "BS2 cannot_tell people_can_become_ill_later -"
-            "\nbook : severe_in_children=False",
+            (
+                "BS2 cannot_tell people_can_become_ill_later -"
+                "\nbook : severe_in_children=False"
+            ),
         ),
         (
             replace(AT, homozygotes=None),
@@ -156,14 +176,18 @@ def test_bs1(at: Frequency, disease: Disease, expected: str) -> None:
         (
             AT,
             SEVERE,
-            "BS2 met healthy_people_have_it strong"
-            f"\ngnomad 4.1: homozygotes_and_hemizygotes=7{CHILD}",
+            (
+                "BS2 met healthy_people_have_it strong"
+                f"\ngnomad 4.1: homozygotes_and_hemizygotes=7{CHILD}"
+            ),
         ),
         (
             ABSENT,
             SEVERE,
-            "BS2 not_met too_few_people_have_it -"
-            f"\ngnomad 4.1: homozygotes_and_hemizygotes=0{CHILD}",
+            (
+                "BS2 not_met too_few_people_have_it -"
+                f"\ngnomad 4.1: homozygotes_and_hemizygotes=0{CHILD}"
+            ),
         ),
     ],
 )
@@ -219,7 +243,10 @@ def _share(frequency_: float, people: int = 0) -> str:
         (
             NOBODY,
             NO_LIMITS,
-            "PM2 cannot_tell found_and_no_frequency_of_the_disease -" f"{_share(0.01)}",
+            (
+                "PM2 cannot_tell found_and_no_frequency_of_the_disease -"
+                f"{_share(0.01)}"
+            ),
         ),
         (
             # The share of all people counts when no group has one.

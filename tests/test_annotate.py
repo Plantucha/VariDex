@@ -161,7 +161,7 @@ def test_json_of_the_step(whole_rig: Config, done: RunFolder) -> None:
     assert "threads each, set by" in facts["jobs"]["reason"]
     assert set(facts["depends_on"]["databases"]) == set(annotate.SOURCES)
     assert not annotate_genome(whole_rig, done)
-    assert not [path for path in (done.folder / "annotate").glob(".work*")]
+    assert not list((done.folder / "annotate").glob(".work*"))
 
 
 def _own_database(config: Config, folder: Path, source: str) -> tuple[Config, Path]:
@@ -340,9 +340,11 @@ def test_absent_database_and_absent_step(
         ("exit 0", "chr21: fastVEP loaded 0 of 9 databases"),
         ("sleep 5", "chr21: fastVEP did not end in 1 seconds"),
         (
-            "echo 'Loaded 6 supplementary annotation source(s)' >&2\n"
-            "echo 'Loaded 3 gene-level annotation source(s)' >&2\n"
-            'cp "$3" "$5"',
+            (
+                "echo 'Loaded 6 supplementary annotation source(s)' >&2\n"
+                "echo 'Loaded 3 gene-level annotation source(s)' >&2\n"
+                'cp "$3" "$5"'
+            ),
             "chr21: the answer of fastVEP does not name each field",
         ),
     ],

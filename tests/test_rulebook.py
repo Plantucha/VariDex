@@ -174,7 +174,7 @@ def test_error_names_the_row(tmp_path: Path, mark: str, name: str) -> None:
 
 def _guideline(shift: int = 0) -> str:
     """Write a text that has each quote on its page, or some pages later."""
-    text = {page: "" for page in range(1, 60)}
+    text = dict.fromkeys(range(1, 60), "")
     for origin in BOOK.origins:
         if origin.page is not None:
             text[origin.page + shift] += origin.quote.replace(" ", "\n  ", 1) + "\n"

@@ -13,7 +13,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from xml.etree import ElementTree
+from xml.etree import ElementTree as ET
 
 import pytest
 from coverage import CoverageData
@@ -109,12 +109,11 @@ def _all_reached(copy: Path) -> None:
 
 def _report(copy: Path) -> None:
     """Write the report of a test run in which each gate found its fault."""
-    root = ElementTree.Element("testsuite")
+    root = ET.Element("testsuite")
     for name in GATES:
-        name = f"test_gate_finds_its_fault[{name}]"
-        ElementTree.SubElement(root, "testcase", name=name)
+        ET.SubElement(root, "testcase", name=f"test_gate_finds_its_fault[{name}]")
     (copy / "build").mkdir()
-    ElementTree.ElementTree(root).write(copy / checks.REPORT)
+    ET.ElementTree(root).write(copy / checks.REPORT)
 
 
 def _hooks(copy: Path) -> None:

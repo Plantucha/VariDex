@@ -70,10 +70,15 @@ class PageServer(ThreadingHTTPServer):
         """The address for the person, with the key of this run."""
         return f"http://{HOME}:{self.server_port}/#{self.key}"
 
-    def handle_error(self, request: object, client_address: object) -> None:
+    # The module http.server gives this method its name and its arguments.
+    def handle_error(
+        self,
+        request: object,  # noqa: ARG002
+        client_address: object,  # noqa: ARG002
+    ) -> None:
         """Name only the kind of an error, because its text can hold a result."""
         kind = type(sys.exception()).__name__
-        print(self.texts("server.fault", kind=kind), file=sys.stderr)
+        sys.stderr.write(self.texts("server.fault", kind=kind) + "\n")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -87,7 +92,8 @@ class Handler(BaseHTTPRequestHandler):
         """The server with the key and the answers."""
         return cast(PageServer, self.server)
 
-    def log_message(self, format: str, *args: object) -> None:
+    # The module http.server gives this method the name of its argument.
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         """Write no log."""
 
     def version_string(self) -> str:

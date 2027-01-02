@@ -15,6 +15,7 @@ from person.genome import LENGTHS
 SAMPLE = "MADE_UP_PERSON"
 FIRST_READ = 101  # the start of each contig has no data
 BLOCK = 700
+FIFTH = 5
 NEAR = 2
 
 HEADER = """##FILTER=<ID=PASS,Description="All filters passed">
@@ -79,7 +80,7 @@ def _block(chrom: str, start: int, end: int, number: int) -> dict[str, Any]:
         "chrom": chrom,
         "start": start,
         "end": end,
-        "state": "read_fail" if number % 5 == 4 else "read_pass",
+        "state": "read_fail" if number % FIFTH == FIFTH - 1 else "read_pass",
         "min_depth": 10 + number % 7,
         "min_gq": None,
     }

@@ -249,8 +249,10 @@ Z_TEXT = "\ngnomad_constraint 4.1.1: 3.09"
             SURE,
             (0, 3, 29),
             Z,
-            "met missense_is_a_common_cause supporting | constraint_of_the_region"
-            f"{Z_TEXT}{_clinvar(0, 3, 29)}",
+            (
+                "met missense_is_a_common_cause supporting | constraint_of_the_region"
+                f"{Z_TEXT}{_clinvar(0, 3, 29)}"
+            ),
         ),
     ],
 )

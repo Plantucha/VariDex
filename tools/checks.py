@@ -21,7 +21,7 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
-from xml.etree import ElementTree
+from xml.etree import ElementTree as ET
 
 import repeat_run
 import words
@@ -190,7 +190,7 @@ def check_shell() -> str:
 
 def read_test_counts(report: Path) -> dict[str, int]:
     """Read the counts of a JUnit report that pytest wrote in this run."""
-    root = ElementTree.parse(report).getroot()  # noqa: S314 - our own file
+    root = ET.parse(report).getroot()  # noqa: S314 - our own file
     suites = list(root.iter("testsuite"))
     keys = ("tests", "failures", "errors", "skipped")
     return {key: sum(int(suite.get(key, "0")) for suite in suites) for key in keys}
@@ -221,7 +221,7 @@ def gates() -> set[str]:
 def read_proofs(report: Path) -> set[str]:
     """Name each gate whose planted fault was red in the last test run."""
     found = set()
-    for case in ElementTree.parse(report).getroot().iter("testcase"):  # noqa: S314
+    for case in ET.parse(report).getroot().iter("testcase"):  # noqa: S314
         name = PROOF.fullmatch(case.get("name", ""))
         # A test that failed or that was left out has an element of its own.
         if name and not len(case):

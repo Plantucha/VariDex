@@ -27,16 +27,54 @@ line-length = 88
 target-version = "py313"
 src = ["src", "tools"]
 
+# Each rule group of Ruff is on. Each rule that stays off has its reason here.
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "N", "D", "UP", "B", "ANN", "S", "TID", "PTH", "RUF"]
-# S404, S603, S607: the program starts fixed local tools, always without a shell.
-ignore = ["S404", "S603", "S607"]
+select = ["ALL"]
+ignore = [
+    # The program starts fixed local tools, always without a shell.
+    "S404",
+    "S603",
+    "S607",
+    # Black sets the commas.
+    "COM812",
+    # An error text stands at its `raise`. There a reader sees the two together, and no
+    # user of the program sees a traceback that shows the text two times.
+    "EM101",
+    "EM102",
+    "TRY003",
+    # A block of imports for the type checker only is a block that no test runs.
+    "TC",
+    # A long list of short names is easier to read as one text.
+    "SIM905",
+]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
+[tool.ruff.lint.flake8-copyright]
+notice-rgx = "# SPDX-License-Identifier: Apache-2\\.0\n"
+
+# Each limit is the highest number of today, so a new function cannot pass it. A rule of
+# the judge has one `return` for each of its answers.
+[tool.ruff.lint.mccabe]
+max-complexity = 14
+
+[tool.ruff.lint.pylint]
+max-args = 10
+max-positional-args = 10
+max-returns = 13
+max-branches = 13
+max-statements = 54
+
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101"]
+# S101: pytest needs `assert`. INP: pytest and the tools need no package. SLF: a test
+# looks inside. ARG: a fixture that only prepares has no other use. FBT, PLR2004: a case
+# of a table holds plain values, and a name for each of them hides what it tests. FLY002:
+# the guard refuses the head of a genome file in one piece.
+"tests/*" = ["S101", "INP", "SLF", "ARG", "FBT", "FLY002", "PLR2004"]
+# The tools are programs for a terminal.
+"tools/*" = ["INP", "T20"]
+"src/varidex/cli.py" = ["T20"]
 # The made-up person needs numbers that one seed repeats, not secret numbers.
 "tools/person/*" = ["S311"]
 "tools/make_person.py" = ["S311"]

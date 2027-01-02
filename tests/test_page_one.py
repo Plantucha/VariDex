@@ -119,7 +119,7 @@ def test_each_rule_has_a_text() -> None:
 
 def test_each_change_opens(book: Book) -> None:
     """Each change of the made-up person gives a page, also with the hidden one open."""
-    book.results.open(True)
+    book.results.open(on=True)
     shown = rows(book)
     assert len(shown) > 8
     for row in shown:
@@ -201,7 +201,7 @@ def test_share(found: Row, said: str) -> None:
 )
 def test_number(value: float, share: bool, said: str) -> None:
     """A number keeps three digits that count."""
-    assert reasons.number(value, share) == said
+    assert reasons.number(value, share=share) == said
 
 
 @pytest.mark.parametrize(

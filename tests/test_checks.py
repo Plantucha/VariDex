@@ -11,7 +11,11 @@ from conftest import Git
 import checks
 import repeat_run
 
-GOOD = '"""Made up."""\n\n\ndef one() -> int:\n    """Return one."""\n    return 1\n'
+LICENSE = "# SPDX-License-Identifier: Apache-2.0\n"
+GOOD = (
+    f'{LICENSE}"""Made up."""\n\n\n'
+    'def one() -> int:\n    """Return one."""\n    return 1\n'
+)
 PLANTS = {
     "format": GOOD.replace("return 1", "return  1"),
     "lint": GOOD.replace('"""Made up."""\n', '"""Made up."""\n\nimport socket\n'),
@@ -41,6 +45,27 @@ def test_static_check(
     (root / "plant.py").write_text(PLANTS[name], encoding="utf-8")
     assert checks.main([name]) == 1
     assert capsys.readouterr().out.splitlines()[-1].startswith(f"RED {name}: ")
+
+
+@pytest.mark.parametrize(
+    ("rule", "text"),
+    [
+        ("CPY001", GOOD.replace(LICENSE, "")),
+        ("CPY001", GOOD.replace("Apache-2.0", "MIT")),
+        ("ERA001", GOOD.replace("    return 1", "    # return 2\n    return 1")),
+        ("T201", GOOD.replace("    return 1", '    print("one")\n    return 1')),
+        ("ARG001", GOOD.replace("one()", "one(two: int)")),
+        ("FBT001", GOOD.replace("one() -> int", "one(two: bool) -> bool")),
+        ("C901", GOOD.replace("    return 1", "    if one():\n        one()\n" * 14)),
+    ],
+)
+def test_rules_of_ruff(
+    root: Path, rule: str, text: str, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """Rules of the groups that came later are on, with the real settings."""
+    (root / "plant.py").write_text(text, encoding="utf-8")
+    assert checks.main(["lint"]) == 1
+    assert f"{rule} " in capfd.readouterr().out
 
 
 def test_length_limits(root: Path) -> None:

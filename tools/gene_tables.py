@@ -65,7 +65,10 @@ def _renamed(columns: dict[str, str]) -> str:
 
 
 def constraint(
-    connection: duckdb.DuckDBPyConnection, files: list[Path], folder: Path, version: str
+    connection: duckdb.DuckDBPyConnection,
+    files: list[Path],
+    folder: Path,
+    _version: str,
 ) -> int:
     """Write how well each transcript bears a loss or a change, from gnomAD.
 
@@ -116,7 +119,10 @@ def clingen(
 
 
 def gencc(
-    connection: duckdb.DuckDBPyConnection, files: list[Path], folder: Path, version: str
+    connection: duckdb.DuckDBPyConnection,
+    files: list[Path],
+    folder: Path,
+    _version: str,
 ) -> int:
     """Write what each group says about a gene and a disease."""
     lines = open_table(connection, files[0], "uuid\t", GENCC, quote='"')
@@ -160,8 +166,11 @@ def ensembl(
     if f".{version}." not in files[0].name:
         raise BuildError(f"{files[0].name} is not version {version}")
     plain = folder / "genes.gff3"
-    opened = gzip.open(files[0], "rb") if is_packed(files[0]) else files[0].open("rb")
-    with opened as file, plain.open("wb") as out:
+    packed = is_packed(files[0])
+    with (
+        gzip.open(files[0], "rb") if packed else files[0].open("rb") as file,
+        plain.open("wb") as out,
+    ):
         shutil.copyfileobj(file, out, 1 << 22)
     connection.read_csv(
         str(plain),

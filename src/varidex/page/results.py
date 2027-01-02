@@ -70,7 +70,7 @@ class Finding:
     first: bool
 
 
-NO_GENE = Gene((), frozenset(), Notice(True, "no_proven_disease"))
+NO_GENE = Gene((), frozenset(), Notice(needed=True, reason="no_proven_disease"))
 
 
 def first_list(path: Path = FIRST_FILE) -> dict[str, Any]:
@@ -117,7 +117,7 @@ class Results:
         self._genes = self._read_genes(alarms)
         closed = [name for name, gene in self._genes.items() if gene.notice.needed]
         self.ask(sql.ROWS_SQL, closed=closed)
-        self.open(False)
+        self.open(on=False)
         self.ask(changes_sql.MATCHING_SQL)
 
     def ask(self, order: str, **values: object) -> list[Row]:
@@ -139,7 +139,7 @@ class Results:
         """Name the files of one table of the run."""
         return str(self._run / step / table / "*" / "*.parquet")
 
-    def open(self, on: bool) -> None:
+    def open(self, *, on: bool) -> None:
         """Show the hidden results, or hide them again."""
         self.opened = on
         self.ask(sql.OPENED_SQL if on else sql.CLOSED_SQL)
@@ -162,8 +162,8 @@ class Results:
         enough = self.rulebook.limits["clinvar.stars"]
         for kind in self.ask("SELECT * FROM kinds"):
             records = [Record(**record) for record in kind["records"]]
-            made = grade(records, kind["class"], kind["linked"], enough)
-            made = made.with_entries(kind["accused"], kind["unread"])
+            made = grade(records, kind["class"], enough, linked=kind["linked"])
+            made = made.with_entries(accused=kind["accused"], unread=kind["unread"])
             values = [kind["kind"], *astuple(made)]
             self._connection.execute(
                 "INSERT INTO grades VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", values

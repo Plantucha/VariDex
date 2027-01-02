@@ -175,7 +175,7 @@ def _tokens(text: str) -> list[str]:
 def _row_after_chromosome(tokens: list[str], index: int) -> int:
     """Return the length of a row: chromosome, position, two alleles or a genotype."""
     row = tokens[index : index + 2 + ALLELE_WINDOW]
-    if len(row) < 3 or not CHROM.fullmatch(row[0]) or not row[1].isdigit():
+    if not row[2:] or not CHROM.fullmatch(row[0]) or not row[1].isdigit():
         return 0
     if PAIR.fullmatch(row[2]):
         return 3
@@ -199,7 +199,7 @@ def _row_after_position(tokens: list[str], index: int) -> int:
     row = tokens[at : at + 2]
     if row and CLEAR_PAIR.fullmatch(row[0]):
         return at + 1 - index
-    if len(row) == 2 and all(CLEAR_ALLELE.fullmatch(token) for token in row):
+    if row[1:] and all(CLEAR_ALLELE.fullmatch(token) for token in row):
         return at + 2 - index
     return 0
 

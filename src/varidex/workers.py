@@ -93,7 +93,7 @@ def plan(
     floor = "; 1 is the lowest number" if limits[name] < 1 else ""
     jobs = f"{workers} jobs at a time, {threads} threads each"
     reason = f"{jobs}, set by {name} ({counts}){floor}"
-    print(reason)
+    print(reason)  # noqa: T201 - the person sees how many jobs start
     return Plan(workers, reason)
 
 

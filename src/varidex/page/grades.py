@@ -22,6 +22,9 @@ OURS = {
     "benign": "harmless",
 }
 # A group of this order hides no worse one when a change has more than one record.
+SIDES = frozenset({"harmful", "harmless"})
+# The stars of ClinVar: two for laboratories that agree, three for a panel of experts.
+AGREED, EXPERTS = 2, 3
 ORDER = ("harmful", "disagree", "uncertain", "harmless", "other")
 
 
@@ -75,7 +78,7 @@ class Grade:
     few_stars: bool
     alarming: bool
 
-    def with_entries(self, accused: bool, unread: bool) -> "Grade":
+    def with_entries(self, *, accused: bool, unread: bool) -> "Grade":
         """Look at what the laboratories sent, when ClinVar gives no clear side.
 
         Args:
@@ -88,26 +91,28 @@ class Grade:
         return replace(self, alarming=self.alarming or risk)
 
 
-def _evidence(groups: set[str], stars: int, linked: bool, ours: str | None) -> str:
+def _evidence(groups: set[str], stars: int, ours: str | None, *, linked: bool) -> str:
     """Give the Evidence word, by the first row of the table on the About page."""
-    called = groups & {"harmful", "harmless"}
-    if "disagree" in groups or len(called) == 2:
+    called = groups & SIDES
+    if "disagree" in groups or called == SIDES:
         return "conflicting"
-    if called and stars >= 3 and linked:
+    if called and stars >= EXPERTS and linked:
         return "strong"
-    if (called and stars >= 2) or ours in ("harmful", "harmless"):
+    if (called and stars >= AGREED) or ours in SIDES:
         return "moderate"
     return "weak" if groups else "unknown"
 
 
-def grade(records: Sequence[Record], ours: str, linked: bool, enough: Limit) -> Grade:
+def grade(
+    records: Sequence[Record], ours: str, enough: Limit, *, linked: bool
+) -> Grade:
     """Put the records of ClinVar and our class together.
 
     Args:
         records: Each record of ClinVar for the change.
         ours: Our class, as in the table `verdicts`.
-        linked: The gene has a proven link to a disease.
         enough: The limit of the stars for a finding.
+        linked: The gene has a proven link to a disease.
     """
     own = OURS.get(ours)
     ranked = sorted(records, key=lambda x: (ORDER.index(x.group), -(x.stars or 0)))
@@ -120,7 +125,9 @@ def grade(records: Sequence[Record], ours: str, linked: bool, enough: Limit) -> 
         clinvar=first.significance if first else None,
         side=group,
         stars=stars if first else None,
-        evidence=_evidence({record.group for record in records}, stars, linked, own),
+        evidence=_evidence(
+            {record.group for record in records}, stars, own, linked=linked
+        ),
         differs=own is not None and group not in (None, "other", own),
         finding=(called and enough.holds(stars)) or own == "harmful",
         few_stars=called and not enough.holds(stars),

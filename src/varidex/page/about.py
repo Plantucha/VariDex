@@ -49,7 +49,7 @@ def _orphadata(run: Run, texts: Texts) -> list[Html]:
     return [tag("p", line, cls="small soft after")]
 
 
-def view(book: Book, state: State) -> Html:
+def view(book: Book, _state: State) -> Html:
     """Say how each word is made, how well it did, and where the facts come from."""
     run, texts = book.run, book.texts
     limits = quality.load().limits

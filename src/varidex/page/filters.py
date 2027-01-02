@@ -55,7 +55,7 @@ class Filters:
         """
         groups = effects(texts)
         offered = {**CHOICES, "effect": tuple(groups)}
-        offered |= {name: (ON,) for name in SWITCHES}
+        offered |= dict.fromkeys(SWITCHES, (ON,))
         picked = {}
         for name in NAMES:
             value = state.get(name, "")

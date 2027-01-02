@@ -79,7 +79,7 @@ def test_grade(
     records: list[tuple[str, int | None]], ours: str, linked: bool, said: str
 ) -> None:
     """Each word comes from the table of the About page, and no record hides one."""
-    made = grade([Record(*record) for record in records], ours, linked, ENOUGH)
+    made = grade([Record(*record) for record in records], ours, ENOUGH, linked=linked)
     flags = ("differs", "finding", "few_stars", "alarming")
     shown = [made.evidence, *(name for name in flags if getattr(made, name))]
     assert shown == said.split()
@@ -92,16 +92,18 @@ def test_grade(
 def test_words_of_a_risk(word: str) -> None:
     """A word for a higher risk can tell of a disease of adult life."""
     for said in (word, f"Uncertain_significance|{word}"):
-        assert grade([Record(said, 1)], "uncertain", True, ENOUGH).alarming
-    assert not grade([Record("Uncertain_risk_allele", 1)], "", True, ENOUGH).alarming
+        assert grade([Record(said, 1)], "uncertain", ENOUGH, linked=True).alarming
+    assert not grade(
+        [Record("Uncertain_risk_allele", 1)], "", ENOUGH, linked=True
+    ).alarming
 
 
 def test_first_record() -> None:
     """A change shows its harmful record, and then the one with more stars."""
     records = [Record("Benign", 3), Record("Pathogenic", 1), Record("Pathogenic", 2)]
-    made = grade(records, "uncertain", True, ENOUGH)
+    made = grade(records, "uncertain", ENOUGH, linked=True)
     assert (made.clinvar, made.stars) == ("Pathogenic", 2)
-    made = grade(records[:1], "uncertain", True, ENOUGH)
+    made = grade(records[:1], "uncertain", ENOUGH, linked=True)
     assert (made.clinvar, made.stars, made.side) == ("Benign", 3, "harmless")
 
 
@@ -154,14 +156,14 @@ def test_findings(tables: Results) -> None:
     assert [one.row["file"] for one in tables.findings()].index("poor") == 5
     assert tables.hidden() == {"findings": 1, "lines": 1}
     before = tables.counts()
-    tables.open(True)
+    tables.open(on=True)
     opened = [one for one in tables.findings() if one.row["gene"] == "MADEUP3"]
     assert [(one.place, one.copies, one.row["class"]) for one in opened] == [
         ("serious", "only", "no_class")
     ]
     assert tables.hidden() == {"findings": 1, "lines": 1}
     assert tables.counts()["listed"] == before["listed"] + 1
-    tables.open(False)
+    tables.open(on=False)
     assert tables.counts() == before
 
 
@@ -269,7 +271,7 @@ def test_change_in_two_genes(
     made = Results(run, places)
     assert (made.findings(), made.counts()["listed"]) == ([], 0)
     assert made.hidden() == {"findings": 2, "lines": 2}
-    made.open(True)
+    made.open(on=True)
     assert len(made.findings()) == 2
 
 
@@ -279,13 +281,17 @@ def test_change_in_two_genes(
     [
         (
             "C",
-            "This result can tell of a disease of adult life, or we do not know the"
-            " disease or its age.",
+            (
+                "This result can tell of a disease of adult life, or we do not know the"
+                " disease or its age."
+            ),
         ),
         (
             "CG",
-            "These results can tell of diseases of adult life, or we do not know the"
-            " disease or its age.",
+            (
+                "These results can tell of diseases of adult life, or we do not know"
+                " the disease or its age."
+            ),
         ),
     ],
 )
@@ -373,7 +379,7 @@ def test_conflict_in_a_gene_of_adult_life(
     wanted = said != "Uncertain_significance" if hidden is None else hidden
     assert made.hidden()["lines"] == wanted
     assert made.counts()["listed"] == 1 - wanted
-    made.open(True)
+    made.open(on=True)
     assert made.ask("SELECT effect FROM visible") == [{"effect": "missense_variant"}]
 
 
@@ -398,7 +404,7 @@ def test_each_row_equals_the_run(tables: Results) -> None:
         files=files,
         clinvar=clinvar,
     )
-    tables.open(True)
+    tables.open(on=True)
     order = "SELECT change, gene, class, points, effect FROM visible ORDER BY ALL"
     assert tables.ask(order) == right
     assert len({row["effect"] for row in right}) > 3

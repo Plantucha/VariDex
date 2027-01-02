@@ -86,8 +86,10 @@ def build_reference(source: Path, index: Path, folder: Path) -> int:
     target = folder / "reference.fa"
     with source.open("rb") as raw:
         packed = raw.read(2) == b"\x1f\x8b"
-    opened = gzip.open(source, "rb") if packed else source.open("rb")
-    with opened as file, target.open("wb") as out:
+    with (
+        gzip.open(source, "rb") if packed else source.open("rb") as file,
+        target.open("wb") as out,
+    ):
         shutil.copyfileobj(file, out, 1 << 20)
     rows = [line.split("\t") for line in index.read_text("ascii").splitlines()]
     with target.open("rb") as file:

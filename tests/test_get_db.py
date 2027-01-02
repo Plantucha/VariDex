@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The download tool, against a small made-up source on this machine."""
 
-import datetime
+import datetime as dt
 import hashlib
 import json
 import os
@@ -21,7 +21,7 @@ from varidex.contigs import CHROMOSOMES
 from varidex.time_stamp import Stemplat
 
 TEXT = bytes(range(256)) * 40
-TODAY = datetime.datetime.now(datetime.UTC).date().isoformat()
+TODAY = dt.datetime.now(dt.UTC).date().isoformat()
 
 
 @pytest.fixture
@@ -313,7 +313,7 @@ def build(folder: Path, name: str, days: int = 0) -> None:
     (folder / name).mkdir(parents=True)
     facts = folder / name / "SOURCE.json"
     facts.write_text("{}")
-    then = datetime.datetime.now(datetime.UTC) - datetime.timedelta(days=days)
+    then = dt.datetime.now(dt.UTC) - dt.timedelta(days=days)
     os.utime(facts, (then.timestamp(), then.timestamp()))
 
 
@@ -346,7 +346,7 @@ def test_day_of_our_download(made: MadeSource, tmp_path: Path) -> None:
     source = row(made, newest={"date_of": "HOST/f"})
     build(tmp_path, "gencc-2026-12-27")
     (old,) = get_db.ages(source, tmp_path)
-    days = datetime.date.fromisoformat(TODAY) - datetime.date(2026, 12, 27)
+    days = dt.date.fromisoformat(TODAY) - dt.date(2026, 12, 27)
     assert (old.state, old.days) == ("old", days.days)
     build(tmp_path, "gencc-2026-12-30")
     (later,) = get_db.ages(source, tmp_path)

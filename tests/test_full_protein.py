@@ -58,7 +58,10 @@ NO_COUNT = replace(KNOWN, before_next_start=None, in_the_exon=None)
 def test_pvs1_met(loss: Loss, known: KnownChanges, reason: str) -> None:
     """PVS1 names the branch of the tree and the numbers of the gene."""
     found = full(protein.pvs1(BOOK, [loss], SURE, known, AROUND))
-    assert found == f"PVS1 met {reason} | {NOT_CUT}{MODEL}{reason.split()[0]}{CLINVAR}"
+    assert (
+        found
+        == f"PVS1 met {reason} | {NOT_CUT}{MODEL}{reason.split(maxsplit=1)[0]}{CLINVAR}"
+    )
 
 
 @pytest.mark.parametrize(
@@ -82,7 +85,7 @@ def test_pvs1_at_a_splice_site(loss: Loss, known: KnownChanges, reason: str) -> 
     """A lost splice site leaves one more question open."""
     found = full(protein.pvs1(BOOK, [loss], SURE, known, AROUND)).split("\n")
     assert found[0] == f"PVS1 met {reason} | {NOT_CUT} hidden_splice_site"
-    assert found[1] == f"{MODEL.strip()} {reason.split()[0]}"
+    assert found[1] == f"{MODEL.strip()} {reason.split(maxsplit=1)[0]}"
 
 
 @pytest.mark.parametrize(
@@ -95,7 +98,9 @@ def test_pvs1_at_a_splice_site(loss: Loss, known: KnownChanges, reason: str) -> 
 def test_pvs1_of_a_lost_start(known: KnownChanges, reason: str) -> None:
     """A lost start names the other starts too."""
     found = full(protein.pvs1(BOOK, [START], SURE, known, AROUND))
-    assert found.startswith(f"PVS1 met {reason} | {NOT_CUT}{MODEL}{reason.split()[0]}")
+    assert found.startswith(
+        f"PVS1 met {reason} | {NOT_CUT}{MODEL}{reason.split(maxsplit=1)[0]}"
+    )
     assert found.endswith(STARTS)
 
 
@@ -217,20 +222,26 @@ OTHER_LENGTH = "no_other_length_in_the_same_frame"
             # The largest of all ways to write the change counts.
             [ONE, SHORTER],
             REGION,
-            f"met several_amino_acids moderate{MODEL}amino_acids=3"
-            "\nregion phylop 1: phylop=0.5",
+            (
+                f"met several_amino_acids moderate{MODEL}amino_acids=3"
+                "\nregion phylop 1: phylop=0.5"
+            ),
         ),
         (
             [ONE],
             REGION,
-            f"met one_amino_acid supporting{MODEL}amino_acids=1"
-            "\nregion phylop 1: phylop=0.5",
+            (
+                f"met one_amino_acid supporting{MODEL}amino_acids=1"
+                "\nregion phylop 1: phylop=0.5"
+            ),
         ),
         (
             [replace(ONE, length_change=None)],
             REGION,
-            f"met one_amino_acid supporting{MODEL}amino_acids=0"
-            "\nregion phylop 1: phylop=0.5",
+            (
+                f"met one_amino_acid supporting{MODEL}amino_acids=0"
+                "\nregion phylop 1: phylop=0.5"
+            ),
         ),
     ],
 )

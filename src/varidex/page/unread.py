@@ -124,8 +124,8 @@ class Unread:
         """Count, and tell each view that waits. An error shows only its kind."""
         try:
             answer = self.count()
-        except Exception as error:
-            print(f"page: {type(error).__name__}", file=sys.stderr)
+        except Exception as error:  # noqa: BLE001 - each view must hear of any error
+            sys.stderr.write(f"page: {type(error).__name__}\n")
             with self._moved:
                 self.failed = True
                 self._moved.notify_all()

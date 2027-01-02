@@ -79,7 +79,7 @@ def _write(rows: duckdb.DuckDBPyRelation, target: Path) -> int:
 
 
 def clinvar_for_fastvep(
-    build: Tool, db: Connection, folder: Path, files: list[Path], work: Path
+    build: Tool, db: Connection, folder: Path, files: list[Path], _work: Path
 ) -> None:
     """Give fastVEP both files of ClinVar. The second has the protein changes."""
     table = db.read_parquet(str(folder / "clinvar.parquet"))
@@ -90,7 +90,7 @@ def clinvar_for_fastvep(
 
 
 def revel_for_fastvep(
-    build: Tool, db: Connection, folder: Path, files: list[Path], work: Path
+    build: Tool, db: Connection, folder: Path, _files: list[Path], work: Path
 ) -> None:
     """Build one file for each chromosome. So fastVEP stays below 2 GB of memory.
 
@@ -109,7 +109,7 @@ def revel_for_fastvep(
 
 
 def constraint_for_fastvep(
-    build: Tool, db: Connection, folder: Path, files: list[Path], work: Path
+    build: Tool, db: Connection, folder: Path, _files: list[Path], work: Path
 ) -> None:
     """Give fastVEP one row for each gene: MANE Select, else the canonical one.
 
@@ -142,7 +142,7 @@ def constraint_for_fastvep(
 
 
 def clingen_for_fastvep(
-    build: Tool, db: Connection, folder: Path, files: list[Path], work: Path
+    build: Tool, db: Connection, folder: Path, _files: list[Path], work: Path
 ) -> None:
     """Write the links in the form of OMIM, which is the one that fastVEP reads.
 
@@ -163,7 +163,7 @@ def clingen_for_fastvep(
 
 
 def repeats_for_fastvep(
-    build: Tool, db: Connection, folder: Path, files: list[Path], work: Path
+    build: Tool, db: Connection, folder: Path, _files: list[Path], work: Path
 ) -> None:
     """Write the repeats as a BED file, which counts from 0."""
     table = db.read_parquet(str(folder / "repeats.parquet"))

@@ -325,14 +325,14 @@ def test_hidden_gene_stands_in_no_list(
             assert only(Shown(closed).parts, TEXTS("unread.genes.hidden"))
         # The number is the same, so it does not tell of the gap of the hidden gene.
         assert only(Shown(closed).parts, "1 of the 2 genes that the program")
-        other.results.open(True)
+        other.results.open(on=True)
         for name in ("unread", "first"):
             opened = gaps.part(other, {"part": name})
             assert (HIDDEN in opened) == bool(missed)
             assert TEXTS("unread.genes.hidden") not in opened
         number = 2 if missed else 1
         assert only(Shown(opened).parts, f"{number} of the 2 genes that the program")
-        other.results.open(False)
+        other.results.open(on=False)
 
 
 def test_no_gene_with_a_gap(book: Book) -> None:
@@ -342,7 +342,7 @@ def test_no_gene_with_a_gap(book: Book) -> None:
         Shown(gaps.part(other, {"part": "unread"})).parts,
         TEXTS("unread.genes.none_hidden"),
     )
-    other.results.open(True)
+    other.results.open(on=True)
     assert only(
         Shown(gaps.part(other, {"part": "unread"})).parts, TEXTS("unread.genes.none")
     )

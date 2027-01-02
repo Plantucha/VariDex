@@ -84,7 +84,7 @@ def _no_number(genome: Genome) -> Config:
         (_contigs(scaffold_21=12_000, chrUn=9), "names no main contig, such as chr1"),
         (_contigs(**{"21": 48_129_895, "X": 155_270_560}), "build: the length of 21"),
         (_contigs(chr21=12_000, **{"21": 12_000}), "in two forms: chr21 and 21"),
-        (_contigs(**{"M": 16_569, "MT": 16_569}), "in two forms: M and MT"),
+        (_contigs(M=16_569, MT=16_569), "in two forms: M and MT"),
         (_rows_on_21(chr22=4_000), "there are rows on chr21, and the header"),
         (_rows_on_21(**{"21": 12_000}), "there are rows on chr21, and the header"),
         (_wrong_letter, "a REF letter differs from the reference"),
@@ -128,10 +128,10 @@ def test_refusal(
     ("name", "old", "new", "words"),
     [
         ("SOURCE_SQL", "FROM raw", "FROM raw LIMIT 5", "index and rows read"),
-        ("COVERAGE_SQL", "k.kind = 'reference'", "k.kind = 'reference'"
-         " AND s.filter = 'PASS'", "used or left out"),
-        ("CHANGES_SQL", "WHERE f.alt_kind = 'letters'", "WHERE f.alt_kind = 'letters'"
-         " AND f.allele_no = 1", "named forms and rows"),
+        ("COVERAGE_SQL", "k.kind = 'reference'", ("k.kind = 'reference'"
+         " AND s.filter = 'PASS'"), "used or left out"),
+        ("CHANGES_SQL", "WHERE f.alt_kind = 'letters'", ("WHERE f.alt_kind = 'letters'"
+         " AND f.allele_no = 1"), "named forms and rows"),
     ],
 )  # fmt: skip
 def test_lost_row_stops_the_step(

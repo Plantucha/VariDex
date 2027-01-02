@@ -53,7 +53,9 @@ MARKS = {
     "constraint": "FV_GNOMAD_GENE",
     "validity": "FV_OMIM",
 }
-LOADED = re.compile(r"^Loaded (\d+) (?:supplementary|gene-level) annotation", re.M)
+LOADED = re.compile(
+    r"^Loaded (\d+) (?:supplementary|gene-level) annotation", re.MULTILINE
+)
 
 
 class FastvepError(Exception):

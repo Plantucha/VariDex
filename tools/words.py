@@ -58,6 +58,8 @@ FENCE = re.compile(r"\s*(?:```|~~~)")
 # A table row, a quote, a heading, a comment, a footnote.
 NO_PROSE = re.compile(r"\s*(?:\||>|#|<!--|--!?>|\[\^)")
 CITATION = re.compile(r"\bdoi:|https?://\S+\s*$", re.IGNORECASE)
+# The spaces before a line of code, before one in a list, and before a part of an item.
+CODE, ITEM_CODE, IN_ITEM = 4, 8, 2
 SHORT_CITATION = 14
 
 
@@ -105,8 +107,8 @@ def prose(text: str) -> Iterator[Line]:
         indent = len(spaces) - len(spaces.lstrip())
         after_blank = at in (0, front + 1) or not lines[at - 1].strip()
         step = ITEM.match(raw) is not None
-        code = indent >= 4 and after_blank and (not in_list or indent >= 8)
-        in_list = step or (in_list and not (indent < 2 and after_blank))
+        code = after_blank and indent >= (ITEM_CODE if in_list else CODE)
+        in_list = step or (in_list and not (indent < IN_ITEM and after_blank))
         citation = CITATION.search(raw) and len(raw.split()) < SHORT_CITATION
         if code or citation or NO_PROSE.match(raw):
             continue
@@ -132,7 +134,7 @@ def _passive(sentence: str) -> str | None:
     return None
 
 
-def _sentence(sentence: str, step: bool) -> Iterator[tuple[str, str]]:
+def _sentence(sentence: str, *, step: bool) -> Iterator[tuple[str, str]]:
     """Give each rule that one sentence breaks."""
     order = ORDER.match(sentence) is not None
     words = re.sub("[—·|]", " ", sentence).split()
@@ -173,7 +175,7 @@ def findings(text: str) -> list[Finding]:
         Finding(line.number, rule, detail)
         for line in lines
         for sentence in sentences(line.text)
-        for rule, detail in _sentence(sentence, line.step)
+        for rule, detail in _sentence(sentence, step=line.step)
     ]
     for part in _paragraphs(lines):
         count = len(sentences(" ".join(line.text for line in part)))

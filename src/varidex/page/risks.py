@@ -18,7 +18,7 @@ def _part(book: Book, title: str, found: Iterable[Finding]) -> list[Html]:
     return [tag("h2", title), *shown] if shown else []
 
 
-def serious(book: Book, state: State) -> Html:
+def serious(book: Book, _state: State) -> Html:
     """Show each harmful change that can matter for the person."""
     texts = book.texts
     found = [one for one in book.results.findings() if one.place == "serious"]
@@ -112,7 +112,7 @@ def pairs(found: Iterable[Finding]) -> list[list[Finding]]:
     return [list(x) for _, x in groupby(chosen, lambda one: str(one.row["gene"]))]
 
 
-def carrier(book: Book, state: State) -> Html:
+def carrier(book: Book, _state: State) -> Html:
     """Show each gene with one harmful copy, and the ones where nobody can tell."""
     texts = book.texts
     found = book.results.findings()
